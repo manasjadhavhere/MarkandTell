@@ -1,0 +1,219 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: var(--header-h);
+  margin-bottom: calc(-1 * var(--header-h));
+  padding: 0 var(--edge);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  background: rgb(12 13 15 / 0.42);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgb(51 63 72 / 0.32);
+  transition:
+    transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.3s ease;
+}
+
+/* Auto-hide during the portal fly-through (unless menu is open or focused) */
+:global(html.cn-hide-nav) .header:not(:focus-within):not(:has(.panel:not([hidden]))) {
+  transform: translate3d(0, calc(-100% - 10px), 0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.brand {
+  display: block;
+  width: clamp(148px, 14vw, 192px);
+  flex: none;
+}
+
+.brand img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.nav {
+  display: flex;
+  gap: clamp(20px, 2.5vw, 38px);
+  font-size: 15px;
+  font-weight: 400;
+  color: #ebebf0;
+  margin-left: auto;
+}
+
+.nav a {
+  position: relative;
+  padding: 10px 0;
+  transition: color 0.25s ease;
+}
+
+.nav a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 5px;
+  height: 1px;
+  background: var(--silver);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav a:hover::after,
+.nav a[aria-current="page"]::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cta {
+  padding: 9px 20px;
+}
+
+.menuButton {
+  display: none;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: inherit;
+  border: 1px solid rgb(255 255 255 / 0.5);
+  border-radius: 50%;
+}
+
+.burger,
+.burger::before,
+.burger::after {
+  display: block;
+  width: 16px;
+  height: 1.5px;
+  background: currentColor;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s;
+}
+
+.burger {
+  position: relative;
+}
+
+.burger::before,
+.burger::after {
+  content: "";
+  position: absolute;
+  left: 0;
+}
+
+.burger::before {
+  top: -5px;
+}
+
+.burger::after {
+  top: 5px;
+}
+
+.burger[data-open="true"] {
+  background: transparent;
+}
+
+.burger[data-open="true"]::before {
+  top: 0;
+  transform: rotate(45deg);
+}
+
+.burger[data-open="true"]::after {
+  top: 0;
+  transform: rotate(-45deg);
+}
+
+.panel {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  display: grid;
+  gap: 22px;
+  padding: 18px var(--edge) 32px;
+  background: rgb(12 13 15 / 0.96);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 24px 48px rgb(0 0 0 / 0.65);
+  animation: panelDrop 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes panelDrop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.panel nav {
+  display: grid;
+}
+
+.panel nav a {
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: clamp(24px, 6vw, 32px);
+  letter-spacing: -0.03em;
+}
+
+.panel nav a[aria-current="page"] {
+  background: var(--spectrum);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.panel .btn {
+  justify-self: start;
+}
+
+@media (max-width: 900px) {
+  .nav {
+    display: none;
+  }
+
+  .menuButton {
+    display: inline-flex;
+  }
+
+  .actions {
+    margin-left: auto;
+  }
+}
+
+@media (min-width: 901px) {
+  .panel {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .cta {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .header {
+    gap: 12px;
+  }
+}

@@ -1,0 +1,70 @@
+.list details {
+  border-top: 1px solid var(--line-soft);
+  transition: border-color 0.3s ease;
+}
+
+.list details:last-child {
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.list summary {
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  align-items: center;
+  list-style: none;
+  cursor: pointer;
+  padding: 20px 0;
+  font-size: clamp(18px, 1.45vw, 22px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: inherit;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+
+.list summary:hover {
+  transform: translateX(4px);
+}
+
+.list summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Circular pill-bordered + button matching adsorb.io FAQ */
+.list summary::after {
+  content: "+";
+  width: 34px;
+  height: 34px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease, color 0.25s ease;
+}
+
+.list summary:hover::after {
+  background: currentColor;
+}
+
+/* Keep the + glyph readable when hovered */
+.list details[open] summary::after {
+  content: "−";
+  transform: rotate(180deg);
+}
+
+.list summary:hover::after {
+  background: rgb(51 63 72 / 0.12);
+}
+
+.body {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  padding: 0 42px 22px 0;
+  color: var(--muted);
+  line-height: 1.6;
+}

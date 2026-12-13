@@ -1,0 +1,41 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: clamp(32px, 7vw, 120px);
+  align-items: start;
+}
+
+.aside {
+  display: grid;
+  gap: 16px;
+  padding-top: 8px;
+}
+
+.aside h2 {
+  color: var(--silver);
+}
+
+.aside ul {
+  display: grid;
+  gap: 8px;
+  font-size: 17px;
+}
+
+.aside a:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.aside p {
+  margin-top: 12px;
+  font-size: clamp(24px, 2.2vw, 36px);
+  letter-spacing: -0.05em;
+  line-height: 1.05;
+  max-width: 14ch;
+}
+
+@media (max-width: 860px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}

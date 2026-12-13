@@ -1,0 +1,192 @@
+.form {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+
+.intro h2 {
+  font-size: clamp(26px, 2.6vw, 42px);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 1.05;
+}
+
+.intro p {
+  margin-top: 10px;
+  color: var(--muted);
+}
+
+.grid,
+.stack {
+  display: grid;
+  gap: 16px;
+}
+
+.grid {
+  grid-template-columns: 1fr 1fr;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.form label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  min-width: 0;
+}
+
+.form label b {
+  color: var(--silver);
+  font-weight: 400;
+}
+
+.form input,
+.form textarea,
+.form select {
+  width: 100%;
+  min-width: 0;
+  background: rgb(255 255 255 / 0.03);
+  color: inherit;
+  border: 1px solid #777;
+  border-radius: 4px;
+  padding: 11px 12px;
+  font-size: 16px; /* keeps iOS Safari from zooming on focus */
+  transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.form input:hover,
+.form textarea:hover,
+.form select:hover {
+  border-color: #a9afb4;
+  background: rgb(255 255 255 / 0.045);
+}
+
+.form input:focus,
+.form textarea:focus,
+.form select:focus {
+  border-color: var(--platinum);
+  background: rgb(255 255 255 / 0.06);
+  box-shadow: 0 0 0 3px rgb(242 242 242 / 0.12);
+}
+
+.form select {
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 34px;
+}
+
+.form select option {
+  color: #111;
+}
+
+.form textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.form input::placeholder,
+.form textarea::placeholder {
+  color: #8d9194;
+}
+
+.form input[aria-invalid="true"],
+.form textarea[aria-invalid="true"],
+.form select[aria-invalid="true"] {
+  border-color: #ff9d8f;
+}
+
+.error {
+  color: #ffb3a8;
+  font-size: 13px;
+}
+
+.submit {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+}
+
+.privacy {
+  max-width: 52ch;
+  color: #bcbfbc;
+  font-size: 13px;
+}
+
+.privacy a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.review {
+  padding: 12px 14px;
+  border: 1px dashed #777;
+  border-radius: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.status {
+  min-height: 1.4em;
+  font-size: 14px;
+}
+
+.failure {
+  color: #ffb3a8;
+}
+
+.trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.success {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  padding: clamp(22px, 3vw, 40px);
+  border: 1px solid #5a5f62;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.03);
+  outline: none;
+  animation: successEnter 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes successEnter {
+  from {
+    opacity: 0;
+    filter: blur(5px);
+    transform: translate3d(0, 16px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .success {
+    animation: none;
+  }
+}
+
+.successTitle {
+  font-size: clamp(30px, 3.2vw, 52px);
+  letter-spacing: -0.06em;
+  line-height: 1;
+}
+
+@media (max-width: 640px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

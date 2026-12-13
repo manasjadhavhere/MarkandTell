@@ -1,0 +1,400 @@
+/* Layout blocks shared by the inner pages (adsorb.io dark/light system). */
+
+.cols2,
+.cols3 {
+  display: grid;
+  gap: clamp(16px, 2.4vw, 32px);
+}
+
+.cols2 {
+  grid-template-columns: 1fr 1fr;
+}
+
+.cols3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+@media (max-width: 860px) {
+  .cols2,
+  .cols3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.card {
+  position: relative;
+  border-radius: 14px;
+  padding: clamp(22px, 2.5vw, 36px);
+  border: 1px solid var(--line);
+  background: var(--bg-elevated);
+  min-width: 0;
+}
+
+.cardTitle {
+  font-size: clamp(22px, 2vw, 30px);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+}
+
+.cardRich {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  justify-items: start;
+}
+
+.industryCard {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(150px, 34%, 210px);
+  gap: clamp(18px, 2.2vw, 28px);
+  align-items: center;
+}
+
+.industryBody {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  justify-items: start;
+}
+
+.industryArt {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #0c0d0f;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 18px 40px rgb(0 0 0 / 0.45);
+}
+
+.industryArt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 25% 20%, rgb(255 255 255 / 0.08), transparent 58%);
+  pointer-events: none;
+}
+
+.industryArtImg {
+  object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:global(.glow-shell):hover .industryArtImg {
+  transform: scale(1.06);
+}
+
+@media (max-width: 640px) {
+  .industryCard {
+    grid-template-columns: 1fr;
+  }
+
+  .industryArt {
+    order: -1;
+    aspect-ratio: 16 / 10;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .industryArtImg {
+    transition: none;
+  }
+
+  :global(.glow-shell):hover .industryArtImg {
+    transform: none;
+  }
+}
+
+.cardDots {
+  position: absolute;
+  right: -22px;
+  top: -22px;
+  width: 128px;
+  aspect-ratio: 1;
+  opacity: 0.42;
+  pointer-events: none;
+  animation: cardOrbSpin 36s linear infinite;
+}
+
+@keyframes cardOrbSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.sectorPill {
+  display: inline-block;
+  padding: 5px 13px;
+  border: 1px solid currentColor;
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.cardCopy {
+  color: var(--muted);
+  max-width: 46ch;
+  line-height: 1.58;
+}
+
+.card p {
+  margin-top: 12px;
+  color: var(--muted);
+  max-width: 46ch;
+  line-height: 1.58;
+}
+
+.big {
+  display: inline-block;
+  font-size: clamp(40px, 4.5vw, 68px);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  background: var(--spectrum);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  margin-bottom: 16px;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card:hover .big,
+:global(.glow-shell):hover .big {
+  transform: translateX(4px);
+}
+
+/* Accent cards for 3 promises on /about & focus on /work */
+.accentCard {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  padding: clamp(24px, 3vw, 40px);
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.accentCard:hover {
+  transform: translateY(-4px);
+}
+
+.accentCard--0 {
+  background: var(--coral);
+  color: #ffffff;
+}
+
+.accentCard--1 {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.accentCard--2 {
+  background: var(--indigo);
+  color: #ffffff;
+}
+
+.accentCard p {
+  line-height: 1.58;
+  opacity: 0.9;
+}
+
+.accentArt {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #0c0d0f;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    0 18px 40px rgb(0 0 0 / 0.3);
+}
+
+.accentCard--1 .accentArt {
+  border-color: rgb(12 13 15 / 0.22);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 16px 36px rgb(12 13 15 / 0.2);
+}
+
+.accentArtImg {
+  object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.accentCard:hover .accentArtImg {
+  transform: scale(1.06);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tags li,
+.tags a {
+  display: inline-block;
+  padding: 7px 15px;
+  border: 1px solid var(--line);
+  border-radius: 100px;
+  font-size: 13px;
+  color: var(--muted);
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease,
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tags li:hover,
+.tags a:hover {
+  background: rgb(255 255 255 / 0.08);
+  border-color: #ffffff;
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
+:global(.section--paper) .tags li,
+:global(.section--paper) .tags a {
+  border-color: var(--line);
+  color: var(--muted);
+}
+
+:global(.section--paper) .tags li:hover,
+:global(.section--paper) .tags a:hover {
+  background: rgb(255 255 255 / 0.08);
+  border-color: #ffffff;
+  color: #ffffff;
+}
+
+.prose {
+  display: grid;
+  gap: 18px;
+  max-width: var(--measure);
+  font-size: clamp(16px, 1.25vw, 19px);
+  line-height: 1.62;
+  color: var(--muted);
+}
+
+:global(.section--paper) .prose {
+  color: var(--muted);
+}
+
+.quote {
+  max-width: 24ch;
+  font-size: clamp(28px, 3.6vw, 52px);
+  line-height: 1.18;
+  letter-spacing: -0.03em;
+  font-weight: 400;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  border-top: 1px solid var(--line-soft);
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 22px;
+  align-items: baseline;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--line-soft);
+  transition: border-color 0.35s ease;
+}
+
+.steps li:hover {
+  border-bottom-color: rgb(255 255 255 / 0.45);
+}
+
+.steps li:nth-child(odd) {
+  padding-right: clamp(12px, 3vw, 48px);
+}
+
+.steps li:nth-child(even) {
+  padding-left: clamp(12px, 3vw, 48px);
+  border-left: 1px solid var(--line-soft);
+}
+
+.stepLetter {
+  grid-row: span 2;
+  font-size: clamp(40px, 4.4vw, 68px);
+  font-weight: 400;
+  line-height: 0.9;
+  min-width: 1.1ch;
+  background: var(--spectrum);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.steps li:hover .stepLetter {
+  transform: scale(1.08) translateX(2px);
+}
+
+.stepTitle {
+  font-size: clamp(19px, 1.65vw, 25px);
+  letter-spacing: -0.025em;
+  font-weight: 500;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.steps li:hover .stepTitle {
+  transform: translateX(4px);
+}
+
+.stepText {
+  color: var(--muted);
+}
+
+@media (max-width: 760px) {
+  .steps {
+    grid-template-columns: 1fr;
+  }
+
+  .steps li:nth-child(odd),
+  .steps li:nth-child(even) {
+    padding-left: 0;
+    padding-right: 0;
+    border-left: 0;
+  }
+}
+
+.note {
+  padding: 14px 18px;
+  border-left: 2px solid var(--indigo);
+  border-radius: 0 10px 10px 0;
+  background: rgb(255 255 255 / 0.04);
+  color: var(--muted);
+  max-width: 62ch;
+  font-size: 14px;
+}
+
+:global(.section--paper) .note {
+  background: rgb(255 255 255 / 0.04);
+  color: var(--muted);
+  border-color: var(--indigo);
+}
