@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
+import { CardVector, type CardVectorKind } from "@/components/CardVector";
 import { CtaBand } from "@/components/CtaBand";
 import { PageHero } from "@/components/PageHero";
 import { services } from "@/content/services";
@@ -76,14 +76,8 @@ export default function ServicesPage() {
                     </ul>
                   </div>
 
-                  <div className={v.artFrame} aria-hidden="true">
-                    <Image
-                      src={`/art/services/${service.slug}.webp`}
-                      alt=""
-                      fill
-                      sizes="(max-width: 560px) 100vw, 270px"
-                      className={v.artImg}
-                    />
+                  <div className={v.artFrame}>
+                    <CardVector kind={service.slug as CardVectorKind} />
                   </div>
 
                   <Link

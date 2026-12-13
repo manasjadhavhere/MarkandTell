@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { CardVector, type CardVectorKind } from "@/components/CardVector";
 import { EmblemSolid } from "@/components/Emblem";
 import { StudyArt, studyLabel } from "@/components/StudyArt";
 import { DisclosureList } from "@/components/Disclosure";
@@ -9,30 +9,37 @@ import { getProject } from "@/content/projects";
 import { homeCapabilities, services } from "@/content/services";
 import { isDeliveryEnabled } from "@/lib/enquiries/config";
 
-const STACK_CARDS = [
+const STACK_CARDS: {
+  tone: "coral" | "lime" | "indigo";
+  tag: string;
+  title: string;
+  body: string;
+  href: string;
+  vector: CardVectorKind;
+}[] = [
   {
-    tone: "coral" as const,
+    tone: "coral",
     tag: "01 / Core Discipline",
     title: "Brand Strategy & Identity",
     body: "Clarity creates confidence. We help businesses define what they stand for, who they speak to and how they should show up through positioning, messaging and visual identity.",
     href: "/services#brand-strategy-identity",
-    art: "/art/services/brand-strategy-identity.webp",
+    vector: "brand-strategy-identity",
   },
   {
-    tone: "lime" as const,
+    tone: "lime",
     tag: "02 / Core Discipline",
     title: "Creative & Content Production",
     body: "Make the idea impossible to overlook. We turn stories and strategies into graphic design, copywriting, motion and campaign creatives built to stay recognisable across formats.",
     href: "/services#creative-content-production",
-    art: "/art/services/creative-content-production.webp",
+    vector: "creative-content-production",
   },
   {
-    tone: "indigo" as const,
+    tone: "indigo",
     tag: "03 / Core Discipline",
     title: "Digital & Integrated Campaigns",
     body: "Turn attention into opportunity. From websites and SEO to social media, email and performance marketing, we connect every touchpoint around measurable business objectives.",
     href: "/services#integrated-marketing-campaigns",
-    art: "/art/services/integrated-marketing-campaigns.webp",
+    vector: "integrated-marketing-campaigns",
   },
 ];
 
@@ -63,14 +70,8 @@ export function HomeCapabilitiesStack() {
                 <h2>{card.title}</h2>
                 <p>{card.body}</p>
               </div>
-              <div className="cn-stack-card__art" aria-hidden="true">
-                <Image
-                  src={card.art}
-                  alt=""
-                  fill
-                  sizes="(max-width: 560px) 100vw, 270px"
-                  className="cn-stack-card__art-img"
-                />
+              <div className="cn-stack-card__art">
+                <CardVector kind={card.vector} />
               </div>
               <Link className="cn-circle-cta" href={card.href} aria-label={`More details about ${card.title}`}>
                 <span>More</span>
@@ -98,14 +99,8 @@ export function HomeDisciplinesAndPromise() {
             <li key={service.slug} data-anim="up">
               <Link href={`/services#${service.slug}`} className="glow-shell cn-glow-link">
                 <div className="glow-inner cn-glow-inner">
-                  <div className="cn-glow-art" aria-hidden="true">
-                    <Image
-                      src={`/art/services/${service.slug}.webp`}
-                      alt=""
-                      fill
-                      sizes="(max-width: 520px) 100vw, (max-width: 960px) 50vw, 280px"
-                      className="cn-glow-art-img"
-                    />
+                  <div className="cn-glow-art">
+                    <CardVector kind={service.slug as CardVectorKind} />
                   </div>
                   <span className="mono cn-glow-num">{service.number}</span>
                   <h3>{service.name}</h3>

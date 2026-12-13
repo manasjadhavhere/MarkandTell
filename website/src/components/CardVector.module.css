@@ -1,0 +1,49 @@
+.frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 22% 18%, rgb(90 90 225 / 0.14), transparent 55%),
+    radial-gradient(circle at 82% 82%, rgb(235 145 145 / 0.12), transparent 55%),
+    #0c0d0f;
+  overflow: hidden;
+}
+
+.frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgb(255 255 255 / 0.08) 1px, transparent 1px);
+  background-size: 16px 16px;
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.svg {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: block;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:global(.glow-shell):hover .svg,
+:global(.cn-stack-card):hover .svg,
+:global([class*="card"]):hover .svg {
+  transform: scale(1.045);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .svg {
+    transition: none;
+  }
+
+  :global(.glow-shell):hover .svg,
+  :global(.cn-stack-card):hover .svg,
+  :global([class*="card"]):hover .svg {
+    transform: none;
+  }
+}

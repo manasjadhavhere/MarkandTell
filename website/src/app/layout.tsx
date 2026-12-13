@@ -58,10 +58,17 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
+const INTRO_BOOTSTRAP = `(function(){try{if(location.pathname!=="/"||location.hash||window.scrollY>20)return;if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;var n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];var t=n?n.type:(performance.navigation&&performance.navigation.type===1?"reload":"navigate");if(t==="reload"||t==="back_forward")return;document.documentElement.classList.add("cn-intro","cn-intro-hold");}catch(e){}})();`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN" className={`${sans.variable} ${serif.variable} ${mono.variable}`}>
+    <html
+      lang="en-IN"
+      suppressHydrationWarning
+      className={`${sans.variable} ${serif.variable} ${mono.variable}`}
+    >
       <body>
+        <script dangerouslySetInnerHTML={{ __html: INTRO_BOOTSTRAP }} />
         <a className="skip-link" href="#main">
           Skip to content
         </a>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
+import { CardVector, type CardVectorKind } from "@/components/CardVector";
 import { CtaBand } from "@/components/CtaBand";
 import { PageHero } from "@/components/PageHero";
 import { industries } from "@/content/industries";
@@ -60,14 +60,8 @@ export default function IndustriesPage() {
                       Explore approach <span aria-hidden="true">→</span>
                     </Link>
                   </div>
-                  <div className={s.industryArt} aria-hidden="true">
-                    <Image
-                      src={`/art/industries/${industry.slug}.webp`}
-                      alt=""
-                      fill
-                      sizes="(max-width: 640px) 100vw, 220px"
-                      className={s.industryArtImg}
-                    />
+                  <div className={s.industryArt}>
+                    <CardVector kind={industry.slug as CardVectorKind} />
                   </div>
                 </div>
               </li>

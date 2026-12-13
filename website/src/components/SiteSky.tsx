@@ -197,6 +197,7 @@ export function SiteSky() {
 
   return (
     <div
+      className="site-sky"
       aria-hidden="true"
       style={{
         position: "fixed",

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
+import { CardVector, type CardVectorKind } from "@/components/CardVector";
 import { PageHero } from "@/components/PageHero";
 import { publishedProjects } from "@/content/projects";
 import s from "@/components/page.module.css";
@@ -14,24 +14,24 @@ export const metadata: Metadata = {
   alternates: { canonical: "/work" },
 };
 
-const FOCUS_CARDS = [
+const FOCUS_CARDS: { title: string; text: string; href: string; vector: CardVectorKind }[] = [
   {
     title: "Brand Identity",
     text: "Positioning, messaging and visual systems shaped to make a brand unmistakable.",
     href: "/services#brand-strategy-identity",
-    art: "/art/services/brand-strategy-identity.webp",
+    vector: "brand-strategy-identity",
   },
   {
     title: "Creative & Content",
     text: "Visual storytelling, social communication and motion crafted with editorial clarity.",
     href: "/services#creative-content-production",
-    art: "/art/services/creative-content-production.webp",
+    vector: "creative-content-production",
   },
   {
     title: "Digital Campaigns",
     text: "Websites, SEO and integrated campaigns built around real business objectives.",
     href: "/services#integrated-marketing-campaigns",
-    art: "/art/services/integrated-marketing-campaigns.webp",
+    vector: "integrated-marketing-campaigns",
   },
 ];
 
@@ -94,14 +94,8 @@ export default function WorkPage() {
                   <circle cx="60" cy="60" r="30" stroke="currentColor" strokeWidth="1.2" strokeDasharray="2 5" />
                 </svg>
               </div>
-              <div className={s.accentArt} aria-hidden="true">
-                <Image
-                  src={card.art}
-                  alt=""
-                  fill
-                  sizes="(max-width: 760px) 100vw, 360px"
-                  className={s.accentArtImg}
-                />
+              <div className={s.accentArt}>
+                <CardVector kind={card.vector} />
               </div>
               <span className="mono">0{idx + 1} / Focus</span>
               <h3 className={s.cardTitle}>{card.title}</h3>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CardVector, type CardVectorKind } from "@/components/CardVector";
 import { CtaBand } from "@/components/CtaBand";
 import { PageHero } from "@/components/PageHero";
 import { method, nameMeaning, promise, whyUs } from "@/content/about";
@@ -47,17 +48,22 @@ export default function AboutPage() {
                 data-anim={index === 0 ? "left" : "right"}
                 data-delay={String(index * 120)}
               >
-                <div className={`glow-inner ${s.cardRich}`} data-spotlight="flat">
+                <div className={`glow-inner ${s.industryCard}`} data-spotlight="flat">
                   <div className={s.cardDots} aria-hidden="true">
                     <svg viewBox="0 0 120 120" fill="none">
                       <circle cx="60" cy="60" r="50" stroke={accent} strokeWidth="1" strokeDasharray="2 6" />
                       <circle cx="60" cy="60" r="30" stroke={accent} strokeWidth="1" strokeDasharray="2 5" />
                     </svg>
                   </div>
-                  <dt className={s.big}>{part.word}</dt>
-                  <dd>
-                    <p className={s.cardCopy}>{part.text}</p>
-                  </dd>
+                  <div className={s.industryBody}>
+                    <dt className={s.big}>{part.word}</dt>
+                    <dd>
+                      <p className={s.cardCopy}>{part.text}</p>
+                    </dd>
+                  </div>
+                  <div className={s.industryArt}>
+                    <CardVector kind={(index === 0 ? "mark" : "tell") as CardVectorKind} />
+                  </div>
                 </div>
               </div>
             );
@@ -86,6 +92,9 @@ export default function AboutPage() {
                   <circle cx="60" cy="60" r="50" stroke="currentColor" strokeWidth="1.2" strokeDasharray="2 6" />
                   <circle cx="60" cy="60" r="30" stroke="currentColor" strokeWidth="1.2" strokeDasharray="2 5" />
                 </svg>
+              </div>
+              <div className={s.accentArt}>
+                <CardVector kind={item.verb.toLowerCase() as CardVectorKind} />
               </div>
               <span className="mono">0{idx + 1} / Promise</span>
               <h3 className={s.cardTitle}>{item.verb}</h3>

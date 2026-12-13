@@ -93,7 +93,7 @@
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(190px, 24vw, 270px) auto;
+  grid-template-columns: minmax(0, 1fr) clamp(210px, 26vw, 300px) auto;
   align-items: end;
   gap: clamp(20px, 3vw, 40px);
 }
@@ -102,7 +102,7 @@
   position: relative;
   align-self: center;
   width: 100%;
-  aspect-ratio: 1;
+  aspect-ratio: 3 / 2;
   border-radius: 18px;
   overflow: hidden;
   background: #0c0d0f;

@@ -16,6 +16,7 @@ import "./constellation.css";
 export function ConstellationHero() {
   const trackRef = useRef<HTMLElement>(null);
   const topHeroRef = useRef<HTMLDivElement>(null);
+  const headlineRef = useRef<HTMLHeadingElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
   const atlasRef = useRef<HTMLElement>(null);
@@ -49,11 +50,77 @@ export function ConstellationHero() {
     return () => dispose?.();
   }, []);
 
+  useEffect(() => {
+    const root = document.documentElement;
+    if (!root.classList.contains("cn-intro")) return;
+
+    const h1 = headlineRef.current;
+    const measureOffset = () => {
+      if (!h1 || !root.classList.contains("cn-intro-hold")) return;
+      h1.style.transition = "none";
+      h1.style.transform = "none";
+      const rect = h1.getBoundingClientRect();
+      const deltaY = window.innerHeight / 2 - (rect.top + rect.height / 2);
+      root.style.setProperty("--intro-y", `${deltaY.toFixed(1)}px`);
+      h1.style.transform = "";
+      h1.style.transition = "";
+    };
+
+    measureOffset();
+
+    let moveTimer = 0;
+    let doneTimer = 0;
+    let moved = false;
+
+    const cleanupClasses = () => {
+      root.classList.remove("cn-intro", "cn-intro-hold", "cn-intro-move");
+      root.style.removeProperty("--intro-y");
+    };
+
+    const startMove = () => {
+      if (moved) return;
+      moved = true;
+      window.clearTimeout(moveTimer);
+      removeEarlyListeners();
+      // Force layout flush so the hold transform is committed before transitioning to 0
+      if (h1) void h1.offsetHeight;
+      root.classList.remove("cn-intro-hold");
+      root.classList.add("cn-intro-move");
+      doneTimer = window.setTimeout(cleanupClasses, 1220);
+    };
+
+    const onEarlyInteract = () => startMove();
+    const removeEarlyListeners = () => {
+      window.removeEventListener("wheel", onEarlyInteract);
+      window.removeEventListener("touchmove", onEarlyInteract);
+      window.removeEventListener("keydown", onEarlyKey);
+    };
+    const onEarlyKey = (e: KeyboardEvent) => {
+      if (e.key === "ArrowDown" || e.key === "PageDown" || e.key === " ") startMove();
+    };
+
+    window.addEventListener("resize", measureOffset);
+    window.addEventListener("wheel", onEarlyInteract, { passive: true });
+    window.addEventListener("touchmove", onEarlyInteract, { passive: true });
+    window.addEventListener("keydown", onEarlyKey);
+
+    moveTimer = window.setTimeout(startMove, 960);
+
+    return () => {
+      window.clearTimeout(moveTimer);
+      window.clearTimeout(doneTimer);
+      window.removeEventListener("resize", measureOffset);
+      removeEarlyListeners();
+      cleanupClasses();
+    };
+  }, []);
+
   return (
     <section ref={trackRef} className="cn-sequence" aria-labelledby="headline">
+      <div className="cn-intro-veil" aria-hidden="true" />
       <div ref={topHeroRef} className="cn-top-hero">
         <div className="cn-top-copy">
-          <h1 id="headline">
+          <h1 id="headline" ref={headlineRef}>
             <em>Ideas</em> become <em>visible.</em>
           </h1>
           <p className="cn-lede">
