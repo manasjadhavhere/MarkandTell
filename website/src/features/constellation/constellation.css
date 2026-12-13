@@ -125,7 +125,7 @@
 .cn-atlas {
   position: relative;
   z-index: 2;
-  width: min(72vw, 440px, 46svh);
+  width: min(80vw, 520px, 52svh);
   aspect-ratio: 140 / 114;
   pointer-events: none;
   will-change: transform, opacity;

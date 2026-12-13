@@ -219,9 +219,9 @@ export function startScene(el: SceneElements): (() => void) | null {
     if (journey === lastJourney) return;
     lastJourney = journey;
 
-    // On initial fold (journey = 0), center the 3D tunnel + emblem in the lower
-    // half below the top headline, then glide smoothly to exact center (0) by journey = 0.14.
-    openingShift = (mobile.matches ? 0.13 : 0.17) * height * (1 - smooth(journey / 0.14));
+    // On initial fold (journey = 0), center the 3D tunnel + emblem comfortably
+    // below the top headline, then glide smoothly to exact center (0) by journey = 0.14.
+    openingShift = (mobile.matches ? 0.11 : 0.135) * height * (1 - smooth(journey / 0.14));
     atlas.style.transform = `translate3d(0, ${openingShift.toFixed(1)}px, 0)`;
 
     // One-by-one 3D emergence of each person in the triangle (0.06 -> 0.62)
@@ -237,7 +237,7 @@ export function startScene(el: SceneElements): (() => void) | null {
     const emblemOpacity = 1 - smooth((journey - 0.62) / 0.08);
     atlas.style.opacity = String(clamp(emblemOpacity));
 
-    const continuousApproach = 0.56 + 0.92 * smooth(journey / 0.62);
+    const continuousApproach = 0.86 + 0.66 * smooth(journey / 0.62);
     const zoomPast = 1 + Math.pow(emblemExit, 1.4) * 1.45;
     const emblemScale = continuousApproach * zoomPast;
 
@@ -283,9 +283,9 @@ export function startScene(el: SceneElements): (() => void) | null {
     const count = mobile.matches ? 260 : stars3D.length;
     const flyZ = motion.matches || !pinned ? 0 : Math.pow(journey, 1.15) * 2150;
     const baseScale = Math.min(width, height) * 0.42;
-    // Fade 3D warp streaks in smoothly as scroll begins (SiteSky handles the base
-    // starfield cleanly at rest) and fade them completely out before unpinning.
-    const warpIn = motion.matches || !pinned ? 0 : smooth(journey / 0.10);
+    // Keep volumetric 3D starfield & constellation threads alive from first paint
+    // (0.68 at rest -> 1.0 full warp on scroll), fading cleanly before unpinning.
+    const warpIn = motion.matches || !pinned ? 0.68 : 0.68 + 0.32 * smooth(journey / 0.10);
     const fadeTail = 1 - smooth((journey - 0.80) / 0.16);
     if (fadeTail <= 0.01) return;
 
@@ -343,8 +343,8 @@ export function startScene(el: SceneElements): (() => void) | null {
       }
 
       // 3D constellation edges
-      ctx!.lineWidth = 0.65;
-      ctx!.strokeStyle = `rgba(184, 207, 225, ${0.15 * fadeTail * warpIn})`;
+      ctx!.lineWidth = 0.75;
+      ctx!.strokeStyle = `rgba(192, 214, 238, ${0.22 * fadeTail * warpIn})`;
       ctx!.beginPath();
       for (const [a, b] of starEdges) {
         if (a >= count || b >= count || !projVis[a] || !projVis[b]) continue;
@@ -357,7 +357,7 @@ export function startScene(el: SceneElements): (() => void) | null {
     // 2. 3D Perspective Dotted Tunnel Rings (14 rings receding into depth)
     const ringSpacing = TUNNEL_DEPTH / RING_COUNT;
     const breath = 1 + 0.025 * Math.sin(time * 1.1);
-    const ringBaseRadius = Math.min(width, height) * 0.48 * breath;
+    const ringBaseRadius = Math.min(width, height) * 0.50 * breath;
 
     for (let rIdx = 0; rIdx < RING_COUNT; rIdx++) {
       const baseZ = (rIdx + 1) * ringSpacing;
@@ -369,12 +369,12 @@ export function startScene(el: SceneElements): (() => void) | null {
       if (radius < 12 || radius > Math.max(width, height) * 1.65) continue;
 
       const depthAlpha = clamp((TUNNEL_DEPTH - z) / 620) * clamp((z - 80) / 160);
-      const alpha = depthAlpha * 0.48 * fadeTail;
+      const alpha = depthAlpha * (0.58 + 0.18 * warpIn) * fadeTail;
       if (alpha <= 0.02) continue;
 
-      const dots = 64;
+      const dots = 72;
       const rot = time * (rIdx % 2 === 0 ? 0.03 : -0.04) + rIdx * 0.14 + journey * 0.4;
-      const dotR = Math.max(0.7, Math.min(3.2, 1.25 * pScale));
+      const dotR = Math.max(0.95, Math.min(3.5, 1.5 * pScale));
       const rgb = RING_COLORS[rIdx % RING_COLORS.length];
 
       ctx!.fillStyle = `rgba(${rgb}, ${alpha})`;
@@ -404,7 +404,7 @@ export function startScene(el: SceneElements): (() => void) | null {
     const thinned = mobile.matches;
     const contourFade = motion.matches || !pinned ? 1 : 1 - smooth((journey - 0.57) / 0.06);
 
-    const approachScale = motion.matches || !pinned ? 1 : 0.56 + 0.92 * smooth(journey / 0.62);
+    const approachScale = motion.matches || !pinned ? 1 : 0.86 + 0.66 * smooth(journey / 0.62);
     const zoomPast = 1 + Math.pow(disperse, 1.4) * 1.45;
     const totalScale = approachScale * zoomPast;
 
@@ -425,15 +425,15 @@ export function startScene(el: SceneElements): (() => void) | null {
       ctx!.save();
       ctx!.globalAlpha = contourFade;
 
-      const leg12 = arrivals[1];
-      const leg23 = arrivals[2];
-      const leg31 = Math.min(arrivals[0], arrivals[2]);
+      const leg12 = Math.max(0.32, arrivals[1]);
+      const leg23 = Math.max(0.32, arrivals[2]);
+      const leg31 = Math.max(0.32, Math.min(arrivals[0], arrivals[2]));
       const drawLeg = (from: [number, number], to: [number, number], amt: number) => {
         if (amt <= 0.02) return;
         ctx!.beginPath();
         ctx!.moveTo(from[0], from[1]);
         ctx!.lineTo(from[0] + (to[0] - from[0]) * amt, from[1] + (to[1] - from[1]) * amt);
-        ctx!.strokeStyle = `rgba(200, 235, 135, ${0.42 * amt})`;
+        ctx!.strokeStyle = `rgba(200, 235, 135, ${0.18 + 0.34 * amt})`;
         ctx!.lineWidth = 0.9 / scale;
         ctx!.stroke();
       };
@@ -443,7 +443,7 @@ export function startScene(el: SceneElements): (() => void) | null {
 
       for (let i = 0; i < 4; i++) {
         const t = assembly[i];
-        const zDepth = (1 - t) * 920;
+        const zDepth = (1 - t) * 460;
         const personPerspective = FOV / (FOV + zDepth);
 
         ctx!.save();
@@ -452,38 +452,39 @@ export function startScene(el: SceneElements): (() => void) | null {
         ctx!.scale(personPerspective, personPerspective);
         ctx!.translate(-pivot[0], -pivot[1]);
 
-        if (i < 3 && t > 0.02) {
-          const haloR = (10 + 12 * (1 - t) + 1.5 * glow) * (0.9 + 0.1 * t);
+        if (i < 3) {
+          const haloVis = 0.36 + 0.64 * t;
+          const haloR = (10.5 + 8 * (1 - t) + 1.6 * glow) * (0.9 + 0.1 * t);
           ctx!.beginPath();
           ctx!.ellipse(pivot[0], pivot[1], haloR, haloR * 0.88, 0, 0, TAU);
           ctx!.strokeStyle =
             i === 0
-              ? `rgba(235, 145, 145, ${0.44 * t})`
+              ? `rgba(235, 145, 145, ${0.46 * haloVis})`
               : i === 1
-                ? `rgba(90, 90, 225, ${0.46 * t})`
-                : `rgba(200, 236, 133, ${0.44 * t})`;
-          ctx!.lineWidth = 0.85 / scale;
+                ? `rgba(90, 90, 225, ${0.48 * haloVis})`
+                : `rgba(200, 236, 133, ${0.46 * haloVis})`;
+          ctx!.lineWidth = 0.9 / scale;
           ctx!.stroke();
         }
 
         ctx!.save();
         ctx!.translate(0.7, 1.1);
-        ctx!.strokeStyle = `rgba(90, 90, 225, ${0.08 + 0.16 * t})`;
+        ctx!.strokeStyle = `rgba(90, 90, 225, ${0.18 + 0.16 * t})`;
         ctx!.lineWidth = 1.2 / scale;
         ctx!.stroke(paths[i]);
         ctx!.restore();
 
-        ctx!.fillStyle = `rgba(220, 228, 240, ${0.015 + 0.15 * t})`;
+        ctx!.fillStyle = `rgba(220, 228, 240, ${0.045 + 0.15 * t})`;
         ctx!.fill(paths[i]);
-        ctx!.strokeStyle = `rgba(240, 244, 252, ${0.1 + 0.48 * t + glow * 0.05})`;
-        ctx!.lineWidth = (0.9 + 0.45 * t) / scale;
+        ctx!.strokeStyle = `rgba(240, 244, 252, ${0.24 + 0.44 * t + glow * 0.06})`;
+        ctx!.lineWidth = (0.95 + 0.45 * t) / scale;
         ctx!.stroke(paths[i]);
         ctx!.restore();
       }
       ctx!.restore();
     }
 
-    // 3D volumetric particle swarm: stays crisp as it condenses and disperses in 3D
+    // 3D volumetric particle swarm: rich & visible at rest, locking sharp per person on scroll
     ctx!.globalAlpha = particleAlpha;
     const dots = palette.map(() => new Path2D());
     const drift = Math.sin(time * 0.35);
@@ -494,11 +495,11 @@ export function startScene(el: SceneElements): (() => void) | null {
       const t = assembly[p.group];
       const loose = 1 - t;
       const breath = Math.sin(t * Math.PI);
-      const pz = loose * p.zOff - disperseCurve * (180 + 280 * p.seed);
-      const pPersp = FOV / Math.max(90, FOV + pz + loose * 180);
+      const pz = loose * p.zOff * 0.65 - disperseCurve * (180 + 280 * p.seed);
+      const pPersp = FOV / Math.max(90, FOV + pz + loose * 90);
 
       const orbit = p.angle + time * (0.14 + 0.06 * p.seed) + t * 0.95 + disperseCurve * (1.3 + 1.5 * p.seed);
-      const cloud = p.group === 0 ? 1.2 + 30 * p.range ** 1.6 : 3.0 + 52 * p.range ** 1.4;
+      const cloud = p.group === 0 ? 1.2 + 16 * p.range ** 1.5 : 2.2 + 26 * p.range ** 1.4;
       const disperseBurst = disperseCurve * (16 + 76 * p.range);
       const rad = loose * cloud * (1 + 0.12 * drift) + disperseBurst + 0.55 + 1.0 * p.seed + breath * 2.0;
 
@@ -508,9 +509,9 @@ export function startScene(el: SceneElements): (() => void) | null {
       const x = 50.65 + (dxC * radialExpand + Math.cos(orbit) * rad + 0.22 * sway) * pPersp;
       const y = 39.6 + (dyC * radialExpand + Math.sin(orbit) * rad * 0.77 + 0.18 * drift) * pPersp;
       const size =
-        (0.24 + 0.38 * p.seed) *
+        (0.32 + 0.44 * p.seed) *
         pPersp *
-        (0.8 + 0.34 * t + 0.16 * Math.sin(time * 1.4 + p.angle)) *
+        (0.86 + 0.30 * t + 0.16 * Math.sin(time * 1.4 + p.angle)) *
         (1 - disperseCurve * 0.25) *
         (thinned ? 1.3 : 1);
       if (size > 0.04) dots[p.layer].rect(x, y, size, size);
