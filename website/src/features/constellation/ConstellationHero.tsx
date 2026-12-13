@@ -22,7 +22,6 @@ export function ConstellationHero() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const statementRef = useRef<HTMLDivElement>(null);
   const scrollCueRef = useRef<HTMLDivElement>(null);
-  const pauseRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -32,8 +31,7 @@ export function ConstellationHero() {
     const atlas = atlasRef.current;
     const canvas = canvasRef.current;
     const statement = statementRef.current;
-    const pause = pauseRef.current;
-    if (!track || !topHero || !stage || !scene || !atlas || !canvas || !statement || !pause) return;
+    if (!track || !topHero || !stage || !scene || !atlas || !canvas || !statement) return;
 
     const labels = Array.from(scene.querySelectorAll<HTMLElement>("[data-discipline]"));
     const dispose = startScene({
@@ -46,7 +44,6 @@ export function ConstellationHero() {
       labels,
       statement,
       scrollCue: scrollCueRef.current,
-      pause,
       drawnClass: "cn-drawn",
     });
     return () => dispose?.();
@@ -112,16 +109,6 @@ export function ConstellationHero() {
             <span className="cn-scroll-label">Scroll down</span>
           </div>
         </div>
-
-        <button
-          ref={pauseRef}
-          type="button"
-          className="cn-ambient"
-          aria-label="Pause ambient motion"
-          title="Pause ambient motion"
-          aria-pressed="false"
-          hidden
-        />
       </div>
     </section>
   );

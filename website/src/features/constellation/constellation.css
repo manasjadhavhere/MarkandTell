@@ -49,13 +49,64 @@
   line-height: 1.1;
   letter-spacing: -0.035em;
   max-width: 18ch;
+  background-image:
+    linear-gradient(110deg, transparent 41%, rgb(255 255 255 / 0.98) 50%, transparent 59%),
+    linear-gradient(180deg, #eef2f8, #cfd6e0);
+  background-size: 250% 100%, 100% 100%;
+  background-position: 115% 0, 0 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 18px rgb(255 255 255 / 0.08));
+  animation: cn-text-shine 4.2s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+.cn-top-copy h1 em {
+  background-image:
+    linear-gradient(110deg, transparent 41%, rgb(255 255 255 / 0.88) 50%, transparent 59%),
+    var(--spectrum);
+  background-size: 250% 100%, 100% 100%;
+  background-position: 115% 0, 0 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: cn-text-shine 4.2s cubic-bezier(0.37, 0, 0.63, 1) infinite;
 }
 
 .cn-lede {
   max-width: 48ch;
   font-size: clamp(15px, 1.18vw, 18px);
   line-height: 1.55;
-  color: var(--muted);
+  color: transparent;
+  background-image:
+    linear-gradient(110deg, transparent 41%, rgb(255 255 255 / 0.9) 50%, transparent 59%),
+    linear-gradient(180deg, var(--muted), var(--muted));
+  background-size: 250% 100%, 100% 100%;
+  background-position: 115% 0, 0 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: cn-text-shine 4.2s cubic-bezier(0.37, 0, 0.63, 1) 0.35s infinite;
+}
+
+@keyframes cn-text-shine {
+  0% {
+    background-position: 115% 0, 0 0;
+  }
+
+  52%,
+  100% {
+    background-position: -15% 0, 0 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .cn-top-copy h1,
+  .cn-top-copy h1 em,
+  .cn-lede {
+    background: none;
+    color: inherit;
+    filter: none;
+  }
 }
 
 .cn-actions {
@@ -125,7 +176,7 @@
 .cn-atlas {
   position: relative;
   z-index: 2;
-  width: min(80vw, 520px, 52svh);
+  width: min(72vw, 440px, 46svh);
   aspect-ratio: 140 / 114;
   pointer-events: none;
   will-change: transform, opacity;
@@ -261,44 +312,6 @@
   font-size: 12px;
   color: #75787b;
   letter-spacing: 0.04em;
-}
-
-.cn-ambient {
-  position: absolute;
-  right: var(--edge);
-  bottom: 22px;
-  z-index: 5;
-  width: 36px;
-  height: 36px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid rgb(255 255 255 / 0.28);
-  background: rgb(12 13 15 / 0.65);
-  color: #ffffff;
-  border-radius: 50%;
-  transition: background-color 0.25s ease;
-}
-
-.cn-ambient:hover {
-  background: rgb(255 255 255 / 0.14);
-}
-
-.cn-ambient::before {
-  content: "";
-  display: block;
-  width: 6px;
-  height: 10px;
-  border: solid currentColor;
-  border-width: 0 2px;
-}
-
-.cn-ambient[aria-pressed="true"]::before {
-  width: 0;
-  height: 0;
-  border: solid transparent;
-  border-width: 5px 0 5px 8px;
-  border-left-color: currentColor;
 }
 
 /* 3. Sticky stacking service cards (adsorb.io .service_item) -------------- */
@@ -1042,12 +1055,6 @@ html.mt-anim .cn-figure[data-anim="left"]:not([data-shown="true"]) {
   .cn-scroll-cue {
     display: none;
   }
-
-  .cn-ambient {
-    width: 32px;
-    height: 32px;
-    bottom: 12px;
-  }
 }
 
 @media (max-width: 560px) {
@@ -1070,9 +1077,18 @@ html.mt-anim .cn-figure[data-anim="left"]:not([data-shown="true"]) {
 @media (prefers-reduced-motion: reduce) {
 
   .cn-top-copy,
+  .cn-top-copy h1,
+  .cn-top-copy h1 em,
+  .cn-lede,
   .cn-scroll-dots i,
   .cn-stack-card__dots {
     animation: none !important;
+  }
+
+  .cn-top-copy h1,
+  .cn-top-copy h1 em,
+  .cn-lede {
+    background-position: 115% 0, 0 0;
   }
 
   .cn-stack-card__art-img,
@@ -1096,7 +1112,6 @@ html.mt-anim .cn-figure[data-anim="left"]:not([data-shown="true"]) {
     transform: none;
   }
 
-  .cn-ambient,
   .cn-scroll-cue {
     display: none;
   }
