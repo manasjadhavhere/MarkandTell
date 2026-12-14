@@ -450,20 +450,6 @@ export function startScene(el: SceneElements): (() => void) | null {
         ctx!.scale(personPerspective, personPerspective);
         ctx!.translate(-pivot[0], -pivot[1]);
 
-        if (i < 3 && t > 0.02) {
-          const haloR = (10 + 12 * (1 - t) + 1.5 * glow) * (0.9 + 0.1 * t);
-          ctx!.beginPath();
-          ctx!.ellipse(pivot[0], pivot[1], haloR, haloR * 0.88, 0, 0, TAU);
-          ctx!.strokeStyle =
-            i === 0
-              ? `rgba(235, 145, 145, ${0.44 * t})`
-              : i === 1
-                ? `rgba(90, 90, 225, ${0.46 * t})`
-                : `rgba(200, 236, 133, ${0.44 * t})`;
-          ctx!.lineWidth = 0.85 / scale;
-          ctx!.stroke();
-        }
-
         ctx!.save();
         ctx!.translate(0.7, 1.1);
         ctx!.strokeStyle = `rgba(90, 90, 225, ${0.08 + 0.16 * t})`;
