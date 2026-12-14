@@ -87,63 +87,100 @@ export function HomeCapabilitiesStack() {
 
 export function HomeDisciplinesAndPromise() {
   return (
-    <section className="cn-disciplines" aria-labelledby="disciplines-title">
-      <div className="wrap">
-        <h2 id="disciplines-title" className="cn-disciplines__title" data-anim="blur">
-          Eight disciplines shaped around <em className="gradient-warm">clear thinking</em> and{" "}
-          <em className="gradient-cool">creative conviction.</em>
-        </h2>
+    <>
+      <section className="cn-disciplines" aria-labelledby="disciplines-title">
+        <div className="wrap">
+          <h2 id="disciplines-title" className="cn-disciplines__title" data-anim="blur">
+            Eight disciplines shaped around <em className="gradient-warm">clear thinking</em> and{" "}
+            <em className="gradient-cool">creative conviction.</em>
+          </h2>
 
-        <ul className="cn-glow-grid" data-stagger="55">
-          {services.map((service) => (
-            <li key={service.slug} data-anim="up">
-              <Link href={`/services#${service.slug}`} className="glow-shell cn-glow-link">
-                <div className="glow-inner cn-glow-inner">
-                  <div className="cn-glow-art">
-                    <CardVector kind={service.slug as CardVectorKind} />
-                  </div>
-                  <span className="mono cn-glow-num">{service.number}</span>
-                  <h3>{service.name}</h3>
-                  <p>{service.headline}</p>
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
-
-        <div className="cn-figures" id="promises">
-          <div className="cn-figures__head">
-            <h2 data-anim="blur">
-              Three promises. <span className="gradient-warm">One ambition.</span>
-            </h2>
-            <div className="cn-figures__right" data-anim="up" data-delay="100">
-              <p>
-                MarkandTell brings strategy, storytelling, design and digital marketing together in
-                Mumbai to help ambitious businesses earn attention and stay memorable.
-              </p>
-              <Link href="/about" className="btn">
-                Get to know us <span className="btn-dot" aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
-
-          <ul className="cn-figures__grid" data-stagger="160">
-            {promise.map((item, idx) => (
+          <ul className="cn-glow-grid" data-discipline-grid>
+            {services.map((service, index) => (
               <li
-                key={item.verb}
-                className={`cn-figure cn-figure--${idx}`}
-                data-anim="left"
+                key={service.slug}
+                className="cn-glow-item"
+                data-discipline-card={index}
+                data-row={index < 4 ? "top" : "bottom"}
               >
-                <span className="cn-figure__line" aria-hidden="true" />
-                <span className="mono cn-figure__kicker">0{idx + 1} / Promise</span>
-                <h3 className={idx === 1 ? "gradient-cool" : "gradient-warm"}>{item.verb}</h3>
-                <p>{item.text}</p>
+                <Link href={`/services#${service.slug}`} className="glow-shell cn-glow-link">
+                  <div className="glow-inner cn-glow-inner" data-spotlight="flat">
+                    <div className="cn-glow-art">
+                      <CardVector kind={service.slug as CardVectorKind} />
+                    </div>
+                    <span className="mono cn-glow-num">{service.number}</span>
+                    <h3>{service.name}</h3>
+                    <p>{service.headline}</p>
+                  </div>
+                </Link>
               </li>
             ))}
           </ul>
         </div>
-      </div>
-    </section>
+      </section>
+
+      <section
+        className="cn-promises-track"
+        id="promises"
+        aria-labelledby="promises-title"
+        data-promises-track
+      >
+        <div className="cn-figures__sticky" data-promises-sticky>
+          <div className="wrap">
+            <div className="cn-figures">
+              <div className="cn-figures__head">
+                <h2 id="promises-title" data-anim="blur">
+                  Three promises. <span className="gradient-warm">One ambition.</span>
+                </h2>
+                <div className="cn-figures__right" data-anim="up" data-delay="100">
+                  <p>
+                    MarkandTell brings strategy, storytelling, design and digital marketing together
+                    in Mumbai to help ambitious businesses earn attention and stay memorable.
+                  </p>
+                  <Link href="/about" className="btn">
+                    Get to know us <span className="btn-dot" aria-hidden="true" />
+                  </Link>
+                </div>
+              </div>
+
+              <div className="cn-promises-progress" aria-hidden="true">
+                <div className="cn-promises-progress__rail">
+                  <span className="cn-promises-progress__fill" data-promises-fill />
+                  <span className="cn-promises-progress__spark" data-promises-spark />
+                </div>
+                <div className="cn-promises-progress__pips">
+                  {promise.map((item, idx) => (
+                    <span
+                      key={item.verb}
+                      className="mono cn-promises-pip"
+                      data-promise-pip={idx}
+                      data-active={idx === 0 ? "true" : "false"}
+                    >
+                      0{idx + 1} · {item.verb.replace(/\.$/, "")}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <ul className="cn-figures__grid" data-promises-grid>
+                {promise.map((item, idx) => (
+                  <li
+                    key={item.verb}
+                    className={`cn-figure cn-figure--${idx}`}
+                    data-promise-card={idx}
+                  >
+                    <span className="cn-figure__line" aria-hidden="true" />
+                    <span className="mono cn-figure__kicker">0{idx + 1} / Promise</span>
+                    <h3 className={idx === 1 ? "gradient-cool" : "gradient-warm"}>{item.verb}</h3>
+                    <p>{item.text}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }
 
