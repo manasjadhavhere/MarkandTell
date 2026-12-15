@@ -28,6 +28,8 @@ export function SectionMotion() {
 
     const cards = Array.from(document.querySelectorAll<HTMLElement>("[data-stack-card]"));
     const disciplineGrid = document.querySelector<HTMLElement>("[data-discipline-grid]");
+    const disciplinesTrack = document.querySelector<HTMLElement>("[data-disciplines-track]");
+    const disciplinesSticky = document.querySelector<HTMLElement>("[data-disciplines-sticky]");
     const disciplineCards = Array.from(
       document.querySelectorAll<HTMLElement>("[data-discipline-card]"),
     );
@@ -62,6 +64,8 @@ export function SectionMotion() {
         item.style.transform = "";
         item.style.opacity = "";
         item.style.filter = "";
+        item.style.zIndex = "";
+        item.style.removeProperty("--land");
       }
       for (const link of tiltLinks) {
         link.style.removeProperty("--tilt-rx");
@@ -122,8 +126,72 @@ export function SectionMotion() {
         }
       }
 
-      // 2. 8-card 3D opposing rows (top 4 from left, bottom 4 from right)
-      if (disciplineGrid && disciplineCards.length > 0) {
+      // 2a. Pinned 3D "deal from deep space": while the section is pinned, each
+      //     card flies one by one out of the depth of the grid's vanishing point
+      //     (tilted, spinning, blurred) and lands flat into its slot in the row.
+      const pinnedDeal =
+        disciplineGrid &&
+        disciplinesTrack &&
+        disciplinesSticky &&
+        disciplineCards.length > 0 &&
+        getComputedStyle(disciplinesSticky).position === "sticky";
+
+      if (pinnedDeal) {
+        const tRect = disciplinesTrack!.getBoundingClientRect();
+        const stickyTop = parseFloat(getComputedStyle(disciplinesSticky!).top) || 0;
+        const lead = vh * 0.22; // first card starts arriving just before the pin engages
+        const maxScroll = Math.max(1, tRect.height - disciplinesSticky!.offsetHeight);
+        const p = clamp((stickyTop + lead - tRect.top) / (maxScroll + lead));
+
+        const gRect = disciplineGrid!.getBoundingClientRect();
+        const gap = parseFloat(getComputedStyle(disciplineGrid!).columnGap) || 16;
+        const stepX = (gRect.width + gap) / 4;
+        const stepY = (gRect.height + gap) / 2;
+        const count = disciplineCards.length;
+        const span = 0.2;
+        const step = (0.9 - span) / (count - 1);
+
+        for (let i = 0; i < count; i++) {
+          const item = disciplineCards[i];
+          const col = i % 4;
+          const row = Math.floor(i / 4);
+          const t = smooth((p - 0.02 - i * step) / span);
+          const rem = 1 - t;
+
+          // Gentle landing pulse on the glow border as the card settles
+          const land = t > 0.6 ? Math.sin(((t - 0.6) / 0.4) * Math.PI) : 0;
+          item.style.setProperty("--land", land.toFixed(3));
+
+          if (rem <= 0.001) {
+            item.style.transform = "";
+            item.style.opacity = "1";
+            item.style.filter = "";
+            item.style.zIndex = "";
+            continue;
+          }
+
+          // Start at the grid's vanishing centre, deep behind the screen
+          const dx = (1.5 - col) * stepX;
+          const dy = (0.5 - row) * stepY;
+          const ease = rem * rem;
+          const tx = dx * ease;
+          const ty = dy * ease + 60 * rem;
+          const tz = -1050 * rem;
+          const rx = 62 * rem;
+          const ry = (col < 2 ? -1 : 1) * 38 * rem;
+          const rz = (i % 2 === 0 ? -1 : 1) * 10 * rem;
+          const sc = 1 - 0.18 * rem;
+
+          item.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, ${tz.toFixed(1)}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+          item.style.opacity = clamp(t * 1.7).toFixed(3);
+          const blur = rem * 7;
+          item.style.filter = blur > 0.1 ? `blur(${blur.toFixed(2)}px)` : "";
+          item.style.zIndex = String(10 + i);
+        }
+      }
+
+      // 2b. Fallback (tablet/mobile/short screens): 3D opposing-row entrance
+      if (!pinnedDeal && disciplineGrid && disciplineCards.length > 0) {
         const gRect = disciplineGrid.getBoundingClientRect();
         const isCompact = mobileGrid.matches;
         const maxShift = isCompact ? 76 : 165;
@@ -148,6 +216,8 @@ export function SectionMotion() {
           const p = smooth((raw - stagger) / span);
           const rem = 1 - p;
 
+          item.style.zIndex = "";
+          item.style.removeProperty("--land");
           if (rem <= 0.001) {
             item.style.transform = "";
             item.style.opacity = "1";

@@ -88,7 +88,12 @@ export function HomeCapabilitiesStack() {
 export function HomeDisciplinesAndPromise() {
   return (
     <>
-      <section className="cn-disciplines" aria-labelledby="disciplines-title">
+      <section
+        className="cn-disciplines"
+        aria-labelledby="disciplines-title"
+        data-disciplines-track
+      >
+        <div className="cn-disciplines__sticky" data-disciplines-sticky>
         <div className="wrap">
           <h2 id="disciplines-title" className="cn-disciplines__title" data-anim="blur">
             Eight disciplines shaped around <em className="gradient-warm">clear thinking</em> and{" "}
@@ -116,6 +121,7 @@ export function HomeDisciplinesAndPromise() {
               </li>
             ))}
           </ul>
+        </div>
         </div>
       </section>
 
