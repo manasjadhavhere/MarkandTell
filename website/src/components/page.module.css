@@ -95,6 +95,17 @@
   transform: scale(1.06);
 }
 
+@media (max-width: 960px), (hover: none) {
+  .industryArt {
+    transform: scale(calc(0.98 + var(--touch-focus, 0) * 0.04));
+    transition: transform 0.25s ease-out;
+  }
+
+  .cardDots {
+    opacity: calc(0.32 + var(--touch-focus, 0) * 0.26);
+  }
+}
+
 @media (max-width: 640px) {
   .industryCard {
     grid-template-columns: 1fr;

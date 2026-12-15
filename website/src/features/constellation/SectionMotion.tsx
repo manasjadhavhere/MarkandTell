@@ -12,6 +12,12 @@ const smooth = (x: number) => {
   return t * t * (3 - 2 * t);
 };
 
+type CardBox = {
+  docTop: number;
+  height: number;
+  centerY: number;
+};
+
 type TrackMetrics = {
   trackTop: number;
   trackHeight: number;
@@ -27,11 +33,12 @@ type TrackMetrics = {
 
 /**
  * Homepage scroll & 3D section choreography with frame-rate-independent
- * exponential scroll damping (120fps fluid inertia) and cached layout geometry:
- * 1. Sticky depth-stacking for the 3 capability cards.
- * 2. Pinned 3D deep-space one-by-one card assembly for the 8 discipline cards +
- *    interactive 3D pointer tilt on hover.
- * 3. Scroll-driven stacked left-to-right card deck deal for Three Promises.
+ * exponential scroll damping (120fps fluid inertia) and tailored pipelines
+ * for both desktop (pinned 3D stacks) and mobile/tablet (distinct per-section
+ * 3D unfolds, parallax layers, sticky progress HUD, and touch spotlight):
+ * 1. Capabilities: Desktop sticky stack OR mobile/tablet 3D depth unfold + art parallax.
+ * 2. 8 Disciplines: Desktop pinned Z-tunnel assembly OR mobile/tablet alternating 3D card deal + focus glow.
+ * 3. Three Promises: Desktop pinned horizontal card deck OR mobile/tablet sticky HUD + 3D folio cascade + line draw.
  */
 export function SectionMotion() {
   useEffect(() => {
@@ -62,17 +69,21 @@ export function SectionMotion() {
     let lastNow = 0;
     let smoothY = window.scrollY || 0;
     let vh = window.innerHeight || 900;
-    let stackCardTops: number[] = [];
-    let stackHeight = 0;
+    let stackBoxes: CardBox[] = [];
     let stackStickyTop = 96;
     let discMetrics: TrackMetrics | null = null;
+    let discBoxes: CardBox[] = [];
     let promMetrics: TrackMetrics | null = null;
+    let promBoxes: CardBox[] = [];
 
     function resetStackCards() {
       for (const card of cards) {
         card.style.transform = "";
         card.style.filter = "";
         card.style.opacity = "";
+        card.style.removeProperty("--card-art-y");
+        card.style.removeProperty("--card-cta-x");
+        card.style.removeProperty("--card-focus");
       }
     }
 
@@ -105,16 +116,29 @@ export function SectionMotion() {
       vh = window.innerHeight || 900;
       const scrollNow = window.scrollY || 0;
 
-      if (cards.length > 0 && stackList) {
+      const isStickyStack = desktop.matches && cards.length > 0 && stackList;
+      if (cards.length > 0) {
         stackStickyTop = parseFloat(getComputedStyle(cards[0]).top) || 96;
-        const rowGap = parseFloat(getComputedStyle(stackList).rowGap) || 40;
-        let curTop = stackList.getBoundingClientRect().top + scrollNow;
-        stackCardTops = cards.map((card) => {
-          const top = curTop;
-          curTop += (card.offsetHeight || 420) + rowGap;
-          return top;
-        });
-        stackHeight = cards[0].offsetHeight || 420;
+        if (isStickyStack && stackList) {
+          const rowGap = parseFloat(getComputedStyle(stackList).rowGap) || 40;
+          let curTop = stackList.getBoundingClientRect().top + scrollNow;
+          stackBoxes = cards.map((card) => {
+            const h = card.offsetHeight || 420;
+            const box = { docTop: curTop, height: h, centerY: curTop + h * 0.5 };
+            curTop += h + rowGap;
+            return box;
+          });
+        } else {
+          // On non-desktop, cards have varied unpinned heights; measure true flow boxes cleanly.
+          stackBoxes = cards.map((card) => {
+            const savedTransform = card.style.transform;
+            card.style.transform = "none";
+            const rect = card.getBoundingClientRect();
+            card.style.transform = savedTransform;
+            const docTop = rect.top + scrollNow;
+            return { docTop, height: rect.height, centerY: docTop + rect.height * 0.5 };
+          });
+        }
       }
 
       if (disciplinesTrack && disciplinesSticky && disciplineGrid) {
@@ -134,6 +158,14 @@ export function SectionMotion() {
           stepY: (gRect.height + gap) / 2,
           isSticky: stickyCS.position === "sticky",
         };
+        discBoxes = disciplineCards.map((item) => {
+          const saved = item.style.transform;
+          item.style.transform = "none";
+          const rect = item.getBoundingClientRect();
+          item.style.transform = saved;
+          const docTop = rect.top + scrollNow;
+          return { docTop, height: rect.height, centerY: docTop + rect.height * 0.5 };
+        });
       }
 
       if (promisesTrack && promisesSticky && promisesGrid) {
@@ -153,6 +185,14 @@ export function SectionMotion() {
           stepY: 0,
           isSticky: desktop.matches,
         };
+        promBoxes = promiseCards.map((card) => {
+          const saved = card.style.transform;
+          card.style.transform = "none";
+          const rect = card.getBoundingClientRect();
+          card.style.transform = saved;
+          const docTop = rect.top + scrollNow;
+          return { docTop, height: rect.height, centerY: docTop + rect.height * 0.5 };
+        });
       }
     }
 
@@ -164,14 +204,14 @@ export function SectionMotion() {
         return;
       }
 
-      // 1. Sticky 3D stack cards (pure GPU scale + rotateX + opacity, zero layout reads)
-      if (!desktop.matches || cards.length < 2 || stackCardTops.length < cards.length) {
+      // 1. Capabilities cards: Desktop sticky 3D stack OR non-desktop 3D depth unfold + art parallax
+      if (cards.length < 2 || stackBoxes.length < cards.length) {
         resetStackCards();
-      } else {
+      } else if (desktop.matches) {
         for (let i = 0; i < cards.length; i++) {
           const card = cards[i];
           if (i === cards.length - 1) {
-            const cardVisualTop = Math.min(stackStickyTop, stackCardTops[i] - sy);
+            const cardVisualTop = Math.min(stackStickyTop, stackBoxes[i].docTop - sy);
             const out = clamp((-cardVisualTop - vh * 0.08) / (vh * 0.75));
             if (out <= 0.001) {
               card.style.transform = "";
@@ -185,7 +225,7 @@ export function SectionMotion() {
             continue;
           }
 
-          const nextCurrentTop = Math.max(stackStickyTop, stackCardTops[i + 1] - sy);
+          const nextCurrentTop = Math.max(stackStickyTop, stackBoxes[i + 1].docTop - sy);
           const overlap = clamp((vh - nextCurrentTop) / Math.max(1, vh - stackStickyTop));
           if (overlap <= 0.001) {
             card.style.transform = "";
@@ -197,7 +237,40 @@ export function SectionMotion() {
           const opacity = 1 - overlap * 0.62;
           card.style.transform = `perspective(1200px) rotateX(${rotateX.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
           card.style.opacity = opacity.toFixed(3);
-          void stackHeight;
+        }
+      } else {
+        // Non-desktop signature animation: 3D depth unfold with alternating oblique entry & internal parallax
+        for (let i = 0; i < cards.length; i++) {
+          const card = cards[i];
+          const box = stackBoxes[i];
+          const topView = box.docTop - sy;
+          const bottomView = topView + box.height;
+          const centerView = box.centerY - sy;
+
+          const enter = smooth((vh * 1.03 - topView) / (vh * 0.56));
+          const exit = smooth((vh * 0.14 - bottomView) / (vh * 0.5));
+          const rem = 1 - enter;
+          const dir = i % 2 === 0 ? -1 : 1;
+
+          const tx = dir * rem * 30;
+          const ty = rem * 36 - exit * 16;
+          const tz = -(rem * 110 + exit * 58);
+          const rx = rem * 11 - exit * 5;
+          const ry = -dir * rem * 7.5;
+          const sc = 1 - rem * 0.085 - exit * 0.045;
+          const op = clamp(0.32 + enter * 0.68 - exit * 0.24);
+
+          card.style.transform =
+            rem <= 0.002 && exit <= 0.002
+              ? "translate3d(0, 0, 0)"
+              : `perspective(1050px) translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, ${tz.toFixed(1)}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+          card.style.opacity = op.toFixed(3);
+
+          const drift = clamp((vh * 0.96 - centerView) / Math.max(1, vh * 0.88)) - 0.5;
+          const focus = smooth(1 - Math.abs(centerView - vh * 0.52) / (vh * 0.58));
+          card.style.setProperty("--card-art-y", `${(drift * -16).toFixed(1)}px`);
+          card.style.setProperty("--card-cta-x", `${(dir * drift * 12).toFixed(1)}px`);
+          card.style.setProperty("--card-focus", focus.toFixed(3));
         }
       }
 
@@ -246,49 +319,49 @@ export function SectionMotion() {
           item.style.filter = blur > 0.2 ? `blur(${blur.toFixed(1)}px)` : "";
           item.style.zIndex = String(10 + i);
         }
-      } else if (discMetrics && disciplineCards.length > 0) {
-        // 2b. Compact viewport fallback: smooth opposing-row 3D glide
-        const isCompact = mobileGrid.matches;
-        const maxShift = isCompact ? 76 : 165;
-        const maxDepth = isCompact ? 75 : 135;
-        const maxYaw = isCompact ? 15 : 24;
-        const maxPitch = isCompact ? 7 : 11;
-        const gridTopView = discMetrics.trackTop - sy;
-        const gridH = discMetrics.stickyHeight;
+      } else if (discBoxes.length === disciplineCards.length && disciplineCards.length > 0) {
+        // 2b. Non-desktop per-card 3D swing deal + live viewport-center spotlight halo
+        const isOneCol = window.innerWidth <= 520;
+        const maxShift = isOneCol ? 64 : 88;
+        const maxDepth = isOneCol ? 115 : 140;
+        const maxYaw = isOneCol ? 18 : 22;
+        const maxPitch = isOneCol ? 9 : 11;
 
         for (let i = 0; i < disciplineCards.length; i++) {
           const item = disciplineCards[i];
-          const isTopRow = i < 4;
-          const col = i % 4;
-          const rowFrac = isCompact ? (i + 0.5) / disciplineCards.length : isTopRow ? 0.35 : 0.78;
-          const rowY = gridTopView + gridH * rowFrac;
+          const pairAnchorIdx = isOneCol ? i : i - (i % 2);
+          const rowTopView = discBoxes[pairAnchorIdx].docTop - sy;
+          const cardCenterView = discBoxes[i].centerY - sy;
 
-          const raw = clamp((vh * 1.02 - rowY) / (vh * 0.3));
-          const order = isTopRow ? col : 3 - col;
-          const stagger = isCompact ? 0 : order * 0.075;
-          const span = isCompact ? 1 : 1 - 3 * 0.075;
-          const p = smooth((raw - stagger) / span);
+          // Begin unfolding right as the card's top edge enters the bottom of the viewport
+          const p = smooth((vh * 1.02 - rowTopView) / (vh * 0.46));
           const rem = 1 - p;
 
+          // On 1-col phones cards alternate left/right; on 2-col tablets pairs open symmetrically.
+          const dir = i % 2 === 0 ? -1 : 1;
+
+          // Live focal spotlight as touch user scrolls each card across the reading zone
+          const focusDist = Math.abs(cardCenterView - vh * 0.52) / (vh * 0.42);
+          const spotlight = p > 0.55 ? smooth(1 - focusDist) : 0;
+          item.style.setProperty("--land", spotlight.toFixed(3));
           item.style.zIndex = "";
-          item.style.removeProperty("--land");
-          if (rem <= 0.001) {
+          item.style.filter = "";
+
+          if (rem <= 0.002) {
             item.style.transform = "";
             item.style.opacity = "1";
-            item.style.filter = "";
             continue;
           }
 
-          const dir = isTopRow ? -1 : 1;
           const tx = dir * rem * maxShift;
-          const ty = rem * 22;
+          const ty = rem * 28;
           const tz = -rem * maxDepth;
           const ry = -dir * rem * maxYaw;
           const rx = rem * maxPitch;
-          const sc = 1 - rem * 0.06;
+          const sc = 1 - rem * 0.085;
 
-          item.style.transform = `perspective(1100px) translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, ${tz.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
-          item.style.opacity = clamp(p * 1.35).toFixed(3);
+          item.style.transform = `perspective(1050px) translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, ${tz.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+          item.style.opacity = clamp(0.18 + p * 0.82).toFixed(3);
         }
       }
 
@@ -344,22 +417,41 @@ export function SectionMotion() {
           if (promisePips[0]) promisePips[0].setAttribute("data-active", "true");
           if (promisePips[1]) promisePips[1].setAttribute("data-active", p1 > 0.45 ? "true" : "false");
           if (promisePips[2]) promisePips[2].setAttribute("data-active", p2 > 0.45 ? "true" : "false");
-        } else {
-          const p = clamp((vh * 0.88 - trackTopView) / Math.max(1, promMetrics.trackHeight * 0.78));
-          const railP = clamp(0.08 + 0.92 * p);
+        } else if (promBoxes.length === 3) {
+          // Non-desktop signature animation: 3D Folio Cascade + individual top neon line-draw + live progress HUD
+          const p1Reached = smooth((vh * 0.88 - (promBoxes[1].docTop - sy)) / (vh * 0.36));
+          const p2Reached = smooth((vh * 0.88 - (promBoxes[2].docTop - sy)) / (vh * 0.36));
+          const railP = clamp(0.14 + 0.43 * p1Reached + 0.43 * p2Reached);
           if (promisesFill) promisesFill.style.transform = `scaleX(${railP.toFixed(4)})`;
           if (promisesSpark) promisesSpark.style.left = `${(railP * 100).toFixed(2)}%`;
 
           for (let i = 0; i < 3; i++) {
             const card = promiseCards[i];
-            const cp = smooth((p - i * 0.24) / 0.42);
+            const box = promBoxes[i];
+            const topView = box.docTop - sy;
+            const cp = smooth((vh * 0.98 - topView) / (vh * 0.42));
             const rem = 1 - cp;
+            const dir = i % 2 === 0 ? -1 : 1;
+
+            const tx = dir * rem * 32;
+            const ty = rem * 34;
+            const rx = rem * 12;
+            const ry = -dir * rem * 5.5;
+            const sc = 1 - rem * 0.075;
+
             card.style.transform =
-              rem <= 0.001 ? "" : `translate3d(${(-64 * rem).toFixed(1)}px, 0, 0)`;
-            card.style.opacity = (0.25 + 0.75 * cp).toFixed(3);
-            card.style.setProperty("--line-p", cp.toFixed(3));
+              rem <= 0.002
+                ? "translate3d(0, 0, 0)"
+                : `perspective(1050px) translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+            card.style.opacity = clamp(0.24 + cp * 0.76).toFixed(3);
+
+            // Neon top bar draws progressively across each Promise card as it rises into reading focus
+            const lineP = smooth((vh * 0.88 - topView) / (vh * 0.36));
+            card.style.setProperty("--line-p", lineP.toFixed(3));
+
             if (promisePips[i]) {
-              promisePips[i].setAttribute("data-active", cp > 0.45 || i === 0 ? "true" : "false");
+              const reached = i === 0 || (i === 1 ? p1Reached > 0.3 : p2Reached > 0.3);
+              promisePips[i].setAttribute("data-active", reached ? "true" : "false");
             }
           }
         }
