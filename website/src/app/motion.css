@@ -32,7 +32,10 @@ html.mt-anim [data-anim] {
   transition-duration: 0.9s;
   transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
   transition-delay: var(--anim-delay, 0ms);
-  will-change: transform, opacity;
+}
+
+html.mt-anim [data-anim]:not([data-shown="true"]) {
+  will-change: transform, opacity, filter;
 }
 
 html.mt-anim [data-anim="up"]:not([data-shown="true"]) {
@@ -79,7 +82,8 @@ html.mt-anim [data-anim="line"]:not([data-shown="true"]) {
 html.mt-anim [data-anim][data-shown="true"] {
   opacity: 1;
   transform: none;
-  filter: blur(0);
+  filter: none;
+  will-change: auto;
 }
 
 /* Overline horizontal rule draw */

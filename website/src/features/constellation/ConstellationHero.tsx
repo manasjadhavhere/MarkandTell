@@ -60,8 +60,8 @@ export function ConstellationHero() {
       h1.style.transition = "none";
       h1.style.transform = "none";
       const rect = h1.getBoundingClientRect();
-      const deltaY = window.innerHeight / 2 - (rect.top + rect.height / 2);
-      root.style.setProperty("--intro-y", `${deltaY.toFixed(1)}px`);
+      const deltaY = Math.round(window.innerHeight / 2 - (rect.top + rect.height / 2));
+      root.style.setProperty("--intro-y", `${deltaY}px`);
       h1.style.transform = "";
       h1.style.transition = "";
     };
