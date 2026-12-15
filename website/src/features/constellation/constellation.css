@@ -642,8 +642,8 @@ html.cn-intro-move .cn-actions {
 
   .cn-disciplines__sticky {
     position: sticky;
-    top: calc(var(--header-h) + clamp(6px, 1.8vh, 22px));
-    padding: clamp(20px, 2.8vh, 40px) 0 clamp(28px, 3.8vh, 52px);
+    top: var(--header-h);
+    padding: clamp(6px, 1vh, 16px) 0 clamp(12px, 1.8vh, 24px);
   }
 }
 
@@ -661,8 +661,8 @@ html.cn-intro-move .cn-actions {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 16px;
-  perspective: 1400px;
-  perspective-origin: 50% 42%;
+  perspective: 920px;
+  perspective-origin: 50% 48%;
   transform-style: preserve-3d;
 }
 
@@ -747,6 +747,42 @@ html.cn-intro-move .cn-actions {
   line-height: 1.45;
 }
 
+/* Fit all 8 cards + heading cleanly inside sticky viewport on laptops & desktops */
+@media (min-width: 961px) and (min-height: 680px) {
+  .cn-disciplines__title {
+    max-width: 26ch;
+    margin: 0 auto clamp(12px, 1.8vh, 26px);
+    font-size: clamp(24px, min(3vw, 4.2vh), 46px);
+    line-height: 1.06;
+  }
+
+  .cn-glow-grid {
+    gap: clamp(8px, 1.3vh, 16px);
+  }
+
+  .cn-glow-inner {
+    min-height: 0;
+    padding: clamp(10px, 1.3vh, 18px) clamp(12px, 1.4vw, 22px);
+    gap: clamp(3px, 0.55vh, 7px);
+  }
+
+  .cn-glow-art {
+    aspect-ratio: auto;
+    height: clamp(68px, 10.5vh, 120px);
+    margin-bottom: 2px;
+  }
+
+  .cn-glow-inner h3 {
+    font-size: clamp(14px, min(1.25vw, 1.95vh), 17.5px);
+    line-height: 1.2;
+  }
+
+  .cn-glow-inner p {
+    font-size: clamp(11.5px, min(0.95vw, 1.6vh), 13.5px);
+    line-height: 1.32;
+  }
+}
+
 /* 4b. Scroll-progress stacked left-to-right Three Promises ---------------- */
 
 .cn-promises-track {
@@ -761,8 +797,12 @@ html.cn-intro-move .cn-actions {
 
   .cn-figures__sticky {
     position: sticky;
-    top: calc(var(--header-h) + clamp(14px, 3vh, 36px));
-    padding: clamp(20px, 3vh, 42px) 0 clamp(36px, 5vh, 64px);
+    top: calc(var(--header-h) + clamp(6px, 1.4vh, 20px));
+    padding: clamp(10px, 1.6vh, 28px) 0 clamp(18px, 2.8vh, 44px);
+  }
+
+  .cn-figures {
+    padding-top: clamp(18px, 2.4vh, 40px);
   }
 }
 
