@@ -51,6 +51,8 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 10px;
+  perspective: 900px;
+  transform-style: preserve-3d;
 }
 
 .study {
@@ -74,16 +76,16 @@
 }
 
 .projectLink:hover .study:nth-child(1) {
-  transform: translate3d(-4px, -4px, 0) rotate(-2deg);
+  transform: translate3d(-4px, -5px, 12px) rotateY(10deg) rotateZ(-2deg);
 }
 
 .projectLink:hover .study:nth-child(2) {
-  transform: translate3d(0, -8px, 0);
-  box-shadow: 0 12px 26px rgb(0 0 0 / 0.4);
+  transform: translate3d(0, -9px, 24px) rotateX(6deg);
+  box-shadow: 0 16px 32px rgb(0 0 0 / 0.45);
 }
 
 .projectLink:hover .study:nth-child(3) {
-  transform: translate3d(4px, -4px, 0) rotate(2deg);
+  transform: translate3d(4px, -5px, 12px) rotateY(-10deg) rotateZ(2deg);
 }
 
 .study svg {

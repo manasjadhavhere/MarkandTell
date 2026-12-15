@@ -4,6 +4,7 @@
 .cols3 {
   display: grid;
   gap: clamp(16px, 2.4vw, 32px);
+  perspective: 1200px;
 }
 
 .cols2 {
@@ -96,8 +97,10 @@
 }
 
 @media (max-width: 960px), (hover: none) {
-  .industryArt {
-    transform: scale(calc(0.98 + var(--touch-focus, 0) * 0.04));
+  .industryArt,
+  .accentArt {
+    transform: translate3d(0, calc((var(--touch-focus, 0) - 0.5) * -6px), 0)
+      scale(calc(0.98 + var(--touch-focus, 0) * 0.04));
     transition: transform 0.25s ease-out;
   }
 
@@ -204,7 +207,7 @@
 }
 
 .accentCard:hover {
-  transform: translateY(-4px);
+  box-shadow: 0 24px 48px rgb(0 0 0 / 0.38);
 }
 
 .accentCard--0 {
@@ -283,7 +286,7 @@
   background: rgb(255 255 255 / 0.08);
   border-color: #ffffff;
   color: #ffffff;
-  transform: translateY(-2px);
+  transform: perspective(600px) translate3d(0, -3px, 10px) rotateX(6deg);
 }
 
 :global(.section--paper) .tags li,

@@ -11,6 +11,20 @@
   background: transparent;
 }
 
+.band::before {
+  content: "";
+  position: absolute;
+  left: -8%;
+  bottom: -45%;
+  width: clamp(220px, 34vw, 420px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px dashed rgb(235 145 145 / 0.14);
+  z-index: -1;
+  pointer-events: none;
+  animation: ctaSweep 18s ease-in-out infinite reverse;
+}
+
 .band::after {
   content: "";
   position: absolute;
@@ -19,7 +33,7 @@
   width: clamp(280px, 42vw, 540px);
   aspect-ratio: 1;
   border-radius: 50%;
-  border: 1px solid rgb(208 219 229 / 0.1);
+  border: 1px solid rgb(208 219 229 / 0.14);
   z-index: -1;
   pointer-events: none;
   animation: ctaSweep 14s ease-in-out infinite;
@@ -52,24 +66,28 @@
   from {
     transform: translate3d(0, 0, 0);
   }
+
   to {
     transform: translate3d(97px, -91px, 0);
   }
 }
 
 @keyframes ctaSweep {
+
   0%,
   100% {
-    transform: scale(0.95);
+    transform: perspective(800px) rotateX(18deg) scale(0.95);
     opacity: 0.35;
   }
+
   50% {
-    transform: scale(1.08);
+    transform: perspective(800px) rotateX(6deg) scale(1.08);
     opacity: 0.75;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .band::before,
   .band::after {
     animation: none;
