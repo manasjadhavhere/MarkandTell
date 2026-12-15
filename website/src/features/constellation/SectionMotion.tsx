@@ -277,7 +277,7 @@ export function SectionMotion() {
       // 2a. Pinned 3D one-by-one deep-space assembly for 8 discipline cards
       if (discMetrics && disciplineCards.length > 0 && discMetrics.isSticky) {
         const trackTopView = discMetrics.trackTop - sy;
-        const lead = vh * 0.24;
+        const lead = vh * 0.28;
         const p = clamp((discMetrics.stickyTop + lead - trackTopView) / (discMetrics.maxScroll + lead));
 
         const count = disciplineCards.length;
@@ -291,8 +291,9 @@ export function SectionMotion() {
           const t = smooth((p - 0.02 - i * step) / span);
           const rem = 1 - t;
 
-          const swell = t > 0.45 && t < 0.999 ? Math.sin(((t - 0.45) / 0.55) * Math.PI) : 0;
-          const land = t > 0.52 ? Math.sin(((t - 0.52) / 0.48) * Math.PI) : 0;
+          // Pronounced forward Z-crest as card emerges out of the portal before locking into the grid
+          const swell = t > 0.42 && t < 0.999 ? Math.sin(((t - 0.42) / 0.58) * Math.PI) : 0;
+          const land = t > 0.35 && t < 0.999 ? Math.sin(((t - 0.35) / 0.65) * Math.PI) : 0;
           item.style.setProperty("--land", land.toFixed(3));
 
           if (rem <= 0.001) {
@@ -303,20 +304,20 @@ export function SectionMotion() {
             continue;
           }
 
-          const dx = (1.5 - col) * discMetrics.stepX * 1.18;
-          const dy = (0.5 - row) * discMetrics.stepY * 1.15;
+          const dx = (1.5 - col) * discMetrics.stepX * 1.42;
+          const dy = (0.5 - row) * discMetrics.stepY * 1.32;
           const ease = rem * rem;
           const tx = dx * ease;
-          const ty = dy * ease + 84 * rem - swell * 8;
-          const tz = -1350 * rem + swell * 58;
-          const rx = 74 * rem - swell * 5;
-          const ry = (col < 2 ? -1 : 1) * 48 * rem;
-          const rz = (col - 1.5) * -9 * rem;
-          const sc = 1 - 0.24 * rem + swell * 0.032;
+          const ty = dy * ease + 145 * rem - swell * 12;
+          const tz = -2200 * rem + swell * 72;
+          const rx = 80 * rem - swell * 6;
+          const ry = (col < 2 ? -1 : 1) * 58 * rem;
+          const rz = (col - 1.5) * -13 * rem;
+          const sc = 1 - 0.26 * rem + swell * 0.022;
 
           item.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, ${tz.toFixed(1)}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
-          item.style.opacity = clamp(t * 2.1).toFixed(3);
-          const blur = rem > 0.38 ? (rem - 0.38) * 6.5 : 0;
+          item.style.opacity = clamp(t > 0.01 ? 0.14 + t * 2.6 : 0).toFixed(3);
+          const blur = rem > 0.62 ? (rem - 0.62) * 8 : 0;
           item.style.filter = blur > 0.2 ? `blur(${blur.toFixed(1)}px)` : "";
           item.style.zIndex = String(10 + i);
         }

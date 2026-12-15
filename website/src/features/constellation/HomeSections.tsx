@@ -88,40 +88,40 @@ export function HomeCapabilitiesStack() {
 export function HomeDisciplinesAndPromise() {
   return (
     <>
-      <section
-        className="cn-disciplines"
-        aria-labelledby="disciplines-title"
-        data-disciplines-track
-      >
-        <div className="cn-disciplines__sticky" data-disciplines-sticky>
+      <section className="cn-disciplines" aria-labelledby="disciplines-title">
         <div className="wrap">
           <h2 id="disciplines-title" className="cn-disciplines__title" data-anim="blur">
             Eight disciplines shaped around <em className="gradient-warm">clear thinking</em> and{" "}
             <em className="gradient-cool">creative conviction.</em>
           </h2>
-
-          <ul className="cn-glow-grid" data-discipline-grid>
-            {services.map((service, index) => (
-              <li
-                key={service.slug}
-                className="cn-glow-item"
-                data-discipline-card={index}
-                data-row={index < 4 ? "top" : "bottom"}
-              >
-                <Link href={`/services#${service.slug}`} className="glow-shell cn-glow-link">
-                  <div className="glow-inner cn-glow-inner" data-spotlight="flat">
-                    <div className="cn-glow-art">
-                      <CardVector kind={service.slug as CardVectorKind} />
-                    </div>
-                    <span className="mono cn-glow-num">{service.number}</span>
-                    <h3>{service.name}</h3>
-                    <p>{service.headline}</p>
-                  </div>
-                </Link>
-              </li>
-            ))}
-          </ul>
         </div>
+
+        <div className="cn-disciplines__track" data-disciplines-track>
+          <div className="cn-disciplines__sticky" data-disciplines-sticky>
+            <div className="wrap">
+              <ul className="cn-glow-grid" data-discipline-grid>
+                {services.map((service, index) => (
+                  <li
+                    key={service.slug}
+                    className="cn-glow-item"
+                    data-discipline-card={index}
+                    data-row={index < 4 ? "top" : "bottom"}
+                  >
+                    <Link href={`/services#${service.slug}`} className="glow-shell cn-glow-link">
+                      <div className="glow-inner cn-glow-inner" data-spotlight="flat">
+                        <div className="cn-glow-art">
+                          <CardVector kind={service.slug as CardVectorKind} />
+                        </div>
+                        <span className="mono cn-glow-num">{service.number}</span>
+                        <h3>{service.name}</h3>
+                        <p>{service.headline}</p>
+                      </div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
         </div>
       </section>
 
