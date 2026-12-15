@@ -72,19 +72,23 @@ export function SiteSky() {
     let frame = 0;
     let lastFrame = 0;
     let elapsed = 0;
+    let smoothScroll = window.scrollY || 0;
     let targetPx = 0;
     let targetPy = 0;
     let px = 0;
     let py = 0;
     let disposed = false;
 
-    function draw() {
-      px += (targetPx - px) * 0.06;
-      py += (targetPy - py) * 0.06;
+    function draw(dt: number) {
+      const k = 1 - Math.exp(-10 * dt);
+      const ks = 1 - Math.exp(-14 * dt);
+      px += (targetPx - px) * k;
+      py += (targetPy - py) * k;
+      smoothScroll += ((window.scrollY || 0) - smoothScroll) * ks;
       ctx!.clearRect(0, 0, width, height);
 
       const count = mobile.matches ? 210 : PARTICLES.length;
-      const scrollShift = (window.scrollY || 0) * 0.11;
+      const scrollShift = smoothScroll * 0.11;
 
       for (let i = 0; i < count; i++) {
         const s = PARTICLES[i];
@@ -135,11 +139,10 @@ export function SiteSky() {
     function tick(now: number) {
       frame = 0;
       if (disposed || document.hidden) return;
-      if (!lastFrame || now - lastFrame >= 30 || reduced.matches) {
-        if (!reduced.matches && lastFrame) elapsed += Math.min(now - lastFrame, 70) / 1000;
-        lastFrame = now;
-        draw();
-      }
+      const dt = lastFrame ? Math.min((now - lastFrame) / 1000, 0.05) : 0.016;
+      lastFrame = now;
+      if (!reduced.matches) elapsed += dt;
+      draw(dt);
       if (!reduced.matches) frame = requestAnimationFrame(tick);
     }
 
@@ -156,12 +159,16 @@ export function SiteSky() {
       canvas!.width = Math.round(width * dpr);
       canvas!.height = Math.round(height * dpr);
       ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
-      draw();
+      smoothScroll = window.scrollY || 0;
+      draw(0.016);
       wake();
     }
 
     const onScroll = () => {
-      if (reduced.matches) draw();
+      if (reduced.matches) {
+        smoothScroll = window.scrollY || 0;
+        draw(0.016);
+      }
     };
     const onPointerMove = (event: PointerEvent) => {
       if (!finePointer.matches || reduced.matches) return;

@@ -24,8 +24,10 @@ export function MotionEngine() {
 
     let observer: IntersectionObserver | null = null;
     let raf = 0;
-    let scrollTargets: HTMLElement[] = [];
-    let lineGroups: { group: HTMLElement; lines: HTMLElement[] }[] = [];
+    let lastNow = 0;
+    let smoothY = window.scrollY || 0;
+    let scrollTargets: { el: HTMLElement; docTop: number; height: number }[] = [];
+    let lineGroups: { docTop: number; height: number; lines: HTMLElement[] }[] = [];
     const activeSpotlights = new Set<HTMLElement>();
 
     function showAll(elements: HTMLElement[]) {
@@ -34,23 +36,38 @@ export function MotionEngine() {
       }
     }
 
-    function updateScrollTargets() {
-      raf = 0;
+    function measureScrollTargets() {
+      const sy = window.scrollY || 0;
+      scrollTargets = Array.from(document.querySelectorAll<HTMLElement>("[data-scroll]")).map((el) => {
+        const rect = el.getBoundingClientRect();
+        return { el, docTop: rect.top + sy, height: rect.height };
+      });
+      lineGroups = Array.from(document.querySelectorAll<HTMLElement>("[data-line-group]")).map((group) => {
+        const rect = group.getBoundingClientRect();
+        return {
+          docTop: rect.top + sy,
+          height: rect.height,
+          lines: Array.from(group.querySelectorAll<HTMLElement>("[data-line-reveal]")),
+        };
+      });
+    }
+
+    function applyScrollTargets(sy: number) {
       if (reduced.matches || document.hidden) return;
       const vh = window.innerHeight || 1;
-      for (const el of scrollTargets) {
-        const rect = el.getBoundingClientRect();
-        const total = vh + rect.height;
-        const raw = total > 0 ? (vh - rect.top) / total : 0;
-        el.style.setProperty("--p", clamp(raw).toFixed(4));
+      for (const item of scrollTargets) {
+        const top = item.docTop - sy;
+        const total = vh + item.height;
+        const raw = total > 0 ? (vh - top) / total : 0;
+        item.el.style.setProperty("--p", clamp(raw).toFixed(4));
       }
 
-      // Line-by-line scrubbed illumination (mirrors adsorb.io SplitType quote reveal)
-      for (const { group, lines } of lineGroups) {
-        const rect = group.getBoundingClientRect();
-        const startY = vh * 0.82;
-        const endY = vh * 0.34;
-        const overall = clamp((startY - rect.top) / Math.max(1, startY - endY + rect.height * 0.35));
+      // Smooth damped line-by-line scrubbed illumination
+      const startY = vh * 0.84;
+      const endY = vh * 0.34;
+      for (const { docTop, height, lines } of lineGroups) {
+        const top = docTop - sy;
+        const overall = clamp((startY - top) / Math.max(1, startY - endY + height * 0.35));
         const count = lines.length || 1;
         lines.forEach((line, idx) => {
           const segStart = (idx / count) * 0.65;
@@ -61,9 +78,27 @@ export function MotionEngine() {
       }
     }
 
+    function stepScroll(now: number) {
+      raf = 0;
+      if (reduced.matches || document.hidden) return;
+      const targetY = window.scrollY || 0;
+      const dt = lastNow ? Math.min((now - lastNow) / 1000, 0.05) : 0.016;
+      lastNow = now;
+      const diff = targetY - smoothY;
+      if (Math.abs(diff) < 0.35) {
+        smoothY = targetY;
+      } else {
+        const k = 1 - Math.exp(-15 * dt);
+        smoothY += diff * k;
+        raf = requestAnimationFrame(stepScroll);
+      }
+      applyScrollTargets(smoothY);
+    }
+
     function scheduleScroll() {
       if (!raf && !reduced.matches && !document.hidden) {
-        raf = requestAnimationFrame(updateScrollTargets);
+        lastNow = performance.now();
+        raf = requestAnimationFrame(stepScroll);
       }
     }
 
@@ -84,11 +119,7 @@ export function MotionEngine() {
 
       const animElements = Array.from(document.querySelectorAll<HTMLElement>("[data-anim]"));
       const staggerContainers = Array.from(document.querySelectorAll<HTMLElement>("[data-stagger]"));
-      scrollTargets = Array.from(document.querySelectorAll<HTMLElement>("[data-scroll]"));
-      lineGroups = Array.from(document.querySelectorAll<HTMLElement>("[data-line-group]")).map((group) => ({
-        group,
-        lines: Array.from(group.querySelectorAll<HTMLElement>("[data-line-reveal]")),
-      }));
+      measureScrollTargets();
 
       for (const container of staggerContainers) {
         const step = Number(container.dataset.stagger || "70");
@@ -111,7 +142,7 @@ export function MotionEngine() {
       if (reduced.matches) {
         root.classList.remove(ROOT_CLASS);
         showAll(animElements);
-        for (const el of scrollTargets) el.style.removeProperty("--p");
+        for (const item of scrollTargets) item.el.style.removeProperty("--p");
         for (const { lines } of lineGroups) {
           for (const line of lines) line.style.removeProperty("--lp");
         }
@@ -152,7 +183,8 @@ export function MotionEngine() {
         showAll(animElements);
       }
 
-      updateScrollTargets();
+      smoothY = window.scrollY || 0;
+      applyScrollTargets(smoothY);
     }
 
     setup();

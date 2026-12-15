@@ -166,6 +166,7 @@ export function startScene(el: SceneElements): (() => void) | null {
   let travel = 1;
   let start = 0;
   let journey = 0;
+  let smoothScroll = 0;
   let arrivals = [0, 0, 0];
   let joinProgress = 0;
   let emblemExit = 0;
@@ -183,8 +184,17 @@ export function startScene(el: SceneElements): (() => void) | null {
   let camX = 0;
   let camY = 0;
 
-  function updateStory() {
-    journey = motion.matches || !pinned ? 0 : clamp((scrollY - start) / travel);
+  function updateStory(dt: number) {
+    const targetScroll = scrollY;
+    if (motion.matches || !pinned) {
+      smoothScroll = targetScroll;
+      journey = 0;
+    } else {
+      const k = 1 - Math.exp(-16 * dt);
+      const diff = targetScroll - smoothScroll;
+      smoothScroll = Math.abs(diff) < 0.25 ? targetScroll : smoothScroll + diff * k;
+      journey = clamp((smoothScroll - start) / travel);
+    }
 
     // Hide navbar during the portal zoom sequence, bring it back right before cards
     if (pinned && !motion.matches) {
@@ -194,7 +204,7 @@ export function startScene(el: SceneElements): (() => void) | null {
     }
 
     if (scrollCue) {
-      const cueAlpha = pinned && !motion.matches ? clamp(1 - scrollY / 85) : 0;
+      const cueAlpha = pinned && !motion.matches ? clamp(1 - smoothScroll / 85) : 0;
       scrollCue.style.opacity = String(cueAlpha);
     }
 
@@ -506,10 +516,11 @@ export function startScene(el: SceneElements): (() => void) | null {
     ctx!.restore();
   }
 
-  function render() {
-    camX += (targetCamX - camX) * 0.08;
-    camY += (targetCamY - camY) * 0.08;
-    updateStory();
+  function render(dt: number) {
+    const ck = 1 - Math.exp(-9 * dt);
+    camX += (targetCamX - camX) * ck;
+    camY += (targetCamY - camY) * ck;
+    updateStory(dt);
     ctx!.clearRect(0, 0, width, height);
     ctx!.save();
     paint3DTunnelAndStars(elapsed);
@@ -521,11 +532,10 @@ export function startScene(el: SceneElements): (() => void) | null {
     frame = 0;
     if (disposed || !inView || document.hidden) return;
     const live = !motion.matches;
-    if (!lastFrame || now - lastFrame >= 24 || !live) {
-      if (live && lastFrame) elapsed += Math.min(now - lastFrame, 70) / 1000;
-      lastFrame = now;
-      render();
-    }
+    const dt = lastFrame ? Math.min((now - lastFrame) / 1000, 0.05) : 0.016;
+    lastFrame = now;
+    if (live) elapsed += dt;
+    render(dt);
     if (live) frame = requestAnimationFrame(tick);
   }
 
@@ -562,8 +572,9 @@ export function startScene(el: SceneElements): (() => void) | null {
 
     start = track.getBoundingClientRect().top + scrollY;
     travel = extension;
+    smoothScroll = scrollY;
     lastJourney = -1;
-    render();
+    render(0.016);
     atlas.classList.add(drawnClass);
     wake();
   }
