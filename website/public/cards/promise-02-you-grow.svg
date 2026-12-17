@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" fill="none">
+  <defs>
+    <radialGradient id="sky2" cx="50%" cy="34%" r="72%">
+      <stop offset="0%" stop-color="#3c265e"/>
+      <stop offset="48%" stop-color="#191635"/>
+      <stop offset="100%" stop-color="#090a14"/>
+    </radialGradient>
+    <radialGradient id="canopyGlow" cx="50%" cy="34%" r="36%">
+      <stop offset="0%" stop-color="#eb9191" stop-opacity="0.38"/>
+      <stop offset="50%" stop-color="#c8ec85" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#191635" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="trunk" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#2c244f"/>
+      <stop offset="50%" stop-color="#eb9191"/>
+      <stop offset="100%" stop-color="#ffe0b5"/>
+    </linearGradient>
+    <linearGradient id="leafLime" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e5ffaa"/>
+      <stop offset="100%" stop-color="#7cd45b"/>
+    </linearGradient>
+    <linearGradient id="leafCoral" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffc3cf"/>
+      <stop offset="100%" stop-color="#e76464"/>
+    </linearGradient>
+    <linearGradient id="leafIndigo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#c7d0ff"/>
+      <stop offset="100%" stop-color="#5a5ae1"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="600" height="900" fill="url(#sky2)"/>
+  <circle cx="300" cy="300" r="245" fill="url(#canopyGlow)"/>
+
+  <!-- Floating Stars & Spores -->
+  <g fill="#ffffff" opacity="0.78">
+    <circle cx="80" cy="120" r="1.6"/>
+    <circle cx="152" cy="86" r="1.2"/>
+    <circle cx="486" cy="112" r="1.8"/>
+    <circle cx="524" cy="235" r="1.4"/>
+    <circle cx="96" cy="322" r="1.3"/>
+  </g>
+  <g fill="#c8ec85" opacity="0.9">
+    <circle cx="230" cy="124" r="3"/>
+    <circle cx="385" cy="148" r="2.6"/>
+    <circle cx="176" cy="212" r="2.2"/>
+    <circle cx="430" cy="252" r="3"/>
+    <circle cx="300" cy="82" r="3.4"/>
+  </g>
+  <g fill="#eb9191" opacity="0.85">
+    <circle cx="144" cy="162" r="2.5"/>
+    <circle cx="456" cy="176" r="2.4"/>
+    <circle cx="268" cy="186" r="2"/>
+  </g>
+
+  <!-- Swirling Growth Trails -->
+  <path d="M180 480 C110 380 120 220 230 140" stroke="#c8ec85" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="4 6"/>
+  <path d="M420 480 C490 380 480 220 370 140" stroke="#eb9191" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="4 6"/>
+
+  <!-- Luminous Cosmic Tree Trunk & Branches -->
+  <path d="M276 520 C282 440 286 385 280 320 C272 260 220 230 185 190" stroke="url(#trunk)" stroke-width="14" stroke-linecap="round"/>
+  <path d="M324 520 C318 440 314 385 320 320 C328 260 380 230 415 190" stroke="url(#trunk)" stroke-width="14" stroke-linecap="round"/>
+  <path d="M300 520 L300 215" stroke="url(#trunk)" stroke-width="18" stroke-linecap="round"/>
+
+  <!-- Translucent Crystal Canopy Leaves -->
+  <g stroke="#ffffff" stroke-opacity="0.45" stroke-width="1.2">
+    <polygon points="300,118 334,174 300,226 266,174" fill="url(#leafLime)"/>
+    <polygon points="222,158 262,192 238,242 194,206" fill="url(#leafCoral)"/>
+    <polygon points="378,158 406,206 362,242 338,192" fill="url(#leafIndigo)"/>
+    <polygon points="164,226 212,242 198,292 148,272" fill="url(#leafLime)"/>
+    <polygon points="436,226 452,272 402,292 388,242" fill="url(#leafCoral)"/>
+    <polygon points="258,238 296,264 274,316 234,284" fill="url(#leafIndigo)"/>
+    <polygon points="342,238 366,284 326,316 304,264" fill="url(#leafLime)"/>
+    <polygon points="300,280 330,322 300,364 270,322" fill="url(#leafCoral)"/>
+  </g>
+
+  <!-- Glowing Ground Terrarium Mound -->
+  <ellipse cx="300" cy="524" rx="150" ry="32" fill="#2c244f"/>
+  <ellipse cx="300" cy="518" rx="110" ry="20" fill="#c8ec85" fill-opacity="0.22"/>
+
+  <!-- Dark Cosmic Hills Foreground for Crisp Text Legibility -->
+  <path d="M0 645 Q170 595 330 634 T600 618 V900 H0 Z" fill="#0b0b16" opacity="0.9"/>
+  <path d="M0 704 Q220 662 420 700 T600 684 V900 H0 Z" fill="#07080f"/>
+</svg>

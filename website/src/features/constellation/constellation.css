@@ -691,25 +691,29 @@ html.cn-intro-move .cn-actions {
 }
 
 /* Signature collector color themes */
-.cn-ring-item[data-theme="periwinkle"] {
+.cn-ring-item[data-theme="periwinkle"],
+.cn-promise-collector[data-theme="periwinkle"] {
   --card-accent: #9bb8ff;
   --card-accent-rgb: 155 184 255;
   --card-ink: #0a0d18;
 }
 
-.cn-ring-item[data-theme="lime"] {
+.cn-ring-item[data-theme="lime"],
+.cn-promise-collector[data-theme="lime"] {
   --card-accent: #b8f34d;
   --card-accent-rgb: 184 243 77;
   --card-ink: #0a1104;
 }
 
-.cn-ring-item[data-theme="coral"] {
+.cn-ring-item[data-theme="coral"],
+.cn-promise-collector[data-theme="coral"] {
   --card-accent: #ff8fa3;
   --card-accent-rgb: 255 143 163;
   --card-ink: #19070b;
 }
 
-.cn-ring-item[data-theme="amber"] {
+.cn-ring-item[data-theme="amber"],
+.cn-promise-collector[data-theme="amber"] {
   --card-accent: #ffd15c;
   --card-accent-rgb: 255 209 92;
   --card-ink: #171003;
@@ -769,6 +773,7 @@ html.cn-intro-move .cn-actions {
 
 @media (hover: hover) and (pointer: fine) {
   .cn-ring-item:hover .cn-flip-inner,
+  .cn-promise-collector:hover .cn-flip-inner,
   .cn-flip-card:focus-within .cn-flip-inner {
     transform: rotateY(180deg);
   }
@@ -1123,18 +1128,31 @@ html.cn-intro-move .cn-actions {
 
 .cn-figure {
   position: relative;
-  padding: clamp(24px, 2.6vw, 34px);
-  border-radius: 18px;
-  background:
-    radial-gradient(circle at 16% 0%, rgb(255 255 255 / 0.045), transparent 60%),
-    rgb(14 16 21 / 0.94);
-  border: 1px solid rgb(255 255 255 / 0.11);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.06),
-    0 22px 48px rgb(0 0 0 / 0.48);
-  overflow: hidden;
+  border-radius: 20px;
   transform-origin: left center;
+  transform-style: preserve-3d;
   will-change: transform, opacity;
+}
+
+.cn-promise-collector {
+  height: clamp(320px, 44vh, 415px);
+}
+
+.cn-promise-collector .cn-collector-copy h3 {
+  font-size: clamp(28px, min(2.8vw, 4.4vh), 42px);
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+}
+
+.cn-promise-collector .cn-flip-back h4 {
+  font-size: clamp(26px, min(2.4vw, 3.8vh), 34px);
+}
+
+.cn-promise-back-copy {
+  -webkit-line-clamp: 6 !important;
+  font-size: clamp(12.5px, min(1.05vw, 1.85vh), 14.5px) !important;
 }
 
 .cn-figure--0 {
@@ -1252,32 +1270,24 @@ html.cn-intro-move .cn-actions {
 
 @media (min-width: 861px) {
   .cn-figures {
-    padding-top: clamp(12px, 1.8vh, 34px);
+    padding-top: clamp(12px, 1.6vh, 30px);
   }
 
   .cn-figures__head h2 {
-    font-size: clamp(28px, min(3.4vw, 5.2vh), 54px);
+    font-size: clamp(28px, min(3.4vw, 5vh), 52px);
   }
 
   .cn-promises-progress {
-    margin-top: clamp(14px, 2.2vh, 38px);
+    margin-top: clamp(14px, 2vh, 34px);
   }
 
   .cn-figures__grid {
-    margin-top: clamp(12px, 1.8vh, 28px);
+    margin-top: clamp(12px, 1.8vh, 26px);
+    perspective: 1200px;
   }
 
-  .cn-figure {
-    padding: clamp(18px, 2.1vh, 32px);
-  }
-
-  .cn-figure h3 {
-    font-size: clamp(28px, min(3vw, 4.8vh), 46px);
-  }
-
-  .cn-figure p {
-    font-size: clamp(13px, min(1.05vw, 2.1vh), 16px);
-    line-height: 1.48;
+  .cn-promise-collector {
+    height: clamp(285px, 41vh, 395px);
   }
 }
 

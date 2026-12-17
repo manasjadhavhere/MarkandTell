@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" fill="none">
+  <defs>
+    <radialGradient id="sky" cx="50%" cy="32%" r="72%">
+      <stop offset="0%" stop-color="#2a2d66"/>
+      <stop offset="48%" stop-color="#141733"/>
+      <stop offset="100%" stop-color="#090b15"/>
+    </radialGradient>
+    <radialGradient id="aura" cx="50%" cy="36%" r="36%">
+      <stop offset="0%" stop-color="#c8ec85" stop-opacity="0.34"/>
+      <stop offset="45%" stop-color="#828ef5" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#0c0f24" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="spireL" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#d6e2ff"/>
+      <stop offset="50%" stop-color="#6e7cf0"/>
+      <stop offset="100%" stop-color="#222758"/>
+    </linearGradient>
+    <linearGradient id="spireR" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffe7a3"/>
+      <stop offset="55%" stop-color="#c8ec85"/>
+      <stop offset="100%" stop-color="#283552"/>
+    </linearGradient>
+    <linearGradient id="goldBeam" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#c8ec85" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="island" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#353d6e"/>
+      <stop offset="100%" stop-color="#111428"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="600" height="900" fill="url(#sky)"/>
+  <circle cx="300" cy="320" r="240" fill="url(#aura)"/>
+
+  <!-- Stars -->
+  <g fill="#ffffff" opacity="0.75">
+    <circle cx="88" cy="110" r="1.6"/>
+    <circle cx="170" cy="76" r="1.1"/>
+    <circle cx="445" cy="96" r="1.8"/>
+    <circle cx="520" cy="175" r="1.3"/>
+    <circle cx="110" cy="255" r="1.2"/>
+    <circle cx="490" cy="330" r="1.5"/>
+    <circle cx="148" cy="435" r="1.4"/>
+    <circle cx="458" cy="462" r="1.1"/>
+  </g>
+  <g fill="#c8ec85" opacity="0.85">
+    <circle cx="215" cy="145" r="2"/>
+    <circle cx="402" cy="180" r="2.2"/>
+    <circle cx="96" cy="350" r="1.8"/>
+  </g>
+
+  <!-- Orbiting Blueprint Rings -->
+  <ellipse cx="300" cy="330" rx="185" ry="58" transform="rotate(-16 300 330)" stroke="#828ef5" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="5 7"/>
+  <ellipse cx="300" cy="340" rx="145" ry="44" transform="rotate(14 300 340)" stroke="#c8ec85" stroke-opacity="0.45" stroke-width="1.5"/>
+
+  <!-- Ringed Planets -->
+  <g transform="translate(125 182)">
+    <circle r="22" fill="#6e7cf0" opacity="0.85"/>
+    <ellipse rx="36" ry="9" transform="rotate(-20)" stroke="#c8ec85" stroke-width="2" opacity="0.7"/>
+  </g>
+  <g transform="translate(472 232)">
+    <circle r="15" fill="#eb9191" opacity="0.85"/>
+    <ellipse rx="25" ry="6" transform="rotate(18)" stroke="#ffe7a3" stroke-width="1.6" opacity="0.75"/>
+  </g>
+
+  <!-- Floating Geometric Blueprint Monolith & Arch Foundation -->
+  <polygon points="300,82 328,140 300,190 272,140" fill="url(#goldBeam)" opacity="0.5"/>
+  <polygon points="300,126 322,158 300,192 278,158" fill="#c8ec85" stroke="#ffffff" stroke-width="1.5"/>
+
+  <!-- Central 3D Crystalline Citadel -->
+  <polygon points="300,204 246,242 246,435 300,455" fill="url(#spireL)"/>
+  <polygon points="300,204 354,242 354,435 300,455" fill="url(#spireR)"/>
+  <polygon points="300,174 334,232 300,254 266,232" fill="#ffffff" fill-opacity="0.9"/>
+
+  <!-- Left & Right Wing Monoliths -->
+  <polygon points="212,292 184,316 184,430 212,442" fill="#46509a"/>
+  <polygon points="212,292 242,316 242,430 212,442" fill="#828ef5"/>
+  <polygon points="388,284 358,308 358,430 388,442" fill="#5e6ac9"/>
+  <polygon points="388,284 416,308 416,430 388,442" fill="#c8ec85" fill-opacity="0.85"/>
+
+  <!-- Glowing Portal Archway -->
+  <path d="M276 446 V374 C276 354 324 354 324 374 V446 Z" fill="#0d1024" stroke="#ffe7a3" stroke-width="2.5"/>
+  <circle cx="300" cy="396" r="9" fill="#c8ec85"/>
+
+  <!-- Floating Cosmic Island Base -->
+  <polygon points="150,432 300,408 450,432 300,468" fill="#4e5899"/>
+  <polygon points="150,432 300,468 380,536 240,548 182,492" fill="url(#island)"/>
+  <polygon points="300,468 450,432 418,496 380,536" fill="#232852"/>
+
+  <!-- Dark Cosmic Hills Foreground for Crisp Text Legibility -->
+  <path d="M0 640 Q160 590 320 632 T600 612 V900 H0 Z" fill="#0a0c16" opacity="0.88"/>
+  <path d="M0 700 Q200 660 400 698 T600 680 V900 H0 Z" fill="#07080f"/>
+</svg>
