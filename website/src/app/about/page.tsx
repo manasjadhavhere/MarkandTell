@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CardVector, type CardVectorKind } from "@/components/CardVector";
 import { CtaBand } from "@/components/CtaBand";
+import { MethodTimeline } from "@/components/MethodTimeline";
 import { PageHero } from "@/components/PageHero";
 import { method, nameMeaning, promise, whyUs } from "@/content/about";
 import s from "@/components/page.module.css";
@@ -11,8 +12,6 @@ export const metadata: Metadata = {
     "MarkandTell is an independent creative and digital marketing agency in Mumbai. Meet the thinking behind the making: our name, our promise and the MarkandTell Method.",
   alternates: { canonical: "/about" },
 };
-
-const STEP_ACCENTS = ["#eb9191", "#c8ec85", "#828ef5", "#e66464"] as const;
 
 export default function AboutPage() {
   return (
@@ -144,33 +143,7 @@ export default function AboutPage() {
             ones built on the right questions.
           </p>
         </div>
-        <ol className={s.cols2} data-stagger="65">
-          {method.map((step, index) => {
-            const accent = STEP_ACCENTS[index % STEP_ACCENTS.length];
-            return (
-              <li key={`${step.letter}-${index}`} className="glow-shell" data-anim="up">
-                <div className={`glow-inner ${s.cardRich}`} data-spotlight="flat">
-                  <div className={s.cardDots} aria-hidden="true">
-                    <svg viewBox="0 0 120 120" fill="none">
-                      <circle cx="60" cy="60" r="46" stroke={accent} strokeWidth="1" strokeDasharray="2 6" />
-                    </svg>
-                  </div>
-                  <span className={s.sectorPill} style={{ borderColor: accent, color: accent }}>
-                    Step 0{index + 1}
-                  </span>
-                  <span className={s.big} aria-hidden="true">
-                    {step.letter}
-                  </span>
-                  <h3 className={s.cardTitle}>
-                    <span className="visually-hidden">{step.letter} — </span>
-                    {step.title}
-                  </h3>
-                  <p className={s.cardCopy}>{step.text}</p>
-                </div>
-              </li>
-            );
-          })}
-        </ol>
+        <MethodTimeline steps={method} />
       </section>
 
       <CtaBand

@@ -1,0 +1,250 @@
+.timeline {
+  position: relative;
+  margin-top: clamp(20px, 3vw, 40px);
+}
+
+/* Continuous vertical track spanning from first step dot to last step dot */
+.rail {
+  position: absolute;
+  left: 9px;
+  top: 32px;
+  bottom: 84px;
+  width: 2px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.14);
+  pointer-events: none;
+}
+
+.railFill {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--coral) 0%, var(--lime) 38%, var(--indigo) 72%, var(--coral) 100%);
+  transform-origin: top center;
+  transform: scaleY(0);
+  filter: drop-shadow(0 0 8px rgb(235 145 145 / 0.6));
+  will-change: transform;
+}
+
+.railSpark {
+  position: absolute;
+  left: 50%;
+  top: 0%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow:
+    0 0 10px #ffffff,
+    0 0 18px var(--coral),
+    0 0 28px var(--indigo);
+  transform: translate(-50%, -50%);
+  will-change: top;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(210px, 270px) minmax(0, 1fr);
+  gap: clamp(20px, 5vw, 72px);
+  align-items: start;
+}
+
+/* Left node cell (dot on rail + step label) */
+.nodeCell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-top: 22px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  padding-inline: 0;
+  cursor: pointer;
+  color: inherit;
+}
+
+.dot {
+  position: relative;
+  z-index: 2;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #0c0d0f;
+  border: 1.5px solid rgb(255 255 255 / 0.25);
+  transition:
+    border-color 0.35s ease,
+    box-shadow 0.35s ease,
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dot::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.32);
+  transition: background-color 0.35s ease, transform 0.35s ease;
+}
+
+.row[data-active="true"] .dot {
+  border-color: var(--step-accent, #ffffff);
+  box-shadow: 0 0 16px rgb(255 255 255 / 0.35), 0 0 24px var(--step-accent, rgb(235 145 145 / 0.5));
+  transform: scale(1.1);
+}
+
+.row[data-active="true"] .dot::after {
+  background: #ffffff;
+  transform: scale(1.15);
+}
+
+.nodeLabel {
+  font-size: 13px;
+  font-weight: 500;
+  color: rgb(255 255 255 / 0.38);
+  transition: color 0.35s ease, transform 0.35s ease;
+}
+
+.row[data-active="true"] .nodeLabel {
+  color: var(--step-accent, #ffffff);
+}
+
+.nodeCell:hover .nodeLabel {
+  color: #ffffff;
+  transform: translateX(3px);
+}
+
+/* Right step content (compact rhythmic spacing for 2-line steps) */
+.stepBody {
+  padding: 10px 0 clamp(38px, 5.5vh, 64px);
+  border-bottom: 1px solid rgb(51 63 72 / 0.25);
+  transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  opacity: 0.48;
+  transform: translate3d(0, 6px, 0);
+}
+
+.row:last-child .stepBody {
+  padding-bottom: 16px;
+  border-bottom: 0;
+}
+
+.row[data-active="true"] .stepBody {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.stepTop {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.orb {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  color: var(--step-accent, #eb9191);
+  opacity: 0.72;
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+}
+
+.row[data-active="true"] .orb {
+  opacity: 1;
+  transform: rotate(90deg) scale(1.06);
+}
+
+.letter {
+  font-size: clamp(22px, 2vw, 28px);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  background: var(--spectrum);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.pill {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  color: rgb(255 255 255 / 0.65);
+  transition: border-color 0.35s ease, color 0.35s ease;
+}
+
+.row[data-active="true"] .pill {
+  border-color: var(--step-accent, #eb9191);
+  color: var(--step-accent, #ffffff);
+}
+
+.title {
+  font-size: clamp(24px, 2.4vw, 36px);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: #ffffff;
+}
+
+.copy {
+  margin-top: 8px;
+  font-size: clamp(15px, 1.2vw, 18px);
+  line-height: 1.55;
+  color: var(--muted);
+  max-width: 52ch;
+}
+
+/* Responsive mobile / narrow tablet */
+@media (max-width: 760px) {
+  .row {
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .nodeLabel {
+    display: none;
+  }
+
+  .nodeCell {
+    padding-top: 18px;
+  }
+
+  .stepBody {
+    padding: 8px 0 34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .railFill {
+    transform: scaleY(1) !important;
+  }
+
+  .railSpark {
+    display: none;
+  }
+
+  .stepBody {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .dot,
+  .orb,
+  .nodeLabel {
+    transition: none !important;
+  }
+}
