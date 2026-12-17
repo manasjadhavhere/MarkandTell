@@ -85,42 +85,115 @@ export function HomeCapabilitiesStack() {
   );
 }
 
+const DISCIPLINE_CARDS: {
+  badge: string;
+  theme: "periwinkle" | "lime" | "coral" | "amber" | "aqua" | "emerald" | "orchid" | "gold";
+  image: string;
+}[] = [
+  { badge: "01 · Strategy", theme: "periwinkle", image: "/cards/01-brand-strategy.jpg" },
+  { badge: "02 · Social", theme: "lime", image: "/cards/02-social-media.jpg" },
+  { badge: "03 · Creative", theme: "coral", image: "/cards/03-creative-production.jpg" },
+  { badge: "04 · Growth", theme: "amber", image: "/cards/04-performance-marketing.jpg" },
+  { badge: "05 · Digital", theme: "aqua", image: "/cards/05-website-digital.jpg" },
+  { badge: "06 · Search", theme: "emerald", image: "/cards/06-seo.jpg" },
+  { badge: "07 · Automation", theme: "orchid", image: "/cards/07-email-automation.jpg" },
+  { badge: "08 · Campaigns", theme: "gold", image: "/cards/08-integrated-campaigns.jpg" },
+];
+
 export function HomeDisciplinesAndPromise() {
   return (
     <>
-      <section className="cn-disciplines" aria-labelledby="disciplines-title">
-        <div className="wrap">
-          <h2 id="disciplines-title" className="cn-disciplines__title" data-anim="blur">
-            Eight disciplines shaped around <em className="gradient-warm">clear thinking</em> and{" "}
-            <em className="gradient-cool">creative conviction.</em>
-          </h2>
-        </div>
+      <section
+        className="cn-disciplines"
+        aria-labelledby="disciplines-title"
+        data-disciplines-track
+      >
+        <div className="cn-disciplines__sticky" data-disciplines-sticky>
+          <div className="wrap cn-disciplines__head-wrap">
+            <h2 id="disciplines-title" className="cn-disciplines__title" data-anim="blur">
+              Eight disciplines shaped around <em className="gradient-warm">clear thinking</em> and{" "}
+              <em className="gradient-cool">creative conviction.</em>
+            </h2>
+          </div>
 
-        <div className="cn-disciplines__track" data-disciplines-track>
-          <div className="cn-disciplines__sticky" data-disciplines-sticky>
-            <div className="wrap">
-              <ul className="cn-glow-grid" data-discipline-grid>
-                {services.map((service, index) => (
+          <div className="cn-ring-viewport">
+            <ul className="cn-ring-stage" data-discipline-grid>
+              {services.map((service, index) => {
+                const meta = DISCIPLINE_CARDS[index];
+                return (
                   <li
                     key={service.slug}
-                    className="cn-glow-item"
+                    className="cn-ring-item"
                     data-discipline-card={index}
-                    data-row={index < 4 ? "top" : "bottom"}
+                    data-theme={meta.theme}
                   >
-                    <Link href={`/services#${service.slug}`} className="glow-shell cn-glow-link">
-                      <div className="glow-inner cn-glow-inner" data-spotlight="flat">
-                        <div className="cn-glow-art">
-                          <CardVector kind={service.slug as CardVectorKind} />
+                    <div className="cn-flip-card" data-flip-card>
+                      <div className="cn-flip-inner">
+                        {/* Front face: Collector notch + full-bleed vector-3D art */}
+                        <div className="cn-flip-face cn-flip-front">
+                          <span className="cn-notch-tab">{meta.badge}</span>
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={meta.image}
+                            alt=""
+                            aria-hidden="true"
+                            className="cn-collector-art"
+                            loading="eager"
+                            decoding="async"
+                          />
+                          <div className="cn-collector-shade" aria-hidden="true" />
+                          <div className="cn-collector-copy">
+                            <h3>{service.name}</h3>
+                            <p className="cn-collector-hook">{service.headline}</p>
+                            <div className="cn-collector-hint mono" aria-hidden="true">
+                              <span>Hover to flip</span>
+                              <span>↻</span>
+                            </div>
+                          </div>
                         </div>
-                        <span className="mono cn-glow-num">{service.number}</span>
-                        <h3>{service.name}</h3>
-                        <p>{service.headline}</p>
+
+                        {/* Back face: 180-deg 3D hover flip dossier */}
+                        <div className="cn-flip-face cn-flip-back">
+                          <span className="cn-notch-tab">{meta.badge}</span>
+                          <div className="cn-flip-back__body">
+                            <span className="mono cn-flip-back__kicker">
+                              Discipline {service.number} / 08
+                            </span>
+                            <h4>{service.name}</h4>
+                            <p>{service.summary}</p>
+                            <ul className="cn-flip-tags" aria-label={`${service.name} capabilities`}>
+                              {service.capabilities.slice(0, 3).map((cap) => (
+                                <li key={cap}>{cap}</li>
+                              ))}
+                            </ul>
+                          </div>
+                          <Link href={`/services#${service.slug}`} className="cn-collector-cta">
+                            <span>Explore Discipline</span>
+                            <span aria-hidden="true">→</span>
+                          </Link>
+                        </div>
                       </div>
-                    </Link>
+                    </div>
                   </li>
-                ))}
-              </ul>
+                );
+              })}
+            </ul>
+          </div>
+
+          <div className="wrap cn-ring-hud" aria-hidden="true">
+            <div className="cn-ring-dots">
+              {services.map((service, idx) => (
+                <span
+                  key={service.slug}
+                  className="cn-ring-dot"
+                  data-ring-dot={idx}
+                  data-active={idx === 0 ? "true" : "false"}
+                />
+              ))}
             </div>
+            <span className="mono cn-ring-counter" data-ring-counter>
+              01 / 08 · {services[0].name}
+            </span>
           </div>
         </div>
       </section>

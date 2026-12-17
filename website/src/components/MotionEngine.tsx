@@ -101,8 +101,8 @@ export function MotionEngine() {
       document
         .querySelectorAll<HTMLElement>("[data-spotlight], .cn-work-row, main article[data-anim], li[class*='accentCard']")
         .forEach((el) => {
-          // 8-discipline cards are already spotlighted by SectionMotion via --land
-          if (el.closest(".cn-glow-item")) return;
+          // 8-discipline cards are already choreographed by SectionMotion
+          if (el.closest("[data-discipline-card]")) return;
           cardSet.add(el);
         });
       touchCards = Array.from(cardSet).map((el) => {
@@ -119,7 +119,7 @@ export function MotionEngine() {
           )
           .forEach((el) => {
             // Skip sections already choreographed by SectionMotion on homepage
-            if (el.closest(".cn-glow-item") || el.hasAttribute("data-stack-card") || el.hasAttribute("data-promise-card")) {
+            if (el.closest("[data-discipline-card]") || el.hasAttribute("data-stack-card") || el.hasAttribute("data-promise-card")) {
               return;
             }
             // Prevent nested double-3D transforms (e.g. .glow-shell > .card)

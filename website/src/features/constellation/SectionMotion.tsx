@@ -55,7 +55,12 @@ export function SectionMotion() {
     const disciplineCards = Array.from(
       document.querySelectorAll<HTMLElement>("[data-discipline-card]"),
     );
-    const tiltLinks = Array.from(document.querySelectorAll<HTMLElement>(".cn-glow-link"));
+    const flipCards = Array.from(document.querySelectorAll<HTMLElement>("[data-flip-card]"));
+    const ringDots = Array.from(document.querySelectorAll<HTMLElement>("[data-ring-dot]"));
+    const ringCounter = document.querySelector<HTMLElement>("[data-ring-counter]");
+    const cardTitles = disciplineCards.map(
+      (el) => el.querySelector("h3")?.textContent?.trim() || "",
+    );
 
     const promisesTrack = document.querySelector<HTMLElement>("[data-promises-track]");
     const promisesSticky = document.querySelector<HTMLElement>("[data-promises-sticky]");
@@ -72,9 +77,9 @@ export function SectionMotion() {
     let stackBoxes: CardBox[] = [];
     let stackStickyTop = 96;
     let discMetrics: TrackMetrics | null = null;
-    let discBoxes: CardBox[] = [];
     let promMetrics: TrackMetrics | null = null;
     let promBoxes: CardBox[] = [];
+    let lastActiveRingIdx = -1;
 
     function resetStackCards() {
       for (const card of cards) {
@@ -93,11 +98,12 @@ export function SectionMotion() {
         item.style.opacity = "";
         item.style.filter = "";
         item.style.zIndex = "";
-        item.style.removeProperty("--land");
+        item.style.visibility = "";
+        item.style.pointerEvents = "";
+        item.style.removeProperty("--center-glow");
       }
-      for (const link of tiltLinks) {
-        link.style.removeProperty("--tilt-rx");
-        link.style.removeProperty("--tilt-ry");
+      for (const fc of flipCards) {
+        fc.classList.remove("is-flipped");
       }
     }
 
@@ -145,27 +151,18 @@ export function SectionMotion() {
         const trackRect = disciplinesTrack.getBoundingClientRect();
         const gRect = disciplineGrid.getBoundingClientRect();
         const stickyCS = getComputedStyle(disciplinesSticky);
-        const gap = parseFloat(getComputedStyle(disciplineGrid).columnGap) || 16;
         discMetrics = {
           trackTop: trackRect.top + scrollNow,
           trackHeight: disciplinesTrack.offsetHeight,
           stickyHeight: disciplinesSticky.offsetHeight,
           stickyTop: parseFloat(stickyCS.top) || 0,
           maxScroll: Math.max(1, disciplinesTrack.offsetHeight - disciplinesSticky.offsetHeight),
-          gap,
-          gridWidth: gRect.width,
-          stepX: (gRect.width + gap) / 4,
-          stepY: (gRect.height + gap) / 2,
+          gap: 0,
+          gridWidth: gRect.width || window.innerWidth,
+          stepX: 0,
+          stepY: 0,
           isSticky: stickyCS.position === "sticky",
         };
-        discBoxes = disciplineCards.map((item) => {
-          const saved = item.style.transform;
-          item.style.transform = "none";
-          const rect = item.getBoundingClientRect();
-          item.style.transform = saved;
-          const docTop = rect.top + scrollNow;
-          return { docTop, height: rect.height, centerY: docTop + rect.height * 0.5 };
-        });
       }
 
       if (promisesTrack && promisesSticky && promisesGrid) {
@@ -274,97 +271,101 @@ export function SectionMotion() {
         }
       }
 
-      // 2a. Pinned 3D one-by-one deep-space assembly for 8 discipline cards
+      // 2. Pinned 3D circular right-to-left cylindrical carousel for the 8 collector flip cards
       if (discMetrics && disciplineCards.length > 0 && discMetrics.isSticky) {
-        const trackTopView = discMetrics.trackTop - sy;
-        const lead = vh * 0.28;
-        const p = clamp((discMetrics.stickyTop + lead - trackTopView) / (discMetrics.maxScroll + lead));
-
         const count = disciplineCards.length;
-        const span = 0.28;
-        const step = (0.86 - span) / (count - 1);
+        const trackTopView = discMetrics.trackTop - sy;
+        const preEnter = clamp((discMetrics.stickyTop + vh * 0.45 - trackTopView) / Math.max(1, vh * 0.45));
+        const pPinned = clamp((discMetrics.stickyTop - trackTopView) / discMetrics.maxScroll);
+
+        // Before sticky lock: Card 01 waits on the right arc (+1.15..+1.75).
+        // Right after sticky lock (0..0.13): Card 01 sweeps from right into dead center (0.0).
+        // Scrolling further (0.13..0.94): Cards revolve right-to-left around the inward 3D circle (0.0 -> 7.0).
+        let activeFloat: number;
+        if (trackTopView > discMetrics.stickyTop) {
+          activeFloat = -1.75 + 0.6 * smooth(preEnter);
+        } else if (pPinned < 0.12) {
+          activeFloat = -1.15 + 1.15 * smooth(pPinned / 0.12);
+        } else if (pPinned < 0.16) {
+          activeFloat = 0;
+        } else if (pPinned < 0.94) {
+          activeFloat = ((pPinned - 0.16) / 0.78) * (count - 1);
+        } else {
+          activeFloat = count - 1;
+        }
+
+        const sw = discMetrics.gridWidth || window.innerWidth;
+        const isPhone = sw <= 640;
+        const isTablet = sw > 640 && sw <= 1024;
+        const stepDeg = isPhone ? 36 : isTablet ? 31 : 29;
+        const radiusX = isPhone ? sw * 0.64 : isTablet ? sw * 0.44 : Math.min(500, sw * 0.37);
+        const spreadX = isPhone ? sw * 0.1 : isTablet ? sw * 0.06 : Math.min(72, sw * 0.054);
+        const depthZ = isPhone ? 520 : isTablet ? 450 : 470;
+        const wingSetbackZ = isPhone ? 78 : 34;
 
         for (let i = 0; i < count; i++) {
           const item = disciplineCards[i];
-          const col = i % 4;
-          const row = Math.floor(i / 4);
-          const t = smooth((p - 0.02 - i * step) / span);
-          const rem = 1 - t;
+          const slot = i - activeFloat;
+          const absSlot = Math.abs(slot);
 
-          // Pronounced forward Z-crest as card emerges out of the portal before locking into the grid
-          const swell = t > 0.42 && t < 0.999 ? Math.sin(((t - 0.42) / 0.58) * Math.PI) : 0;
-          const land = t > 0.35 && t < 0.999 ? Math.sin(((t - 0.35) / 0.65) * Math.PI) : 0;
-          item.style.setProperty("--land", land.toFixed(3));
+          if (absSlot > 2.85) {
+            item.style.opacity = "0";
+            item.style.visibility = "hidden";
+            item.style.pointerEvents = "none";
+            item.style.transform = "translate3d(0, 0, -600px) scale(0.7)";
+            continue;
+          }
 
-          if (rem <= 0.001) {
-            item.style.transform = "";
-            item.style.opacity = "1";
+          item.style.visibility = "visible";
+
+          const angleDeg = Math.max(-84, Math.min(84, slot * stepDeg));
+          const rad = (angleDeg * Math.PI) / 180;
+          const tx = Math.sin(rad) * radiusX + slot * spreadX;
+          const tz = (Math.cos(rad) - 1) * depthZ - Math.min(1, absSlot) * wingSetbackZ;
+          const ry = Math.max(-82, Math.min(82, slot * (stepDeg + 2.5)));
+          const sc = 1 - Math.min(0.14, absSlot * 0.035);
+
+          const op =
+            absSlot < 1.75
+              ? 1 - absSlot * 0.1
+              : clamp((2.82 - absSlot) / 1.07) * 0.82;
+
+          item.style.transform =
+            absSlot <= 0.004
+              ? "translate3d(0, 0, 0)"
+              : `translate3d(${tx.toFixed(1)}px, 0px, ${tz.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+          item.style.opacity = op.toFixed(3);
+
+          if (absSlot > 0.35) {
+            const bright = (1 - Math.min(0.46, absSlot * 0.17)).toFixed(2);
+            item.style.filter = `brightness(${bright})`;
+          } else {
             item.style.filter = "";
-            item.style.zIndex = "";
-            continue;
           }
 
-          const dx = (1.5 - col) * discMetrics.stepX * 1.42;
-          const dy = (0.5 - row) * discMetrics.stepY * 1.32;
-          const ease = rem * rem;
-          const tx = dx * ease;
-          const ty = dy * ease + 145 * rem - swell * 12;
-          const tz = -2200 * rem + swell * 72;
-          const rx = 80 * rem - swell * 6;
-          const ry = (col < 2 ? -1 : 1) * 58 * rem;
-          const rz = (col - 1.5) * -13 * rem;
-          const sc = 1 - 0.26 * rem + swell * 0.022;
+          item.style.zIndex = String(Math.round(50 - absSlot * 12));
+          item.style.pointerEvents = op > 0.28 ? "auto" : "none";
 
-          item.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, ${tz.toFixed(1)}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
-          item.style.opacity = clamp(t > 0.01 ? 0.14 + t * 2.6 : 0).toFixed(3);
-          const blur = rem > 0.62 ? (rem - 0.62) * 8 : 0;
-          item.style.filter = blur > 0.2 ? `blur(${blur.toFixed(1)}px)` : "";
-          item.style.zIndex = String(10 + i);
-        }
-      } else if (discBoxes.length === disciplineCards.length && disciplineCards.length > 0) {
-        // 2b. Non-desktop per-card 3D swing deal + live viewport-center spotlight halo
-        const isOneCol = window.innerWidth <= 520;
-        const maxShift = isOneCol ? 64 : 88;
-        const maxDepth = isOneCol ? 115 : 140;
-        const maxYaw = isOneCol ? 18 : 22;
-        const maxPitch = isOneCol ? 9 : 11;
+          const centerGlow = smooth(1 - absSlot / 0.75);
+          item.style.setProperty("--center-glow", centerGlow.toFixed(3));
 
-        for (let i = 0; i < disciplineCards.length; i++) {
-          const item = disciplineCards[i];
-          const pairAnchorIdx = isOneCol ? i : i - (i % 2);
-          const rowTopView = discBoxes[pairAnchorIdx].docTop - sy;
-          const cardCenterView = discBoxes[i].centerY - sy;
-
-          // Begin unfolding right as the card's top edge enters the bottom of the viewport
-          const p = smooth((vh * 1.02 - rowTopView) / (vh * 0.46));
-          const rem = 1 - p;
-
-          // On 1-col phones cards alternate left/right; on 2-col tablets pairs open symmetrically.
-          const dir = i % 2 === 0 ? -1 : 1;
-
-          // Live focal spotlight as touch user scrolls each card across the reading zone
-          const focusDist = Math.abs(cardCenterView - vh * 0.52) / (vh * 0.42);
-          const spotlight = p > 0.55 ? smooth(1 - focusDist) : 0;
-          item.style.setProperty("--land", spotlight.toFixed(3));
-          item.style.zIndex = "";
-          item.style.filter = "";
-
-          if (rem <= 0.002) {
-            item.style.transform = "";
-            item.style.opacity = "1";
-            continue;
+          if (absSlot > 1.25 && flipCards[i]?.classList.contains("is-flipped")) {
+            flipCards[i].classList.remove("is-flipped");
           }
-
-          const tx = dir * rem * maxShift;
-          const ty = rem * 28;
-          const tz = -rem * maxDepth;
-          const ry = -dir * rem * maxYaw;
-          const rx = rem * maxPitch;
-          const sc = 1 - rem * 0.085;
-
-          item.style.transform = `perspective(1050px) translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, ${tz.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
-          item.style.opacity = clamp(0.18 + p * 0.82).toFixed(3);
         }
+
+        const activeIdx = Math.max(0, Math.min(count - 1, Math.round(activeFloat)));
+        if (activeIdx !== lastActiveRingIdx) {
+          lastActiveRingIdx = activeIdx;
+          for (let d = 0; d < ringDots.length; d++) {
+            ringDots[d].setAttribute("data-active", d === activeIdx ? "true" : "false");
+          }
+          if (ringCounter) {
+            ringCounter.textContent = `0${activeIdx + 1} / 0${count} · ${cardTitles[activeIdx]}`;
+          }
+        }
+      } else if (disciplineCards.length > 0) {
+        resetDisciplineCards();
       }
 
       // 3. Scroll-driven stacked left-to-right progress deal for Three Promises
@@ -492,26 +493,16 @@ export function SectionMotion() {
     };
 
     const cleanups: (() => void)[] = [];
-    for (const link of tiltLinks) {
-      const onMove = (e: PointerEvent) => {
-        if (reduced.matches || !finePointer.matches) return;
-        const r = link.getBoundingClientRect();
-        if (!r.width || !r.height) return;
-        const nx = (e.clientX - r.left) / r.width - 0.5;
-        const ny = (e.clientY - r.top) / r.height - 0.5;
-        link.style.setProperty("--tilt-ry", `${(nx * 13).toFixed(2)}deg`);
-        link.style.setProperty("--tilt-rx", `${(-ny * 11).toFixed(2)}deg`);
+    for (const fc of flipCards) {
+      const onClick = (e: MouseEvent) => {
+        // Let direct clicks on the back-face CTA link navigate normally
+        if ((e.target as HTMLElement | null)?.closest("a")) return;
+        if (!finePointer.matches) {
+          fc.classList.toggle("is-flipped");
+        }
       };
-      const onLeave = () => {
-        link.style.setProperty("--tilt-ry", "0deg");
-        link.style.setProperty("--tilt-rx", "0deg");
-      };
-      link.addEventListener("pointermove", onMove, { passive: true });
-      link.addEventListener("pointerleave", onLeave);
-      cleanups.push(() => {
-        link.removeEventListener("pointermove", onMove);
-        link.removeEventListener("pointerleave", onLeave);
-      });
+      fc.addEventListener("click", onClick);
+      cleanups.push(() => fc.removeEventListener("click", onClick));
     }
 
     measure();
