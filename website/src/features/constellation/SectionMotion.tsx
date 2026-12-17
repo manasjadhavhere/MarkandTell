@@ -297,38 +297,42 @@ export function SectionMotion() {
         const sw = discMetrics.gridWidth || window.innerWidth;
         const isPhone = sw <= 640;
         const isTablet = sw > 640 && sw <= 1024;
-        const stepDeg = isPhone ? 36 : isTablet ? 31 : 29;
-        const radiusX = isPhone ? sw * 0.64 : isTablet ? sw * 0.44 : Math.min(500, sw * 0.37);
-        const spreadX = isPhone ? sw * 0.1 : isTablet ? sw * 0.06 : Math.min(72, sw * 0.054);
-        const depthZ = isPhone ? 520 : isTablet ? 450 : 470;
-        const wingSetbackZ = isPhone ? 78 : 34;
+        const stepDeg = isPhone ? 34 : isTablet ? 26 : 23;
+        const radiusX = isPhone ? sw * 0.64 : isTablet ? sw * 0.52 : Math.min(680, sw * 0.48);
+        const spreadX = isPhone ? sw * 0.1 : isTablet ? sw * 0.08 : Math.min(115, sw * 0.085);
+        const depthZ = isPhone ? 520 : isTablet ? 460 : 490;
+        const wingSetbackZ = isPhone ? 78 : 28;
 
         for (let i = 0; i < count; i++) {
           const item = disciplineCards[i];
           const slot = i - activeFloat;
           const absSlot = Math.abs(slot);
 
-          if (absSlot > 2.85) {
-            item.style.opacity = "0";
-            item.style.visibility = "hidden";
-            item.style.pointerEvents = "none";
-            item.style.transform = "translate3d(0, 0, -600px) scale(0.7)";
+          if (absSlot > 3.15) {
+            if (item.style.visibility !== "hidden") {
+              item.style.opacity = "0";
+              item.style.visibility = "hidden";
+              item.style.pointerEvents = "none";
+              item.style.transform = "translate3d(0, 0, -600px) scale(0.7)";
+            }
             continue;
           }
 
-          item.style.visibility = "visible";
+          if (item.style.visibility !== "visible") {
+            item.style.visibility = "visible";
+          }
 
           const angleDeg = Math.max(-84, Math.min(84, slot * stepDeg));
           const rad = (angleDeg * Math.PI) / 180;
           const tx = Math.sin(rad) * radiusX + slot * spreadX;
           const tz = (Math.cos(rad) - 1) * depthZ - Math.min(1, absSlot) * wingSetbackZ;
-          const ry = Math.max(-82, Math.min(82, slot * (stepDeg + 2.5)));
-          const sc = 1 - Math.min(0.14, absSlot * 0.035);
+          const ry = Math.max(-76, Math.min(76, slot * (stepDeg + 2.2)));
+          const sc = 1 - Math.min(0.14, absSlot * 0.032);
 
           const op =
-            absSlot < 1.75
-              ? 1 - absSlot * 0.1
-              : clamp((2.82 - absSlot) / 1.07) * 0.82;
+            absSlot < 1.95
+              ? 1 - absSlot * 0.14
+              : clamp((3.12 - absSlot) / 1.17) * 0.72;
 
           item.style.transform =
             absSlot <= 0.004
@@ -336,15 +340,10 @@ export function SectionMotion() {
               : `translate3d(${tx.toFixed(1)}px, 0px, ${tz.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
           item.style.opacity = op.toFixed(3);
 
-          if (absSlot > 0.35) {
-            const bright = (1 - Math.min(0.46, absSlot * 0.17)).toFixed(2);
-            item.style.filter = `brightness(${bright})`;
-          } else {
-            item.style.filter = "";
-          }
-
-          item.style.zIndex = String(Math.round(50 - absSlot * 12));
-          item.style.pointerEvents = op > 0.28 ? "auto" : "none";
+          const nextZ = String(Math.round(50 - absSlot * 10));
+          if (item.style.zIndex !== nextZ) item.style.zIndex = nextZ;
+          const nextPtr = op > 0.25 ? "auto" : "none";
+          if (item.style.pointerEvents !== nextPtr) item.style.pointerEvents = nextPtr;
 
           const centerGlow = smooth(1 - absSlot / 0.75);
           item.style.setProperty("--center-glow", centerGlow.toFixed(3));
