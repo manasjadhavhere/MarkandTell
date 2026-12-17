@@ -448,7 +448,321 @@ html.cn-intro-move .cn-actions {
   letter-spacing: 0.04em;
 }
 
-/* 3. Sticky stacking service cards (adsorb.io .service_item) -------------- */
+/* 3. Core Discipline 3D Auto-Cycling Trio & Flip Cards ---------------------- */
+
+.cn-core-section {
+  position: relative;
+  padding: clamp(56px, 7vw, 108px) var(--edge) clamp(64px, 8vw, 118px);
+  background: transparent;
+  overflow: hidden;
+}
+
+.cn-core-head {
+  text-align: center;
+  margin-bottom: clamp(32px, 4.5vw, 56px);
+  perspective: 900px;
+}
+
+.cn-core-heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(34px, 4.6vw, 64px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  transform-style: preserve-3d;
+}
+
+.cn-core-heading__3d {
+  display: inline-block;
+  background: linear-gradient(
+    90deg,
+    var(--coral) 0%,
+    var(--indigo) 35%,
+    var(--lime) 68%,
+    var(--coral) 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation:
+    cn-core-title-pop 0.9s cubic-bezier(0.22, 1, 0.36, 1) both,
+    cn-core-title-glow 4.5s ease-in-out infinite;
+}
+
+@keyframes cn-core-title-pop {
+  from {
+    opacity: 0;
+    transform: perspective(800px) translate3d(0, 26px, -90px) rotateX(22deg) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(800px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
+  }
+}
+
+@keyframes cn-core-title-glow {
+  0%,
+  100% {
+    background-position: 0% 50%;
+    filter: drop-shadow(0 0 18px rgb(235 145 145 / 0.42))
+      drop-shadow(0 0 36px rgb(130 142 245 / 0.3));
+  }
+  50% {
+    background-position: 100% 50%;
+    filter: drop-shadow(0 0 24px rgb(200 236 133 / 0.48))
+      drop-shadow(0 0 44px rgb(130 142 245 / 0.42));
+  }
+}
+
+.cn-core-stage {
+  position: relative;
+  max-width: 980px;
+  height: clamp(320px, 42vw, 420px);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1400px;
+  transform-style: preserve-3d;
+}
+
+.cn-core-slot {
+  position: absolute;
+  width: clamp(240px, 31vw, 350px);
+  aspect-ratio: 1 / 1.04;
+  transform-style: preserve-3d;
+  transition:
+    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.75s ease;
+  will-change: transform, opacity;
+}
+
+.cn-core-slot--center {
+  z-index: 3;
+  opacity: 1;
+  transform: translate3d(0, 0, 60px) scale(1);
+}
+
+.cn-core-slot--left {
+  z-index: 1;
+  opacity: 0.82;
+  transform: translate3d(-58%, 0, -90px) rotateY(16deg) scale(0.8);
+  cursor: pointer;
+}
+
+.cn-core-slot--right {
+  z-index: 1;
+  opacity: 0.82;
+  transform: translate3d(58%, 0, -90px) rotateY(-16deg) scale(0.8);
+  cursor: pointer;
+}
+
+.cn-core-flip {
+  width: 100%;
+  height: 100%;
+  perspective: 1200px;
+  cursor: pointer;
+}
+
+.cn-core-flip-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cn-core-flip:hover .cn-core-flip-inner {
+    transform: rotateY(180deg);
+  }
+}
+
+.cn-core-flip.is-flipped .cn-core-flip-inner {
+  transform: rotateY(180deg);
+}
+
+.cn-core-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 26px;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow:
+    0 28px 64px rgb(0 0 0 / 0.62),
+    0 0 0 1px rgb(255 255 255 / 0.08) inset;
+}
+
+/* Darker shades of coral, lime, and indigo */
+.cn-core-tone--coral {
+  background: radial-gradient(120% 100% at 20% 15%, #5c1c25 0%, #2b0d12 58%, #16070a 100%);
+  border: 1.5px solid rgb(235 145 145 / 0.38);
+  --wave-a: rgb(235 145 145 / 0.42);
+  --wave-b: rgb(230 100 100 / 0.28);
+}
+
+.cn-core-tone--lime {
+  background: radial-gradient(120% 100% at 20% 15%, #274518 0%, #13240c 58%, #0a1406 100%);
+  border: 1.5px solid rgb(200 236 133 / 0.38);
+  --wave-a: rgb(200 236 133 / 0.38);
+  --wave-b: rgb(140 210 90 / 0.26);
+}
+
+.cn-core-tone--indigo {
+  background: radial-gradient(120% 100% at 20% 15%, #22296b 0%, #101338 58%, #080a1f 100%);
+  border: 1.5px solid rgb(130 142 245 / 0.42);
+  --wave-a: rgb(130 142 245 / 0.46);
+  --wave-b: rgb(176 136 255 / 0.3);
+}
+
+/* Subtle continuous glowing wave inside cards */
+.cn-core-wave {
+  position: absolute;
+  inset: -45%;
+  background: radial-gradient(
+    ellipse 62% 34% at 50% 50%,
+    var(--wave-a) 0%,
+    var(--wave-b) 38%,
+    transparent 72%
+  );
+  filter: blur(22px);
+  pointer-events: none;
+  animation: cn-core-wave-drift 5.5s ease-in-out infinite alternate;
+}
+
+.cn-core-wave--alt {
+  background: radial-gradient(
+    ellipse 48% 26% at 45% 55%,
+    rgb(255 255 255 / 0.16) 0%,
+    var(--wave-a) 40%,
+    transparent 72%
+  );
+  animation-duration: 7.2s;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes cn-core-wave-drift {
+  0% {
+    transform: translate3d(-14%, -10%, 0) rotate(-10deg) scale(0.95);
+  }
+  50% {
+    transform: translate3d(10%, 8%, 0) rotate(8deg) scale(1.08);
+  }
+  100% {
+    transform: translate3d(-6%, 12%, 0) rotate(-4deg) scale(1);
+  }
+}
+
+.cn-core-front {
+  display: grid;
+  place-items: center;
+  padding: 28px;
+  text-align: center;
+}
+
+.cn-core-front__center {
+  position: relative;
+  z-index: 2;
+}
+
+.cn-core-front__center h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(20px, 2.2vw, 28px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: #ffffff;
+  text-shadow: 0 4px 20px rgb(0 0 0 / 0.65);
+}
+
+.cn-core-back {
+  transform: rotateY(180deg);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 24px 24px 22px;
+  text-align: left;
+}
+
+.cn-core-back__head,
+.cn-core-back__body,
+.cn-core-back__foot {
+  position: relative;
+  z-index: 2;
+}
+
+.cn-core-tag {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.28);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.9);
+}
+
+.cn-core-back__body h4 {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: clamp(18px, 1.8vw, 22px);
+  font-weight: 500;
+  line-height: 1.16;
+  color: #ffffff;
+}
+
+.cn-core-back__body p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.54;
+  color: rgb(238 241 249 / 0.88);
+}
+
+.cn-core-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 15px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #0b0d14;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.22s ease, opacity 0.22s ease;
+}
+
+.cn-core-cta:hover {
+  transform: translateY(-1px);
+  opacity: 0.92;
+}
+
+@media (max-width: 680px) {
+  .cn-core-stage {
+    height: 310px;
+  }
+
+  .cn-core-slot {
+    width: min(230px, 64vw);
+  }
+
+  .cn-core-slot--left {
+    transform: translate3d(-44%, 0, -90px) rotateY(14deg) scale(0.76);
+  }
+
+  .cn-core-slot--right {
+    transform: translate3d(44%, 0, -90px) rotateY(-14deg) scale(0.76);
+  }
+}
+
+/* Legacy sticky stack styles kept for compatibility */
 
 .cn-stack-section {
   padding: clamp(48px, 6vw, 96px) var(--edge) clamp(64px, 7vw, 110px);

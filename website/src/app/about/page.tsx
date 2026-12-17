@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { CardVector, type CardVectorKind } from "@/components/CardVector";
 import { CtaBand } from "@/components/CtaBand";
 import { MethodTimeline } from "@/components/MethodTimeline";
 import { PageHero } from "@/components/PageHero";
 import { method, nameMeaning, promise, whyUs } from "@/content/about";
 import s from "@/components/page.module.css";
+import a from "./about.module.css";
 
 export const metadata: Metadata = {
   title: "About",
@@ -78,29 +80,93 @@ export default function AboutPage() {
               Three promises. <em>One ambition.</em>
             </h2>
           </div>
+          <p className="section__lede" data-anim="up" data-delay="100">
+            Make your mark through clarity. Tell your story with conviction. Every piece of our
+            work connects strategy, craft, and measurable attention.
+          </p>
         </div>
-        <ul className={s.cols3} data-stagger="120">
-          {promise.map((item, idx) => (
-            <li
-              key={item.verb}
-              className={`${s.accentCard} ${s[`accentCard--${idx}`]}`}
-              data-anim="up"
-            >
-              <div className={s.cardDots} aria-hidden="true">
-                <svg viewBox="0 0 120 120" fill="none">
-                  <circle cx="60" cy="60" r="50" stroke="currentColor" strokeWidth="1.2" strokeDasharray="2 6" />
-                  <circle cx="60" cy="60" r="30" stroke="currentColor" strokeWidth="1.2" strokeDasharray="2 5" />
-                </svg>
-              </div>
-              <div className={s.accentArt}>
-                <CardVector kind={item.verb.toLowerCase() as CardVectorKind} />
-              </div>
-              <span className="mono">0{idx + 1} / Promise</span>
-              <h3 className={s.cardTitle}>{item.verb}</h3>
-              <p>{item.text}</p>
-            </li>
-          ))}
-        </ul>
+
+        <div className={a.bento} data-stagger="80">
+          {/* Tile 1 (Top-Left wide): Brand Lens */}
+          <div className={`${a.tile} ${a.tileLens}`} data-anim="scale">
+            <div className={a.wave} aria-hidden="true" />
+            <div className={a.microTop}>
+              <span className={a.microDots} aria-hidden="true">
+                <span style={{ background: "#eb9191" }} />
+                <span style={{ background: "#c8ec85" }} />
+                <span style={{ background: "#828ef5" }} />
+              </span>
+              <span className={a.microBadge}>MarkandTell · Mumbai</span>
+            </div>
+            <div className={a.searchPill}>
+              <span aria-hidden="true">✦</span>
+              <span>Where strategy meets story &amp; creative conviction</span>
+            </div>
+          </div>
+
+          {/* Tile 2 (Left tall): 01 We Build. */}
+          <article className={`${a.tile} ${a.tileBuild}`} data-anim="up">
+            <div className={a.wave} aria-hidden="true" />
+            <div className={a.microTabs} aria-hidden="true">
+              <span className={a.microTabsActive}>Identity</span>
+              <span>Story</span>
+              <span>Strategy</span>
+            </div>
+            <div className={a.tileBody}>
+              <span className={a.kicker}>01 / Promise</span>
+              <h3 className={a.verb}>{promise[0].verb}</h3>
+              <p className={a.copy}>{promise[0].text}</p>
+            </div>
+          </article>
+
+          {/* Tile 3 (Center): 02 You Grow. */}
+          <article className={`${a.tile} ${a.tileGrow}`} data-anim="scale">
+            <div className={a.wave} aria-hidden="true" />
+            <div className={a.microTop}>
+              <span className={a.microDots} aria-hidden="true">
+                <span style={{ background: "rgb(255 255 255 / 0.35)" }} />
+                <span style={{ background: "#c8ec85" }} />
+                <span style={{ background: "rgb(255 255 255 / 0.35)" }} />
+              </span>
+              <span className={a.microBadge}>2 / 3</span>
+            </div>
+            <div className={a.tileBody}>
+              <span className={a.kicker}>02 / Promise</span>
+              <h3 className={a.verb}>{promise[1].verb}</h3>
+              <p className={a.copy}>{promise[1].text}</p>
+            </div>
+          </article>
+
+          {/* Tile 4 (Right tall): 03 They Notice. */}
+          <article className={`${a.tile} ${a.tileNotice}`} data-anim="right">
+            <div className={a.wave} aria-hidden="true" />
+            <div className={a.storyBars} aria-hidden="true">
+              <span />
+              <span />
+              <span />
+            </div>
+            <div className={a.tileBody}>
+              <span className={a.kicker}>03 / Promise</span>
+              <h3 className={a.verb}>{promise[2].verb}</h3>
+              <p className={a.copy}>{promise[2].text}</p>
+            </div>
+          </article>
+
+          {/* Tile 5 (Bottom-Right wide): Brand Unity */}
+          <div className={`${a.tile} ${a.tileUnity}`} data-anim="up">
+            <div className={a.wave} aria-hidden="true" />
+            <div className={a.unityCopy}>
+              <span className={a.kicker}>The MarkandTell Standard</span>
+              <h3 className={a.unityTitle}>Strategy first. Craft always. Memorable forever.</h3>
+              <p className={a.unitySub}>
+                Independent creative &amp; digital marketing built around your business.
+              </p>
+            </div>
+            <Link href="/work" className={a.unityCta}>
+              See our work <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+        </div>
       </section>
 
       <section className="section" aria-labelledby="beliefs-title">

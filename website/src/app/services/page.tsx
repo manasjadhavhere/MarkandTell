@@ -4,6 +4,7 @@ import { CardVector, type CardVectorKind } from "@/components/CardVector";
 import { CtaBand } from "@/components/CtaBand";
 import { PageHero } from "@/components/PageHero";
 import { services } from "@/content/services";
+import { SectionMotion } from "@/features/constellation/SectionMotion";
 import s from "@/components/page.module.css";
 import v from "./services.module.css";
 
@@ -45,7 +46,7 @@ export default function ServicesPage() {
       </nav>
 
       <section className={v.listSection} aria-label="All eight services">
-        <div className={v.list}>
+        <div className={`${v.list} cn-stack-list`}>
           {services.map((service, index) => {
             const tone = TONES[index % TONES.length];
             const isGlow = tone === "glow";
@@ -97,9 +98,9 @@ export default function ServicesPage() {
                 <article
                   key={service.slug}
                   id={service.slug}
-                  className={`glow-shell ${v.glowCard}`}
+                  className={`glow-shell ${v.glowCard} ${v.stackCard}`}
                   aria-labelledby={`${service.slug}-title`}
-                  data-anim="up"
+                  data-stack-card={index}
                 >
                   <div className={`glow-inner ${v.card} ${v.cardGlow}`} data-spotlight="flat">
                     {cardBody}
@@ -112,9 +113,9 @@ export default function ServicesPage() {
               <article
                 key={service.slug}
                 id={service.slug}
-                className={`${v.card} ${v[`card--${tone}`]}`}
+                className={`${v.card} ${v[`card--${tone}`]} ${v.stackCard}`}
                 aria-labelledby={`${service.slug}-title`}
-                data-anim="up"
+                data-stack-card={index}
               >
                 {cardBody}
               </article>
@@ -130,6 +131,7 @@ export default function ServicesPage() {
         cta="Let’s find your starting point"
         href="/contact?service=not-sure"
       />
+      <SectionMotion />
     </div>
   );
 }

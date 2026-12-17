@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CardVector, type CardVectorKind } from "@/components/CardVector";
+import { CoreDisciplines } from "./CoreDisciplines";
 import { EmblemSolid } from "@/components/Emblem";
 import { StudyArt, studyLabel } from "@/components/StudyArt";
 import { DisclosureList } from "@/components/Disclosure";
@@ -9,80 +9,8 @@ import { getProject } from "@/content/projects";
 import { homeCapabilities, services } from "@/content/services";
 import { isDeliveryEnabled } from "@/lib/enquiries/config";
 
-const STACK_CARDS: {
-  tone: "coral" | "lime" | "indigo";
-  tag: string;
-  title: string;
-  body: string;
-  href: string;
-  vector: CardVectorKind;
-}[] = [
-  {
-    tone: "coral",
-    tag: "01 / Core Discipline",
-    title: "Brand Strategy & Identity",
-    body: "Clarity creates confidence. We help businesses define what they stand for, who they speak to and how they should show up through positioning, messaging and visual identity.",
-    href: "/services#brand-strategy-identity",
-    vector: "brand-strategy-identity",
-  },
-  {
-    tone: "lime",
-    tag: "02 / Core Discipline",
-    title: "Creative & Content Production",
-    body: "Make the idea impossible to overlook. We turn stories and strategies into graphic design, copywriting, motion and campaign creatives built to stay recognisable across formats.",
-    href: "/services#creative-content-production",
-    vector: "creative-content-production",
-  },
-  {
-    tone: "indigo",
-    tag: "03 / Core Discipline",
-    title: "Digital & Integrated Campaigns",
-    body: "Turn attention into opportunity. From websites and SEO to social media, email and performance marketing, we connect every touchpoint around measurable business objectives.",
-    href: "/services#integrated-marketing-campaigns",
-    vector: "integrated-marketing-campaigns",
-  },
-];
-
 export function HomeCapabilitiesStack() {
-  return (
-    <section className="cn-stack-section" aria-label="Featured capabilities">
-      <div className="cn-stack-list">
-        {STACK_CARDS.map((card, index) => (
-          <article
-            key={card.title}
-            className={`cn-stack-card cn-stack-card--${card.tone}`}
-            data-stack-card={index}
-          >
-            <div className="cn-stack-card__dots" aria-hidden="true">
-              <svg viewBox="0 0 180 180" fill="none">
-                <circle cx="90" cy="90" r="76" stroke="currentColor" strokeWidth="1.2" strokeDasharray="2 7" />
-                <circle cx="90" cy="90" r="52" stroke="currentColor" strokeWidth="1.2" strokeDasharray="2 6" />
-                <circle cx="90" cy="90" r="28" stroke="currentColor" strokeWidth="1.2" strokeDasharray="2 5" />
-              </svg>
-            </div>
-
-            <div className="cn-stack-card__head">
-              <span className="cn-stack-tag">{card.tag}</span>
-            </div>
-
-            <div className="cn-stack-card__body">
-              <div className="cn-stack-card__copy">
-                <h2>{card.title}</h2>
-                <p>{card.body}</p>
-              </div>
-              <div className="cn-stack-card__art">
-                <CardVector kind={card.vector} />
-              </div>
-              <Link className="cn-circle-cta" href={card.href} aria-label={`More details about ${card.title}`}>
-                <span>More</span>
-                <span>Details</span>
-              </Link>
-            </div>
-          </article>
-        ))}
-      </div>
-    </section>
-  );
+  return <CoreDisciplines />;
 }
 
 const DISCIPLINE_CARDS: {

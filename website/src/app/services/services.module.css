@@ -3,14 +3,21 @@
 }
 
 .listSection {
-  padding: 0 var(--edge) clamp(48px, 6vw, 88px);
+  padding: 0 var(--edge) clamp(64px, 7vw, 110px);
+  overflow-x: clip;
 }
 
 .list {
   max-width: var(--container);
   margin: 0 auto;
   display: grid;
-  gap: clamp(24px, 3.5vw, 44px);
+  gap: clamp(28px, 6vh, 64px);
+  perspective: 1200px;
+}
+
+.stackCard {
+  transform-origin: center top;
+  will-change: transform, filter, opacity;
 }
 
 .glowCard {
@@ -21,21 +28,24 @@
   position: relative;
   overflow: hidden;
   border-radius: 20px;
-  padding: clamp(28px, 4.5vw, 60px) clamp(24px, 4vw, 52px);
+  padding: clamp(32px, 5vw, 64px) clamp(24px, 4vw, 52px);
+  min-height: clamp(360px, 58vh, 520px);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 28px;
   scroll-margin-top: calc(var(--header-h) + 16px);
-  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.card:hover {
-  transform: translateY(-3px);
+@media (min-width: 861px) {
+  .stackCard {
+    position: sticky;
+    top: clamp(72px, 11vh, 112px);
+  }
 }
 
-.cardGlow:hover {
-  transform: none;
+.cardGlow {
+  height: 100%;
 }
 
 .card--coral {

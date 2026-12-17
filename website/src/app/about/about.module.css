@@ -1,0 +1,336 @@
+.bento {
+  display: grid;
+  grid-template-columns: 1.05fr 1.15fr 0.95fr;
+  grid-template-rows: minmax(168px, auto) minmax(215px, auto) minmax(170px, auto);
+  gap: 14px;
+}
+
+.tile {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  padding: 22px 24px;
+  background: #0c0e16;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.32s ease,
+    box-shadow 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tile:hover {
+  transform: translateY(-4px) scale(1.01);
+  box-shadow: 0 24px 54px rgb(0 0 0 / 0.55);
+}
+
+/* Bento grid placement matching the reference collage */
+.tileLens {
+  grid-column: 1 / 3;
+  grid-row: 1 / 2;
+  background:
+    radial-gradient(90% 130% at 18% 20%, rgb(235 145 145 / 0.28) 0%, transparent 58%),
+    radial-gradient(85% 120% at 82% 85%, rgb(130 142 245 / 0.3) 0%, transparent 60%),
+    #0d101b;
+  border-color: rgb(235 145 145 / 0.28);
+}
+
+.tileBuild {
+  grid-column: 1 / 2;
+  grid-row: 2 / 4;
+  background:
+    radial-gradient(110% 80% at 25% 15%, rgb(235 145 145 / 0.34) 0%, transparent 62%),
+    radial-gradient(90% 70% at 80% 90%, rgb(230 100 100 / 0.18) 0%, transparent 65%),
+    #120b0f;
+  border-color: rgb(235 145 145 / 0.38);
+}
+
+.tileBuild:hover {
+  border-color: #eb9191;
+}
+
+.tileGrow {
+  grid-column: 2 / 3;
+  grid-row: 2 / 3;
+  background:
+    radial-gradient(105% 95% at 75% 20%, rgb(200 236 133 / 0.3) 0%, transparent 62%),
+    radial-gradient(80% 80% at 15% 85%, rgb(56 232 198 / 0.16) 0%, transparent 65%),
+    #0d140c;
+  border-color: rgb(200 236 133 / 0.38);
+}
+
+.tileGrow:hover {
+  border-color: #c8ec85;
+}
+
+.tileNotice {
+  grid-column: 3 / 4;
+  grid-row: 1 / 3;
+  background:
+    radial-gradient(105% 85% at 50% 18%, rgb(130 142 245 / 0.36) 0%, transparent 64%),
+    radial-gradient(90% 70% at 75% 88%, rgb(235 145 145 / 0.2) 0%, transparent 65%),
+    #0b0e1d;
+  border-color: rgb(130 142 245 / 0.42);
+}
+
+.tileNotice:hover {
+  border-color: #828ef5;
+}
+
+.tileUnity {
+  grid-column: 2 / 4;
+  grid-row: 3 / 4;
+  background:
+    radial-gradient(80% 120% at 12% 50%, rgb(235 145 145 / 0.22) 0%, transparent 55%),
+    radial-gradient(80% 120% at 50% 50%, rgb(130 142 245 / 0.24) 0%, transparent 58%),
+    radial-gradient(80% 120% at 90% 50%, rgb(200 236 133 / 0.22) 0%, transparent 55%),
+    #0d0f18;
+  border-color: rgb(255 255 255 / 0.16);
+  flex-direction: row;
+  align-items: center;
+  gap: 20px;
+}
+
+/* Subtle animated wave inside bento tiles */
+.wave {
+  position: absolute;
+  inset: -40%;
+  background: radial-gradient(
+    ellipse 55% 32% at 50% 50%,
+    rgb(255 255 255 / 0.09) 0%,
+    transparent 70%
+  );
+  filter: blur(22px);
+  pointer-events: none;
+  animation: aboutWave 8s ease-in-out infinite alternate;
+}
+
+@keyframes aboutWave {
+  from {
+    transform: translate3d(-10%, -8%, 0) rotate(-6deg);
+  }
+  to {
+    transform: translate3d(10%, 8%, 0) rotate(6deg);
+  }
+}
+
+/* UI Micro-elements inspired by the reference collage */
+.microTop {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.microDots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.microDots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.microBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+  border: 1px solid rgb(255 255 255 / 0.14);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.85);
+}
+
+.searchPill {
+  position: relative;
+  z-index: 2;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 22px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.1);
+  border: 1px solid rgb(255 255 255 / 0.22);
+  backdrop-filter: blur(12px);
+  font-size: clamp(13px, 1.1vw, 15px);
+  font-weight: 500;
+  color: #ffffff;
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.35);
+}
+
+.microTabs {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 12px;
+  color: rgb(255 255 255 / 0.56);
+}
+
+.microTabsActive {
+  color: #ffffff;
+  font-weight: 600;
+  padding-bottom: 3px;
+  border-bottom: 1.5px solid #eb9191;
+}
+
+.storyBars {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.storyBars span {
+  height: 3px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.2);
+}
+
+.storyBars span:first-child {
+  background: #828ef5;
+}
+
+.storyBars span:nth-child(2) {
+  background: #eb9191;
+}
+
+.storyBars span:nth-child(3) {
+  background: #c8ec85;
+}
+
+.tileBody {
+  position: relative;
+  z-index: 2;
+  margin-top: 18px;
+}
+
+.kicker {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.72);
+  margin-bottom: 8px;
+}
+
+.verb {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: clamp(24px, 2.2vw, 32px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.copy {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.58;
+  color: rgb(236 240 249 / 0.86);
+}
+
+.unityCopy {
+  position: relative;
+  z-index: 2;
+}
+
+.unityTitle {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: clamp(20px, 1.9vw, 26px);
+  font-weight: 500;
+  line-height: 1.15;
+  color: #ffffff;
+}
+
+.unitySub {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.unityCta {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #0b0d14;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.22s ease, background 0.22s ease;
+}
+
+.unityCta:hover {
+  transform: translateY(-2px);
+  background: #c8ec85;
+}
+
+@media (max-width: 900px) {
+  .bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto;
+  }
+
+  .tileLens {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    min-height: 150px;
+  }
+
+  .tileBuild,
+  .tileGrow,
+  .tileNotice {
+    grid-column: auto;
+    grid-row: auto;
+    min-height: 240px;
+  }
+
+  .tileNotice {
+    grid-column: 1 / -1;
+  }
+
+  .tileUnity {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 600px) {
+  .bento {
+    grid-template-columns: 1fr;
+  }
+
+  .tileLens,
+  .tileBuild,
+  .tileGrow,
+  .tileNotice,
+  .tileUnity {
+    grid-column: auto;
+    min-height: 0;
+  }
+}
