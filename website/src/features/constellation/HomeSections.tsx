@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { CoreDisciplines } from "./CoreDisciplines";
+import { ThreePromisesSection } from "./ThreePromisesSection";
 import { EmblemSolid } from "@/components/Emblem";
 import { StudyArt, studyLabel } from "@/components/StudyArt";
 import { DisclosureList } from "@/components/Disclosure";
 import { EnquiryForm } from "@/components/EnquiryForm";
-import { promise } from "@/content/about";
 import { getProject } from "@/content/projects";
 import { homeCapabilities, services } from "@/content/services";
 import { isDeliveryEnabled } from "@/lib/enquiries/config";
@@ -18,25 +18,15 @@ const DISCIPLINE_CARDS: {
   theme: "periwinkle" | "lime" | "coral" | "amber" | "aqua" | "emerald" | "orchid" | "gold";
   image: string;
 }[] = [
-  { badge: "01 · Strategy", theme: "periwinkle", image: "/cards/01-brand-strategy.jpg" },
-  { badge: "02 · Social", theme: "lime", image: "/cards/02-social-media.jpg" },
-  { badge: "03 · Creative", theme: "coral", image: "/cards/03-creative-production.jpg" },
-  { badge: "04 · Growth", theme: "amber", image: "/cards/04-performance-marketing.jpg" },
-  { badge: "05 · Digital", theme: "aqua", image: "/cards/05-website-digital.jpg" },
-  { badge: "06 · Search", theme: "emerald", image: "/cards/06-seo.jpg" },
-  { badge: "07 · Automation", theme: "orchid", image: "/cards/07-email-automation.jpg" },
-  { badge: "08 · Campaigns", theme: "gold", image: "/cards/08-integrated-campaigns.jpg" },
-];
-
-const PROMISE_CARDS: {
-  badge: string;
-  theme: "lime" | "coral" | "amber";
-  image: string;
-}[] = [
-  { badge: "01 · Build", theme: "lime", image: "/cards/promise-01-we-build.svg" },
-  { badge: "02 · Grow", theme: "coral", image: "/cards/promise-02-you-grow.svg" },
-  { badge: "03 · Notice", theme: "amber", image: "/cards/promise-03-they-notice.jpg" },
-];
+    { badge: "01 · Strategy", theme: "periwinkle", image: "/cards/01-brand-strategy.png" },
+    { badge: "02 · Social", theme: "lime", image: "/cards/02-social-media.jpg" },
+    { badge: "03 · Creative", theme: "coral", image: "/cards/03-creative-production.jpg" },
+    { badge: "04 · Growth", theme: "amber", image: "/cards/04-performance-marketing.jpg" },
+    { badge: "05 · Digital", theme: "aqua", image: "/cards/05-website-digital.jpg" },
+    { badge: "06 · Search", theme: "emerald", image: "/cards/06-seo.jpg" },
+    { badge: "07 · Automation", theme: "orchid", image: "/cards/07-email-automation.jpg" },
+    { badge: "08 · Campaigns", theme: "gold", image: "/cards/08-integrated-campaigns.jpg" },
+  ];
 
 export function HomeDisciplinesAndPromise() {
   return (
@@ -136,113 +126,7 @@ export function HomeDisciplinesAndPromise() {
         </div>
       </section>
 
-      <section
-        className="cn-promises-track"
-        id="promises"
-        aria-labelledby="promises-title"
-        data-promises-track
-      >
-        <div className="cn-figures__sticky" data-promises-sticky>
-          <div className="wrap">
-            <div className="cn-figures">
-              <div className="cn-figures__head">
-                <h2 id="promises-title" data-anim="blur">
-                  Three promises. <span className="gradient-warm">One ambition.</span>
-                </h2>
-                <div className="cn-figures__right" data-anim="up" data-delay="100">
-                  <p>
-                    MarkandTell brings strategy, storytelling, design and digital marketing together
-                    in Mumbai to help ambitious businesses earn attention and stay memorable.
-                  </p>
-                  <Link href="/about" className="btn">
-                    Get to know us <span className="btn-dot" aria-hidden="true" />
-                  </Link>
-                </div>
-              </div>
-
-              <div className="cn-promises-progress" aria-hidden="true">
-                <div className="cn-promises-progress__rail">
-                  <span className="cn-promises-progress__fill" data-promises-fill />
-                  <span className="cn-promises-progress__spark" data-promises-spark />
-                </div>
-                <div className="cn-promises-progress__pips">
-                  {promise.map((item, idx) => (
-                    <span
-                      key={item.verb}
-                      className="mono cn-promises-pip"
-                      data-promise-pip={idx}
-                      data-active={idx === 0 ? "true" : "false"}
-                    >
-                      0{idx + 1} · {item.verb.replace(/\.$/, "")}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <ul className="cn-figures__grid" data-promises-grid>
-                {promise.map((item, idx) => {
-                  const meta = PROMISE_CARDS[idx];
-                  return (
-                    <li
-                      key={item.verb}
-                      className={`cn-figure cn-figure--${idx} cn-promise-collector`}
-                      data-promise-card={idx}
-                      data-theme={meta.theme}
-                    >
-                      <div className="cn-flip-card" data-flip-card>
-                        <div className="cn-flip-inner">
-                          {/* Front: Full-bleed collector illustration + Promise title */}
-                          <div className="cn-flip-face cn-flip-front">
-                            <span className="cn-notch-tab">{meta.badge}</span>
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={meta.image}
-                              alt=""
-                              aria-hidden="true"
-                              className="cn-collector-art"
-                              loading="eager"
-                              decoding="async"
-                            />
-                            <div className="cn-collector-shade" aria-hidden="true" />
-                            <div className="cn-collector-copy">
-                              <h3 className={idx === 1 ? "gradient-cool" : "gradient-warm"}>
-                                {item.verb}
-                              </h3>
-                              <div className="cn-collector-hint mono" aria-hidden="true">
-                                <span>Hover to read</span>
-                                <span>↻</span>
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* Back: Glowing progress bar + full Promise statement */}
-                          <div className="cn-flip-face cn-flip-back">
-                            <span className="cn-figure__line" aria-hidden="true" />
-                            <span className="cn-notch-tab">{meta.badge}</span>
-                            <div className="cn-flip-back__body">
-                              <span className="mono cn-flip-back__kicker">
-                                0{idx + 1} / Promise
-                              </span>
-                              <h4 className={idx === 1 ? "gradient-cool" : "gradient-warm"}>
-                                {item.verb}
-                              </h4>
-                              <p className="cn-promise-back-copy">{item.text}</p>
-                            </div>
-                            <Link href="/about" className="cn-collector-cta">
-                              <span>Get to know us</span>
-                              <span aria-hidden="true">→</span>
-                            </Link>
-                          </div>
-                        </div>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          </div>
-        </div>
-      </section>
+      <ThreePromisesSection variant="home" />
     </>
   );
 }

@@ -20,21 +20,21 @@ const ACCENTS = [
 ];
 
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
-const smooth = (x: number) => {
+const smoother = (x: number) => {
   const t = clamp(x);
-  return t * t * (3 - 2 * t);
+  return t * t * t * (t * (t * 6 - 15) + 10);
 };
 
 export function IndustriesArch() {
   const trackRef = useRef<HTMLElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const fillRef = useRef<HTMLSpanElement>(null);
   const slotRefs = useRef<(HTMLLIElement | null)[]>([]);
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
 
   useEffect(() => {
     const reduced = matchMedia(REDUCED_QUERY);
-    const desktop = matchMedia("(min-width: 901px)");
 
     let raf = 0;
     let lastNow = 0;
@@ -42,85 +42,97 @@ export function IndustriesArch() {
     let trackTop = 0;
     let maxScroll = 1;
     let stageW = 1280;
-    let stageH = 760;
+    let cardW = 148;
+    let rx = 540;
+    let ry = 460;
+    let archCenterY = 210;
 
     function measure() {
       const track = trackRef.current;
       const sticky = stickyRef.current;
-      if (!track || !sticky) return;
+      const stage = stageRef.current;
+      if (!track || !sticky || !stage) return;
+
       const scrollNow = window.scrollY || 0;
       trackTop = track.getBoundingClientRect().top + scrollNow;
       maxScroll = Math.max(1, track.offsetHeight - sticky.offsetHeight);
-      stageW = Math.min(1360, sticky.clientWidth || window.innerWidth);
-      stageH = sticky.clientHeight || window.innerHeight;
+
+      const vw = sticky.clientWidth || window.innerWidth;
+      const vh = sticky.clientHeight || window.innerHeight;
+      stageW = Math.min(1440, vw);
+
+      const isPhone = vw <= 540;
+      const isTablet = vw > 540 && vw <= 960;
+
+      if (isPhone) {
+        cardW = Math.max(58, Math.min(76, vw * 0.162));
+        rx = Math.max(132, (vw - cardW * 0.85) * 0.435);
+        ry = Math.min(rx * 1.0, vh * 0.24);
+        archCenterY = -Math.min(34, vh * 0.04);
+      } else if (isTablet) {
+        cardW = Math.max(84, Math.min(110, vw * 0.122));
+        rx = Math.min(390, (vw - cardW * 0.9) * 0.445);
+        ry = Math.min(rx * 0.92, vh * 0.36);
+        archCenterY = Math.min(120, vh * 0.145);
+      } else {
+        cardW = Math.max(122, Math.min(156, vw * 0.106));
+        rx = Math.min(600, (vw - cardW * 1.05) * 0.445);
+        // True semicircle: ry stays very close to rx (~0.86–0.92), clamped cleanly so top clears header
+        const maxRy = Math.max(260, (vh - 150) * 0.56);
+        ry = Math.min(rx * 0.88, maxRy);
+        archCenterY = Math.min(240, vh * 0.245);
+      }
+
+      stage.style.setProperty("--ind-card-w", `${cardW.toFixed(1)}px`);
+      stage.style.setProperty(
+        "--ind-center-mt",
+        isPhone
+          ? `${Math.round(ry * 0.95 + cardW * 1.15)}px`
+          : isTablet
+            ? `${Math.round(ry * 0.72 + 28)}px`
+            : `${Math.round(Math.max(185, ry * 0.68 - 28))}px`,
+      );
     }
 
     function applyFrame(sy: number) {
       const slots = slotRefs.current;
-      if (!desktop.matches) {
-        // Mobile / tablet: 3D depth unfold per card in 2-col grid
-        const vh = window.innerHeight || 844;
-        for (let i = 0; i < slots.length; i++) {
-          const el = slots[i];
-          if (!el) continue;
-          if (reduced.matches) {
-            el.style.transform = "";
-            el.style.opacity = "";
-            continue;
-          }
-          const rect = el.getBoundingClientRect();
-          const enter = smooth((vh * 1.02 - rect.top) / (vh * 0.45));
-          const rem = 1 - enter;
-          const dir = i % 2 === 0 ? -1 : 1;
-          el.style.transform =
-            rem <= 0.005
-              ? "translate3d(0, 0, 0)"
-              : `perspective(900px) translate3d(${(dir * rem * 22).toFixed(1)}px, ${(rem * 28).toFixed(1)}px, ${(-rem * 80).toFixed(1)}px) rotateY(${(-dir * rem * 12).toFixed(1)}deg) scale(${(1 - rem * 0.08).toFixed(3)})`;
-          el.style.opacity = (0.35 + enter * 0.65).toFixed(3);
-        }
-        return;
-      }
-
-      // Desktop: Right-to-left 3D sweep into a 10-card semicircle arch above/flanking the center copy
+      // Same smooth right-to-left 3D semicircle formation across ALL screen sizes
       const p = reduced.matches ? 1 : clamp((sy - trackTop) / maxScroll);
       if (fillRef.current) {
-        fillRef.current.style.transform = `scaleX(${(0.14 + 0.86 * p).toFixed(3)})`;
+        fillRef.current.style.transform = `scaleX(${(0.12 + 0.88 * p).toFixed(4)})`;
       }
 
       const count = industries.length;
-      // Arch geometry framing the center headline cleanly with generous breathing room
-      const rx = Math.min(635, stageW * 0.46);
-      const ry = Math.min(365, stageH * 0.42);
-      const archCenterY = Math.min(172, stageH * 0.195);
+      const isPhone = stageW <= 540;
+      const spanHalf = isPhone ? 84 : 82; // true ~164-168° upper semicircle
 
       for (let i = 0; i < count; i++) {
         const el = slots[i];
         if (!el) continue;
 
-        // Final target angle along upper semicircle: -78deg (left) -> +78deg (right)
-        const targetDeg = -78 + (i / (count - 1)) * 156;
-        // Cards start queued on the right (+115deg .. +185deg) and sweep right-to-left into the arch
-        // First 4 cards are already partially visible on load (p = 0) so the hero feels alive immediately
-        const cardDelay = i * 0.055;
-        const cardDur = 0.48;
-        const localP = reduced.matches ? 1 : smooth((p + 0.14 - cardDelay) / cardDur);
+        const targetDeg = -spanHalf + (i / (count - 1)) * (spanHalf * 2);
+        // Flowing wave stagger across the 10 cards
+        const cardDelay = i * 0.048;
+        const cardDur = 0.56;
+        const localP = reduced.matches ? 1 : smoother((p + 0.14 - cardDelay) / cardDur);
 
-        const startDeg = 104 + i * 11;
+        const startDeg = spanHalf + 26 + i * 9;
         const deg = startDeg + (targetDeg - startDeg) * localP;
         const rad = (deg * Math.PI) / 180;
 
         const x = Math.sin(rad) * rx;
         const y = -Math.cos(rad) * ry + archCenterY;
-        const z = (1 - Math.abs(deg) / 90) * 60 - (1 - localP) * 260;
-        const rotZ = deg * 0.48;
-        const rotY = -deg * 0.24 - (1 - localP) * 32;
-        const rotX = (1 - localP) * 14;
-        const scale = 0.82 + 0.18 * localP;
-        const op = clamp(localP * 1.45);
+        const z = (1 - Math.abs(deg) / 90) * (isPhone ? 28 : 56) - (1 - localP) * (isPhone ? 120 : 280);
+        // Align cards radially along the semicircle curve for a true rainbow fan
+        const rotZ = deg * 0.82;
+        const rotY = -deg * (isPhone ? 0.12 : 0.18) - (1 - localP) * (isPhone ? 20 : 34);
+        const rotX = (1 - localP) * (isPhone ? 10 : 16);
+        const scale = (isPhone ? 0.86 : 0.84) + (isPhone ? 0.14 : 0.16) * localP;
+        const op = clamp(localP * 1.5);
 
-        el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+        el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, ${z.toFixed(2)}px) rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
         el.style.opacity = op.toFixed(3);
-        el.style.zIndex = String(Math.round(10 + Math.cos(rad) * 10));
+        el.style.zIndex = String(Math.round(20 + Math.cos(rad) * 12));
         el.style.pointerEvents = op > 0.25 ? "auto" : "none";
       }
     }
@@ -133,10 +145,11 @@ export function IndustriesArch() {
       lastNow = now;
 
       const diff = targetY - smoothY;
-      if (reduced.matches || Math.abs(diff) < 0.35) {
+      if (reduced.matches || Math.abs(diff) < 0.08) {
         smoothY = targetY;
       } else {
-        const k = 1 - Math.exp(-15 * dt);
+        // Silky frame-rate-independent inertia damping
+        const k = 1 - Math.exp(-9.5 * dt);
         smoothY += diff * k;
         raf = requestAnimationFrame(step);
       }
@@ -161,14 +174,12 @@ export function IndustriesArch() {
 
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", onResize);
-    desktop.addEventListener("change", onResize);
     reduced.addEventListener("change", onResize);
 
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", onResize);
-      desktop.removeEventListener("change", onResize);
       reduced.removeEventListener("change", onResize);
     };
   }, []);
@@ -192,7 +203,7 @@ export function IndustriesArch() {
     <>
       <section ref={trackRef} className="ind-track" aria-labelledby="industries-hero-title">
         <div ref={stickyRef} className="ind-sticky">
-          <div className="ind-stage">
+          <div ref={stageRef} className="ind-stage">
             <div className="ind-center">
               <span className="ind-eyebrow">
                 <span className="ind-eyebrow__dot" aria-hidden="true" />
@@ -227,6 +238,7 @@ export function IndustriesArch() {
                     }}
                     className="ind-card-slot"
                     data-industry-card={index}
+                    data-side={index >= 5 ? "right" : "left"}
                     style={
                       {
                         "--ind-accent": accent.border,

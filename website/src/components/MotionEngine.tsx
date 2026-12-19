@@ -51,6 +51,7 @@ export function MotionEngine() {
     let scrollTargets: { el: HTMLElement; docTop: number; height: number }[] = [];
     let lineGroups: { docTop: number; height: number; lines: HTMLElement[] }[] = [];
     let touchCards: { el: HTMLElement; docTop: number; height: number }[] = [];
+    let unshownAnims = new Set<HTMLElement>();
     let cards3D: BoxMetric[] = [];
     const card3DByEl = new Map<HTMLElement, BoxMetric>();
     const tiltCleanups: (() => void)[] = [];
@@ -244,6 +245,17 @@ export function MotionEngine() {
         m.el.style.opacity = op.toFixed(3);
       }
 
+      // Fast-scroll fallback: ensure no [data-anim] element scrolled past or into view stays hidden
+      if (unshownAnims.size > 0) {
+        for (const el of Array.from(unshownAnims)) {
+          if (el.getBoundingClientRect().top < vh * 0.96) {
+            el.setAttribute("data-shown", "true");
+            observer?.unobserve(el);
+            unshownAnims.delete(el);
+          }
+        }
+      }
+
       // Active viewport focal highlight & gentle 3D tilt for touch / compact devices
       if (isCompact) {
         for (const { el, docTop, height } of touchCards) {
@@ -266,10 +278,10 @@ export function MotionEngine() {
       const dt = lastNow ? Math.min((now - lastNow) / 1000, 0.05) : 0.016;
       lastNow = now;
       const diff = targetY - smoothY;
-      if (Math.abs(diff) < 0.35) {
+      if (Math.abs(diff) < 0.08) {
         smoothY = targetY;
       } else {
-        const k = 1 - Math.exp(-15 * dt);
+        const k = 1 - Math.exp(-11.5 * dt);
         smoothY += diff * k;
         raf = requestAnimationFrame(stepScroll);
       }
@@ -340,6 +352,7 @@ export function MotionEngine() {
       }
 
       const vh = window.innerHeight || 900;
+      unshownAnims = new Set<HTMLElement>();
       for (const el of animElements) {
         if (el.hasAttribute("data-scroll-3d")) {
           el.setAttribute("data-shown", "true");
@@ -350,6 +363,7 @@ export function MotionEngine() {
           el.setAttribute("data-shown", "true");
         } else {
           el.removeAttribute("data-shown");
+          unshownAnims.add(el);
         }
       }
 
@@ -372,6 +386,7 @@ export function MotionEngine() {
                   batchIndex++;
                 }
                 target.setAttribute("data-shown", "true");
+                unshownAnims.delete(target);
                 observer?.unobserve(target);
               }
             }

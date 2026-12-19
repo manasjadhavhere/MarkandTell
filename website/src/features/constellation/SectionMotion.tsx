@@ -4,7 +4,6 @@ import { useEffect } from "react";
 import { REDUCED_QUERY } from "./motionState";
 
 const DESKTOP_STACK_QUERY = "(min-width:861px)";
-const FINE_POINTER_QUERY = "(hover: hover) and (pointer: fine)";
 const MOBILE_GRID_QUERY = "(max-width:960px)";
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
 const smooth = (x: number) => {
@@ -45,7 +44,6 @@ export function SectionMotion() {
     const reduced = matchMedia(REDUCED_QUERY);
     const desktop = matchMedia(DESKTOP_STACK_QUERY);
     const mobileGrid = matchMedia(MOBILE_GRID_QUERY);
-    const finePointer = matchMedia(FINE_POINTER_QUERY);
 
     const cards = Array.from(document.querySelectorAll<HTMLElement>("[data-stack-card]"));
     const stackList = document.querySelector<HTMLElement>(".cn-stack-list");
@@ -297,42 +295,40 @@ export function SectionMotion() {
         const sw = discMetrics.gridWidth || window.innerWidth;
         const isPhone = sw <= 640;
         const isTablet = sw > 640 && sw <= 1024;
-        const stepDeg = isPhone ? 34 : isTablet ? 26 : 23;
-        const radiusX = isPhone ? sw * 0.64 : isTablet ? sw * 0.52 : Math.min(680, sw * 0.48);
-        const spreadX = isPhone ? sw * 0.1 : isTablet ? sw * 0.08 : Math.min(115, sw * 0.085);
-        const depthZ = isPhone ? 520 : isTablet ? 460 : 490;
-        const wingSetbackZ = isPhone ? 78 : 28;
+        const stepDeg = isPhone ? 32 : isTablet ? 24 : 21;
+        const radiusX = isPhone ? sw * 0.62 : isTablet ? sw * 0.51 : Math.min(690, sw * 0.49);
+        const spreadX = isPhone ? sw * 0.09 : isTablet ? sw * 0.075 : Math.min(130, sw * 0.092);
+        const depthZ = isPhone ? 380 : isTablet ? 360 : 380;
+        const wingSetbackZ = isPhone ? 56 : 22;
 
         for (let i = 0; i < count; i++) {
           const item = disciplineCards[i];
           const slot = i - activeFloat;
           const absSlot = Math.abs(slot);
 
-          if (absSlot > 3.15) {
-            if (item.style.visibility !== "hidden") {
+          if (absSlot > 2.4) {
+            if (item.style.opacity !== "0") {
               item.style.opacity = "0";
-              item.style.visibility = "hidden";
               item.style.pointerEvents = "none";
-              item.style.transform = "translate3d(0, 0, -600px) scale(0.7)";
+              item.style.transform = "translate3d(0, 0, -400px) scale(0.8)";
+            }
+            if (flipCards[i]?.classList.contains("is-flipped")) {
+              flipCards[i].classList.remove("is-flipped");
             }
             continue;
           }
 
-          if (item.style.visibility !== "visible") {
-            item.style.visibility = "visible";
-          }
-
-          const angleDeg = Math.max(-84, Math.min(84, slot * stepDeg));
+          const angleDeg = Math.max(-52, Math.min(52, slot * stepDeg));
           const rad = (angleDeg * Math.PI) / 180;
           const tx = Math.sin(rad) * radiusX + slot * spreadX;
           const tz = (Math.cos(rad) - 1) * depthZ - Math.min(1, absSlot) * wingSetbackZ;
-          const ry = Math.max(-76, Math.min(76, slot * (stepDeg + 2.2)));
-          const sc = 1 - Math.min(0.14, absSlot * 0.032);
+          const ry = Math.max(-32, Math.min(32, slot * (stepDeg * 0.72)));
+          const sc = 1 - Math.min(0.12, absSlot * 0.038);
 
           const op =
-            absSlot < 1.95
-              ? 1 - absSlot * 0.14
-              : clamp((3.12 - absSlot) / 1.17) * 0.72;
+            absSlot < 1.3
+              ? 1 - absSlot * 0.1
+              : clamp((2.35 - absSlot) / 1.05) * 0.86;
 
           item.style.transform =
             absSlot <= 0.004
@@ -342,13 +338,10 @@ export function SectionMotion() {
 
           const nextZ = String(Math.round(50 - absSlot * 10));
           if (item.style.zIndex !== nextZ) item.style.zIndex = nextZ;
-          const nextPtr = op > 0.25 ? "auto" : "none";
+          const nextPtr = op > 0.18 ? "auto" : "none";
           if (item.style.pointerEvents !== nextPtr) item.style.pointerEvents = nextPtr;
 
-          const centerGlow = smooth(1 - absSlot / 0.75);
-          item.style.setProperty("--center-glow", centerGlow.toFixed(3));
-
-          if (absSlot > 1.25 && flipCards[i]?.classList.contains("is-flipped")) {
+          if (absSlot > 2.25 && flipCards[i]?.classList.contains("is-flipped")) {
             flipCards[i].classList.remove("is-flipped");
           }
         }
@@ -468,10 +461,10 @@ export function SectionMotion() {
       lastNow = now;
 
       const diff = targetY - smoothY;
-      if (reduced.matches || Math.abs(diff) < 0.35) {
+      if (reduced.matches || Math.abs(diff) < 0.08) {
         smoothY = targetY;
       } else {
-        const k = 1 - Math.exp(-16 * dt);
+        const k = 1 - Math.exp(-11 * dt);
         smoothY += diff * k;
         raf = requestAnimationFrame(step);
       }
@@ -496,9 +489,11 @@ export function SectionMotion() {
       const onClick = (e: MouseEvent) => {
         // Let direct clicks on the back-face CTA link navigate normally
         if ((e.target as HTMLElement | null)?.closest("a")) return;
-        if (!finePointer.matches) {
-          fc.classList.toggle("is-flipped");
+        const willFlip = !fc.classList.contains("is-flipped");
+        for (const other of flipCards) {
+          if (other !== fc) other.classList.remove("is-flipped");
         }
+        fc.classList.toggle("is-flipped", willFlip);
       };
       fc.addEventListener("click", onClick);
       cleanups.push(() => fc.removeEventListener("click", onClick));

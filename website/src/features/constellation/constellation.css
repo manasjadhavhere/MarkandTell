@@ -942,8 +942,8 @@ html.cn-intro-move .cn-actions {
 /* 4. 3D Circular Collector-Card Carousel & 3 Promises ---------------------- */
 
 .cn-disciplines {
-  --ring-card-w: clamp(220px, min(19.5vw, 32vh), 282px);
-  --ring-card-h: clamp(326px, min(28.5vw, 49vh), 426px);
+  --ring-card-w: clamp(268px, min(23.5vw, 39vh), 348px);
+  --ring-card-h: clamp(366px, min(31.5vw, 52vh), 464px);
   position: relative;
   padding: clamp(44px, 6vw, 88px) 0 clamp(32px, 4vw, 64px);
   background: transparent;
@@ -999,9 +999,8 @@ html.cn-intro-move .cn-actions {
   height: var(--ring-card-h);
   display: grid;
   place-items: center;
-  perspective: 1050px;
+  perspective: 1180px;
   perspective-origin: 50% 50%;
-  transform-style: preserve-3d;
 }
 
 /* Signature collector color themes */
@@ -1061,19 +1060,34 @@ html.cn-intro-move .cn-actions {
   grid-area: 1 / 1;
   width: var(--ring-card-w);
   height: var(--ring-card-h);
-  transform-style: preserve-3d;
   will-change: transform, opacity;
+  contain: layout style;
 }
 
-/* Option 3: 180-deg 3D Hover / Tap Flip Card
+.cn-ring-item:hover,
+.cn-ring-item:focus-within {
+  z-index: 90 !important;
+}
+
+/* Option 3: 180-deg 3D Hover / Touch Flip Card
    Hover listener sits on the non-rotating .cn-ring-item shell so the hit-box
    never collapses at 90deg mid-flip (zero flicker). */
 .cn-flip-card {
   position: relative;
   width: 100%;
   height: 100%;
-  transform-style: preserve-3d;
+  padding: 10px;
+  box-sizing: border-box;
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cn-ring-item:hover .cn-flip-card,
+.cn-promise-collector:hover .cn-flip-card,
+.cn-flip-card:focus-within,
+.cn-flip-card.is-flipped {
+  perspective: 1150px;
 }
 
 .cn-flip-inner {
@@ -1081,8 +1095,8 @@ html.cn-intro-move .cn-actions {
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
   transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1097,6 +1111,7 @@ html.cn-intro-move .cn-actions {
   transform: rotateY(180deg);
 }
 
+/* Band-limited neon border + 10px AA margin inside RenderPass quad so DPR=1 bilinear sampling never pinches or flickers */
 .cn-flip-face {
   position: absolute;
   inset: 0;
@@ -1104,15 +1119,19 @@ html.cn-intro-move .cn-actions {
   overflow: hidden;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  border: 2px solid var(--card-accent);
   background: #0b0d14;
+  background-clip: padding-box;
+  border: 2.5px solid var(--card-accent);
   box-shadow:
-    0 20px 44px rgb(0 0 0 / 0.72),
-    0 0 calc(12px + var(--center-glow, 0) * 18px) rgb(var(--card-accent-rgb) / calc(0.14 + var(--center-glow, 0) * 0.26));
+    0 0 0 1px rgb(var(--card-accent-rgb) / 0.48),
+    0 0 9px rgb(var(--card-accent-rgb) / 0.34),
+    inset 0 0 0 1px rgb(var(--card-accent-rgb) / 0.42),
+    inset 0 0 8px rgb(var(--card-accent-rgb) / 0.18),
+    0 16px 34px rgb(0 0 0 / 0.62);
 }
 
 .cn-flip-front {
-  transform: rotateY(0deg) translateZ(1px);
+  transform: rotateY(0deg);
 }
 
 /* Top-center flush docked collector notch badge */
@@ -1200,7 +1219,7 @@ html.cn-intro-move .cn-actions {
 
 /* Back face dossier */
 .cn-flip-back {
-  transform: rotateY(180deg) translateZ(1px);
+  transform: rotateY(180deg);
   background:
     radial-gradient(125% 75% at 50% 0%, rgb(var(--card-accent-rgb) / 0.24), transparent 62%),
     linear-gradient(175deg, #151824 0%, #090b11 100%);
@@ -1849,6 +1868,13 @@ html.cn-intro-move .cn-actions {
   grid-template-columns: 1fr 1fr;
   gap: clamp(28px, 6vw, 96px);
   align-items: start;
+}
+
+@media (min-width: 861px) {
+  .cn-contact__grid > div:first-child {
+    position: sticky;
+    top: clamp(110px, 18vh, 164px);
+  }
 }
 
 .cn-contact h2 {

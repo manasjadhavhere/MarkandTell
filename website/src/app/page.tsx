@@ -5,8 +5,6 @@ import {
   HomeContact,
   HomeDisciplinesAndPromise,
   HomeManifestoQuote,
-  HomeStudio,
-  HomeWork,
 } from "@/features/constellation/HomeSections";
 import { SectionMotion } from "@/features/constellation/SectionMotion";
 import { site } from "@/content/site";
@@ -23,9 +21,7 @@ export default function HomePage() {
       <ConstellationHero />
       <HomeCapabilitiesStack />
       <HomeDisciplinesAndPromise />
-      <HomeWork />
       <HomeManifestoQuote />
-      <HomeStudio />
       <HomeContact />
       <SectionMotion />
     </>
