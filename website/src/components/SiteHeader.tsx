@@ -61,7 +61,18 @@ export function SiteHeader() {
 
   return (
     <header id="site-header" ref={headerRef} className={styles.header}>
-      <Link href="/" className={styles.brand} aria-label={`${site.name} home`}>
+      <Link
+        href="/"
+        className={styles.brand}
+        aria-label={`${site.name} home`}
+        onClick={(e) => {
+          setOpenAt(null);
+          if (pathname === "/") {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
+        }}
+      >
         <Image
           src="/brand/wordmark.png"
           width={846}
