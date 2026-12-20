@@ -93,16 +93,16 @@
   gap: 20px;
 }
 
-/* Subtle animated wave inside bento tiles */
+/* Subtle animated wave inside bento tiles (soft radial falloff, zero blur shader) */
 .wave {
   position: absolute;
   inset: -40%;
   background: radial-gradient(
-    ellipse 55% 32% at 50% 50%,
-    rgb(255 255 255 / 0.09) 0%,
+    ellipse 58% 36% at 50% 50%,
+    rgb(255 255 255 / 0.08) 0%,
+    rgb(255 255 255 / 0.03) 42%,
     transparent 70%
   );
-  filter: blur(22px);
   pointer-events: none;
   animation: aboutWave 8s ease-in-out infinite alternate;
 }

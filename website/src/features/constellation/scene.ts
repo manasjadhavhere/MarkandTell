@@ -77,11 +77,14 @@ function buildParticles(paths: Path2D[]) {
       const y = (row + 0.15 + 0.7 * noise(seed + 2)) * 0.73;
       const offset = (Math.floor(y * 3) * 306 + Math.floor(x * 3)) * 4;
       if (pixels[offset + 3] < 150) continue;
+      const group = Math.round(pixels[offset] / 40) - 1;
+      // Only generate grain particles for the three person figures (0, 1, 2), not the center Y-connector (3)
+      if (group < 0 || group > 2) continue;
       particles.push({
         x,
         y,
         zOff: (noise(seed + 8) - 0.5) * 140,
-        group: Math.round(pixels[offset] / 40) - 1,
+        group,
         seed: noise(seed + 3),
         angle: noise(seed + 4) * TAU,
         range: noise(seed + 5),
@@ -238,14 +241,14 @@ export function startScene(el: SceneElements): (() => void) | null {
       smooth((journey - 0.22) / 0.17),
       smooth((journey - 0.38) / 0.17),
     ];
-    joinProgress = smooth((journey - 0.52) / 0.12);
+    joinProgress = smooth((journey - 0.48) / 0.12);
 
     // Emblem disperses fast into 3D blurred stardust (0.58 -> 0.71) BEFORE statement enters
     emblemExit = smooth((journey - 0.58) / 0.13);
     const emblemOpacity = 1 - smooth((journey - 0.62) / 0.08);
     atlas.style.opacity = String(clamp(emblemOpacity));
 
-    const continuousApproach = 0.56 + 0.92 * smooth(journey / 0.62);
+    const continuousApproach = 0.95 + 0.56 * smooth(journey / 0.62);
     const zoomPast = 1 + Math.pow(emblemExit, 1.4) * 1.45;
     const emblemScale = continuousApproach * zoomPast;
 
@@ -259,15 +262,23 @@ export function startScene(el: SceneElements): (() => void) | null {
       const t = arrivals[i];
       const rem = 1 - t;
       const tag = labels[i];
-      const labelAlpha = t * (1 - smooth((journey - 0.57) / 0.07));
-      tag.style.opacity = String(clamp(labelAlpha));
+      const labelAlpha = clamp(t * (1 - smooth((journey - 0.57) / 0.07)));
+      if (labelAlpha <= 0.004) {
+        if (tag.style.opacity !== "0") {
+          tag.style.opacity = "0";
+          tag.style.filter = "";
+        }
+        continue;
+      }
+      tag.style.opacity = labelAlpha.toFixed(3);
       const [ox, oy] = labelOffsets[i];
       const spreadScale = Math.min(2.6, emblemScale);
       const dx = ox * scale * spreadScale + (i === 1 ? -emblemExit * 90 : i === 2 ? emblemExit * 90 : 0);
       const dy = oy * scale * spreadScale + (i === 0 ? -emblemExit * 65 : emblemExit * 55);
       const labelScale = 0.72 + 0.28 * t + emblemExit * 0.38;
       tag.style.transform = `translate3d(calc(-50% + ${dx.toFixed(1)}px), calc(-50% + ${(dy - rem * 18).toFixed(1)}px), 0) scale(${labelScale.toFixed(3)})`;
-      tag.style.filter = `blur(${(rem * 4 + emblemExit * 6).toFixed(1)}px)`;
+      const blurAmt = rem * 4 + emblemExit * 6;
+      tag.style.filter = mobile.matches || blurAmt < 0.25 ? "" : `blur(${blurAmt.toFixed(1)}px)`;
     }
 
     // Beat 5 (0.69 -> 0.97): "We Build. You Grow. They Notice." arrives into crisp
@@ -275,30 +286,62 @@ export function startScene(el: SceneElements): (() => void) | null {
     const stmtIn = smooth((journey - 0.69) / 0.09);
     const stmtOut = smooth((journey - 0.85) / 0.12);
     const stmtOpacity = clamp(stmtIn * (1 - Math.pow(stmtOut, 1.15)));
-    const stmtApproach = 0.22 + smooth((journey - 0.69) / 0.16) * 0.88;
-    const stmtFlyOut = 1 + Math.pow(stmtOut, 1.85) * 2.5;
-    const stmtScale = stmtApproach * stmtFlyOut;
-    const stmtBlur = (1 - stmtIn) * 8 + Math.pow(stmtOut, 1.3) * 14;
-    statement.style.opacity = String(stmtOpacity);
-    statement.style.transform = `perspective(900px) translate3d(0, 0, ${(stmtOut * 220).toFixed(1)}px) scale(${stmtScale.toFixed(4)})`;
-    statement.style.letterSpacing = `${(-0.04 + stmtOut * 0.09).toFixed(4)}em`;
-    statement.style.filter = `blur(${stmtBlur.toFixed(2)}px)`;
+    if (stmtOpacity <= 0.004) {
+      if (statement.style.opacity !== "0") {
+        statement.style.opacity = "0";
+        statement.style.filter = "";
+      }
+    } else {
+      const stmtApproach = 0.22 + smooth((journey - 0.69) / 0.16) * 0.88;
+      const stmtFlyOut = 1 + Math.pow(stmtOut, 1.85) * 2.5;
+      const stmtScale = stmtApproach * stmtFlyOut;
+      const stmtScaleX = stmtScale * (1 + stmtOut * 0.07);
+      const stmtBlur = (1 - stmtIn) * 8 + Math.pow(stmtOut, 1.3) * 14;
+      statement.style.opacity = stmtOpacity.toFixed(3);
+      statement.style.transform = `perspective(900px) translate3d(0, 0, ${(stmtOut * 220).toFixed(1)}px) scale(${stmtScaleX.toFixed(4)}, ${stmtScale.toFixed(4)})`;
+      statement.style.filter = mobile.matches || stmtBlur < 0.3 ? "" : `blur(${stmtBlur.toFixed(2)}px)`;
+    }
   }
 
   function paint3DTunnelAndStars(time: number) {
     const cx = centerX + camX;
     const cy = centerY + openingShift + camY;
-    const count = mobile.matches ? 260 : stars3D.length;
+    const isMob = mobile.matches;
+    const count = isMob ? 170 : 380;
     const flyZ = motion.matches || !pinned ? 0 : Math.pow(journey, 1.15) * 2150;
     const baseScale = Math.min(width, height) * 0.42;
-    // Fade 3D warp streaks in smoothly as scroll begins (SiteSky handles the base
-    // starfield cleanly at rest) and fade them completely out before unpinning.
     const warpIn = motion.matches || !pinned ? 0 : smooth(journey / 0.10);
     const fadeTail = 1 - smooth((journey - 0.80) / 0.16);
     if (fadeTail <= 0.01) return;
 
-    // 1. Deep 3D volumetric starfield with perspective streak trails on scroll
+    // 0. Flowing cosmic ribbon currents on landing (matching constellation.html), fading out as 3D warp engages
+    const ribbonAlpha = (1 - smooth(journey / 0.22)) * fadeTail;
+    if (ribbonAlpha > 0.01) {
+      const ribbons = isMob ? 5 : 9;
+      ctx!.lineWidth = 0.7;
+      for (let j = 0; j < ribbons; j++) {
+        const band = j / (ribbons - 1);
+        ctx!.beginPath();
+        for (let step = 0; step <= 48; step++) {
+          const u = step / 48;
+          const x = u * width;
+          const y =
+            height * (0.66 - 0.25 * u + 0.095 * Math.sin(u * 7 + band * 0.65 + time * 0.13)) +
+            (band - 0.5) * (10 + height * 0.16 * Math.sin(u * 4.4 + time * 0.07) ** 2);
+          if (step === 0) ctx!.moveTo(x, y);
+          else ctx!.lineTo(x, y);
+        }
+        ctx!.strokeStyle = `rgba(173, 199, 218, ${((0.03 + 0.044 * band) * ribbonAlpha).toFixed(4)})`;
+        ctx!.stroke();
+      }
+    }
+
+    // 1. Batched 3D volumetric starfield with perspective streak trails on scroll (~4 draw calls instead of 580!)
     if (warpIn > 0.01) {
+      const starDots = [new Path2D(), new Path2D(), new Path2D(), new Path2D()];
+      const starStreaks = [new Path2D(), new Path2D(), new Path2D(), new Path2D()];
+      const hasStreaks = journey > 0.04;
+
       for (let i = 0; i < count; i++) {
         const s = stars3D[i];
         const ambientZ = time * 32 * s.speed;
@@ -323,30 +366,32 @@ export function startScene(el: SceneElements): (() => void) | null {
         projVis[i] = 1;
 
         const depthFade = clamp((TUNNEL_DEPTH - z) / 550) * clamp((z - 60) / 140);
-        const twinkle = 0.55 + 0.45 * Math.sin(s.phase + time * 2.1);
-        const alpha = depthFade * twinkle * fadeTail * warpIn;
-        if (alpha <= 0.02) continue;
+        if (depthFade <= 0.05) continue;
 
-        const r = Math.max(0.55, s.size * pScale * 1.15);
-        if (s.tint === 1) ctx!.fillStyle = `rgba(235, 145, 145, ${alpha})`;
-        else if (s.tint === 2) ctx!.fillStyle = `rgba(200, 236, 133, ${alpha})`;
-        else if (s.tint === 3) ctx!.fillStyle = `rgba(130, 142, 245, ${alpha})`;
-        else ctx!.fillStyle = `rgba(230, 238, 248, ${alpha})`;
-
-        if (journey > 0.04 && z < 1100) {
+        const r = Math.max(0.7, s.size * pScale * 1.15);
+        if (hasStreaks && z < 1100) {
           const prevScale = FOV / Math.min(TUNNEL_DEPTH, z + 55 * (0.4 + journey * 1.8));
-          const px = cx + wx * prevScale;
-          const py = cy + wy * prevScale;
-          ctx!.strokeStyle = ctx!.fillStyle;
-          ctx!.lineWidth = Math.min(2.4, r * 1.2);
-          ctx!.beginPath();
-          ctx!.moveTo(px, py);
-          ctx!.lineTo(x, y);
-          ctx!.stroke();
+          starStreaks[s.tint].moveTo(cx + wx * prevScale, cy + wy * prevScale);
+          starStreaks[s.tint].lineTo(x, y);
         } else {
-          ctx!.beginPath();
-          ctx!.arc(x, y, r, 0, TAU);
-          ctx!.fill();
+          starDots[s.tint].rect(x - r, y - r, r * 2, r * 2);
+        }
+      }
+
+      const tintAlpha = (0.72 * fadeTail * warpIn).toFixed(3);
+      const tintColors = [
+        `rgba(230, 238, 248, ${tintAlpha})`,
+        `rgba(235, 145, 145, ${tintAlpha})`,
+        `rgba(200, 236, 133, ${tintAlpha})`,
+        `rgba(130, 142, 245, ${tintAlpha})`,
+      ];
+      ctx!.lineWidth = 1.35;
+      for (let t = 0; t < 4; t++) {
+        ctx!.fillStyle = tintColors[t];
+        ctx!.fill(starDots[t]);
+        if (hasStreaks) {
+          ctx!.strokeStyle = tintColors[t];
+          ctx!.stroke(starStreaks[t]);
         }
       }
 
@@ -362,12 +407,14 @@ export function startScene(el: SceneElements): (() => void) | null {
       ctx!.stroke();
     }
 
-    // 2. 3D Perspective Dotted Tunnel Rings (14 rings receding into depth)
-    const ringSpacing = TUNNEL_DEPTH / RING_COUNT;
+    // 2. Batched 3D Perspective Dotted Tunnel Rings (1 fill() per ring instead of 64!)
+    const ringCount = isMob ? 10 : RING_COUNT;
+    const ringSpacing = TUNNEL_DEPTH / ringCount;
     const breath = 1 + 0.025 * Math.sin(time * 1.1);
     const ringBaseRadius = Math.min(width, height) * 0.48 * breath;
+    const dots = isMob ? 40 : 56;
 
-    for (let rIdx = 0; rIdx < RING_COUNT; rIdx++) {
+    for (let rIdx = 0; rIdx < ringCount; rIdx++) {
       const baseZ = (rIdx + 1) * ringSpacing;
       const rawZ = baseZ - flyZ - time * 26;
       const z = ((((rawZ - 70) % TUNNEL_DEPTH) + TUNNEL_DEPTH) % TUNNEL_DEPTH) + 70;
@@ -380,26 +427,25 @@ export function startScene(el: SceneElements): (() => void) | null {
       const alpha = depthAlpha * 0.48 * fadeTail;
       if (alpha <= 0.02) continue;
 
-      const dots = 64;
       const rot = time * (rIdx % 2 === 0 ? 0.03 : -0.04) + rIdx * 0.14 + journey * 0.4;
-      const dotR = Math.max(0.7, Math.min(3.2, 1.25 * pScale));
+      const dotD = Math.max(1.3, Math.min(5.2, 2.3 * pScale));
+      const halfD = dotD * 0.5;
       const rgb = RING_COLORS[rIdx % RING_COLORS.length];
 
-      ctx!.fillStyle = `rgba(${rgb}, ${alpha})`;
+      ctx!.fillStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
+      ctx!.beginPath();
       for (let d = 0; d < dots; d++) {
         const theta = rot + (d / dots) * TAU;
-        // Rounded-square ("squircle") portal contour echoing adsorb.io's 3D tunnel
         const squircle = 1 + 0.075 * Math.cos(4 * theta);
         const rx = cx + Math.cos(theta) * radius * squircle;
         const ry = cy + Math.sin(theta) * radius * squircle;
-        ctx!.beginPath();
-        ctx!.arc(rx, ry, dotR, 0, TAU);
-        ctx!.fill();
+        ctx!.rect(rx - halfD, ry - halfD, dotD, dotD);
       }
+      ctx!.fill();
     }
   }
 
-  const palette = ["#8994a0", "#b8c3ce", "#eb9191", "#ffffff"];
+  const palette = ["#758591", "#a3b0bb", "#ccd8df", "#f7fbfd"];
 
   function paint3DPeople(time: number) {
     // Crisp assembly, then fast 3D blurred particle dispersion (0.58 -> 0.71)
@@ -412,7 +458,7 @@ export function startScene(el: SceneElements): (() => void) | null {
     const thinned = mobile.matches;
     const contourFade = motion.matches || !pinned ? 1 : 1 - smooth((journey - 0.57) / 0.06);
 
-    const approachScale = motion.matches || !pinned ? 1 : 0.56 + 0.92 * smooth(journey / 0.62);
+    const approachScale = motion.matches || !pinned ? 1 : 0.95 + 0.56 * smooth(journey / 0.62);
     const zoomPast = 1 + Math.pow(disperse, 1.4) * 1.45;
     const totalScale = approachScale * zoomPast;
 
@@ -449,13 +495,13 @@ export function startScene(el: SceneElements): (() => void) | null {
       drawLeg(VERTICES[1], VERTICES[2], leg23);
       drawLeg(VERTICES[2], VERTICES[0], leg31);
 
-      for (let i = 0; i < 4; i++) {
+      for (let i = 0; i < 3; i++) {
         const t = assembly[i];
         const zDepth = (1 - t) * 920;
         const personPerspective = FOV / (FOV + zDepth);
 
         ctx!.save();
-        const pivot = i < 3 ? VERTICES[i] : [50.65, 53.0];
+        const pivot = VERTICES[i];
         ctx!.translate(pivot[0], pivot[1]);
         ctx!.scale(personPerspective, personPerspective);
         ctx!.translate(-pivot[0], -pivot[1]);
@@ -467,13 +513,45 @@ export function startScene(el: SceneElements): (() => void) | null {
         ctx!.stroke(paths[i]);
         ctx!.restore();
 
-        ctx!.fillStyle = `rgba(220, 228, 240, ${0.015 + 0.15 * t})`;
+        ctx!.fillStyle = `rgba(184, 207, 225, ${0.012 + 0.12 * t})`;
         ctx!.fill(paths[i]);
-        ctx!.strokeStyle = `rgba(240, 244, 252, ${0.1 + 0.48 * t + glow * 0.05})`;
-        ctx!.lineWidth = (0.9 + 0.45 * t) / scale;
+        ctx!.strokeStyle = `rgba(220, 232, 242, ${0.08 + 0.42 * t + glow * 0.04})`;
+        ctx!.lineWidth = (0.9 + 0.42 * t) / scale;
         ctx!.stroke(paths[i]);
         ctx!.restore();
       }
+      ctx!.restore();
+    }
+
+    // Middle Y-sign: smooth silverish glowing fade-in and fade-out
+    const joinFadeOut = motion.matches || !pinned ? 1 : 1 - smooth((journey - 0.60) / 0.10);
+    const joinAlpha = clamp(joinProgress * joinFadeOut);
+    if (joinAlpha > 0.01) {
+      const zDepth = (1 - joinProgress) * 620;
+      const joinPersp = FOV / (FOV + zDepth);
+      const pulse = 0.5 + 0.5 * Math.sin(time * 2.1);
+
+      ctx!.save();
+      ctx!.globalAlpha = joinAlpha;
+      ctx!.translate(50.65, 53.0);
+      ctx!.scale(joinPersp, joinPersp);
+      ctx!.translate(-50.65, -53.0);
+
+      // Soft silverish aura behind the center sign (radial gradient, zero shadowBlur lag)
+      const halo = ctx!.createRadialGradient(50.65, 53.0, 1.5, 50.65, 53.0, 21);
+      halo.addColorStop(0, `rgba(228, 238, 250, ${(0.28 + pulse * 0.14).toFixed(3)})`);
+      halo.addColorStop(0.55, `rgba(186, 202, 222, ${(0.1 + pulse * 0.06).toFixed(3)})`);
+      halo.addColorStop(1, "rgba(186, 202, 222, 0)");
+      ctx!.fillStyle = halo;
+      ctx!.beginPath();
+      ctx!.arc(50.65, 53.0, 21, 0, TAU);
+      ctx!.fill();
+
+      ctx!.fillStyle = `rgba(218, 229, 242, ${(0.2 + pulse * 0.12).toFixed(3)})`;
+      ctx!.fill(paths[3]);
+      ctx!.strokeStyle = `rgba(244, 248, 255, ${(0.62 + pulse * 0.28).toFixed(3)})`;
+      ctx!.lineWidth = 1.15 / scale;
+      ctx!.stroke(paths[3]);
       ctx!.restore();
     }
 
@@ -484,17 +562,17 @@ export function startScene(el: SceneElements): (() => void) | null {
     const sway = Math.cos(time * 0.29);
     const disperseCurve = Math.pow(disperse, 1.3);
     for (const p of particles) {
-      if (thinned && p.thin > 0.6) continue;
+      if (thinned && p.thin > 0.38) continue;
       const t = assembly[p.group];
       const loose = 1 - t;
       const breath = Math.sin(t * Math.PI);
-      const pz = loose * p.zOff - disperseCurve * (180 + 280 * p.seed);
-      const pPersp = FOV / Math.max(90, FOV + pz + loose * 180);
+      const pz = loose * p.zOff * 0.65 - disperseCurve * (180 + 280 * p.seed);
+      const pPersp = FOV / Math.max(90, FOV + pz + loose * 55);
 
-      const orbit = p.angle + time * (0.14 + 0.06 * p.seed) + t * 0.95 + disperseCurve * (1.3 + 1.5 * p.seed);
-      const cloud = p.group === 0 ? 1.2 + 30 * p.range ** 1.6 : 3.0 + 52 * p.range ** 1.4;
+      const orbit = p.angle + time * (0.12 + 0.05 * p.seed) + t * 0.9 + disperseCurve * (1.3 + 1.5 * p.seed);
+      const cloud = p.group === 0 ? 1.1 + 34 * p.range ** 1.65 : 3.5 + 62 * p.range ** 1.4;
       const disperseBurst = disperseCurve * (16 + 76 * p.range);
-      const rad = loose * cloud * (1 + 0.12 * drift) + disperseBurst + 0.55 + 1.0 * p.seed + breath * 2.0;
+      const rad = loose * cloud * (1 + 0.12 * drift) + disperseBurst + 0.65 + 1.05 * p.seed + breath * 2.2;
 
       const dxC = p.x - 50.65;
       const dyC = p.y - 39.6;
@@ -502,11 +580,11 @@ export function startScene(el: SceneElements): (() => void) | null {
       const x = 50.65 + (dxC * radialExpand + Math.cos(orbit) * rad + 0.22 * sway) * pPersp;
       const y = 39.6 + (dyC * radialExpand + Math.sin(orbit) * rad * 0.77 + 0.18 * drift) * pPersp;
       const size =
-        (0.24 + 0.38 * p.seed) *
+        (0.25 + 0.39 * p.seed) *
         pPersp *
-        (0.8 + 0.34 * t + 0.16 * Math.sin(time * 1.4 + p.angle)) *
+        (0.84 + 0.3 * t + 0.16 * Math.sin(time * 1.4 + p.angle)) *
         (1 - disperseCurve * 0.25) *
-        (thinned ? 1.3 : 1);
+        (thinned ? 1.38 : 1);
       if (size > 0.04) dots[p.layer].rect(x, y, size, size);
     }
     dots.forEach((path, i) => {
@@ -532,6 +610,12 @@ export function startScene(el: SceneElements): (() => void) | null {
     frame = 0;
     if (disposed || !inView || document.hidden) return;
     const live = !motion.matches;
+    const scrolling = Math.abs(scrollY - smoothScroll) > 0.4;
+    const minInterval = scrolling ? 0 : mobile.matches ? 32 : 16;
+    if (lastFrame && minInterval > 0 && now - lastFrame < minInterval) {
+      if (live) frame = requestAnimationFrame(tick);
+      return;
+    }
     const dt = lastFrame ? Math.min((now - lastFrame) / 1000, 0.05) : 0.016;
     lastFrame = now;
     if (live) elapsed += dt;
@@ -559,7 +643,7 @@ export function startScene(el: SceneElements): (() => void) | null {
     const box = atlas.getBoundingClientRect();
     width = rect.width;
     height = rect.height;
-    const dpr = Math.min(devicePixelRatio || 1, mobile.matches ? 1.5 : 1.75);
+    const dpr = Math.min(devicePixelRatio || 1, mobile.matches ? 1.2 : 1.5);
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);

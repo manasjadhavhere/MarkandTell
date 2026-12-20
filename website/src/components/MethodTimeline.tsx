@@ -74,6 +74,10 @@ export function MethodTimeline({ steps }: { steps: MethodStep[] }) {
         return;
       }
 
+      if (sy + vh * 1.4 < railTopDoc || sy - vh * 0.4 > railTopDoc + railHeight) {
+        return;
+      }
+
       // Focal line sits around ~56% down the viewport so nodes illuminate right as you read them
       const focalDocY = sy + vh * 0.56;
       const p = clamp((focalDocY - railTopDoc) / railHeight);
@@ -84,8 +88,10 @@ export function MethodTimeline({ steps }: { steps: MethodStep[] }) {
         const row = rowRefs.current[i];
         if (!row) continue;
         const dotY = dotDocYs[i] ?? railTopDoc;
-        const active = i === 0 || focalDocY >= dotY - 12;
-        row.setAttribute("data-active", active ? "true" : "false");
+        const nextVal = i === 0 || focalDocY >= dotY - 12 ? "true" : "false";
+        if (row.getAttribute("data-active") !== nextVal) {
+          row.setAttribute("data-active", nextVal);
+        }
       }
     }
 

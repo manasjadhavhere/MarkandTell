@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type CoreCard = {
   tone: "coral" | "lime" | "indigo";
@@ -9,6 +9,7 @@ type CoreCard = {
   title: string;
   body: string;
   href: string;
+  video?: string;
 };
 
 const CORE_CARDS: CoreCard[] = [
@@ -32,27 +33,57 @@ const CORE_CARDS: CoreCard[] = [
     title: "Digital & Integrated Campaigns",
     body: "Turn attention into opportunity. From websites and SEO to social media, email and performance marketing, we connect every touchpoint around measurable business objectives.",
     href: "/services#integrated-marketing-campaigns",
+    video: "/cards/core/integrated_campaigns.mp4",
   },
 ];
 
 export function CoreDisciplines() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
   const [activeIdx, setActiveIdx] = useState(1);
   const [isPaused, setIsPaused] = useState(false);
+  const [inView, setInView] = useState(true);
   const [flippedIdx, setFlippedIdx] = useState<number | null>(null);
 
   useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) setInView(e.isIntersecting);
+      },
+      { rootMargin: "150px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    for (const vid of videoRefs.current) {
+      if (!vid) continue;
+      if (inView && !reduced) {
+        vid.play().catch(() => {});
+      } else {
+        vid.pause();
+      }
+    }
+  }, [inView]);
+
+  useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (reduced.matches || isPaused) return;
+    if (reduced.matches || isPaused || !inView) return;
 
     const timer = window.setInterval(() => {
       setActiveIdx((prev) => (prev + 1) % CORE_CARDS.length);
     }, 3000);
 
     return () => window.clearInterval(timer);
-  }, [isPaused]);
+  }, [isPaused, inView]);
 
   return (
     <section
+      ref={sectionRef}
       className="cn-core-section"
       aria-labelledby="core-disciplines-title"
       data-core-disciplines
@@ -97,10 +128,31 @@ export function CoreDisciplines() {
                 }}
               >
                 <div className="cn-core-flip-inner">
-                  {/* Front face: Darker shade + subtle glowing wave + centered text only */}
+                  {/* Front face: Video backdrop (when present) or darker shade + glowing wave + centered text */}
                   <div className={`cn-core-face cn-core-front cn-core-tone--${card.tone}`}>
-                    <div className="cn-core-wave" aria-hidden="true" />
-                    <div className="cn-core-wave cn-core-wave--alt" aria-hidden="true" />
+                    {card.video ? (
+                      <>
+                        <video
+                          ref={(el) => {
+                            videoRefs.current[index] = el;
+                          }}
+                          className="cn-core-video"
+                          src={card.video}
+                          autoPlay
+                          loop
+                          muted
+                          playsInline
+                          preload="metadata"
+                          aria-hidden="true"
+                        />
+                        <div className="cn-core-video-scrim" aria-hidden="true" />
+                      </>
+                    ) : (
+                      <>
+                        <div className="cn-core-wave" aria-hidden="true" />
+                        <div className="cn-core-wave cn-core-wave--alt" aria-hidden="true" />
+                      </>
+                    )}
                     <div className="cn-core-front__center">
                       <h3>{card.title}</h3>
                     </div>

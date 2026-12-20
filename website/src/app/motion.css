@@ -160,23 +160,38 @@ html.mt-anim [data-line-reveal] {
 
 @media (max-width: 960px), (hover: none) {
   html.mt-anim [data-anim] {
-    transition-duration: 0.72s;
+    transition-property: opacity, transform;
+    transition-duration: 0.65s;
+  }
+
+  html.mt-anim [data-anim]:not([data-shown="true"]) {
+    will-change: transform, opacity;
+    filter: none;
   }
 
   html.mt-anim [data-anim="up"]:not([data-shown="true"]) {
     transform: perspective(900px) translate3d(0, 22px, -22px) rotateX(6deg);
+    filter: none;
+  }
+
+  html.mt-anim [data-anim="blur"]:not([data-shown="true"]) {
+    transform: translate3d(0, 18px, 0) scale(0.98);
+    filter: none;
   }
 
   html.mt-anim [data-anim="left"]:not([data-shown="true"]) {
     transform: perspective(900px) translate3d(-24px, 10px, -16px) rotateY(7deg);
+    filter: none;
   }
 
   html.mt-anim [data-anim="right"]:not([data-shown="true"]) {
     transform: perspective(900px) translate3d(24px, 10px, -16px) rotateY(-7deg);
+    filter: none;
   }
 
   html.mt-anim [data-anim="scale"]:not([data-shown="true"]) {
     transform: perspective(900px) scale(0.94) translate3d(0, 14px, -18px) rotateX(5deg);
+    filter: none;
   }
 
   [data-spotlight]::after {

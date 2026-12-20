@@ -12,18 +12,31 @@ function noise(seed: number) {
   return value - Math.floor(value);
 }
 
-// Colorful particle palette matching the hero aesthetic:
-// platinum, coral pink, indigo violet, coral red, lime green
-const PARTICLE_COLORS = [
-  "224, 234, 244", // platinum star
-  "235, 145, 145", // coral pink
-  "110, 120, 240", // indigo violet
-  "230, 100, 100", // coral red
-  "200, 236, 133", // lime green
+const PARTICLE_FILL_DIM = [
+  "rgba(224, 234, 244, 0.42)",
+  "rgba(235, 145, 145, 0.48)",
+  "rgba(110, 120, 240, 0.48)",
+  "rgba(230, 100, 100, 0.48)",
+  "rgba(200, 236, 133, 0.48)",
 ] as const;
 
-const PARTICLES = Array.from({ length: 380 }, (_, i) => {
-  // ~45% colorful brand particles, ~55% platinum/silver stars
+const PARTICLE_FILL_BRIGHT = [
+  "rgba(224, 234, 244, 0.85)",
+  "rgba(235, 145, 145, 0.88)",
+  "rgba(110, 120, 240, 0.88)",
+  "rgba(230, 100, 100, 0.88)",
+  "rgba(200, 236, 133, 0.88)",
+] as const;
+
+const PARTICLE_HALO_FILL = [
+  "rgba(224, 234, 244, 0.12)",
+  "rgba(235, 145, 145, 0.14)",
+  "rgba(110, 120, 240, 0.14)",
+  "rgba(230, 100, 100, 0.14)",
+  "rgba(200, 236, 133, 0.14)",
+] as const;
+
+const PARTICLES = Array.from({ length: 260 }, (_, i) => {
   const colorIdx =
     i % 11 === 0 ? 1 : i % 13 === 0 ? 2 : i % 17 === 0 ? 3 : i % 19 === 0 ? 4 : i % 5 === 0 ? (i % 4) + 1 : 0;
   const isHeroDot = colorIdx !== 0 && i % 4 === 0;
@@ -32,7 +45,7 @@ const PARTICLES = Array.from({ length: 380 }, (_, i) => {
     y: noise(i + 709),
     phase: noise(i + 307) * TAU,
     speed: 0.35 + noise(i + 503) * 0.7,
-    size: isHeroDot ? 1.4 + noise(i + 911) * 1.9 : 0.55 + 1.45 * noise(i + 911) ** 2,
+    size: isHeroDot ? 1.4 + noise(i + 911) * 1.8 : 0.65 + 1.35 * noise(i + 911) ** 2,
     depth: 0.25 + noise(i + 1201) * 0.85,
     colorIdx,
     halo: isHeroDot,
@@ -40,17 +53,19 @@ const PARTICLES = Array.from({ length: 380 }, (_, i) => {
 });
 
 const EDGES: [number, number][] = [];
-for (let i = 0; i < 120; i++) {
-  for (let j = i + 1; j < 120; j++) {
+for (let i = 0; i < 96; i++) {
+  for (let j = i + 1; j < 96; j++) {
     const dx = PARTICLES[i].x - PARTICLES[j].x;
     const dy = PARTICLES[i].y - PARTICLES[j].y;
-    if (dx * dx + dy * dy < 0.0075) EDGES.push([i, j]);
+    if (dx * dx + dy * dy < 0.0085) EDGES.push([i, j]);
   }
 }
 
 /**
- * Continuous cosmic hero background with colorful drifting particles and
- * constellation lines rendered behind every section of the entire website.
+ * High-performance batched cosmic background:
+ * Groups all particles by color bucket into batched Path2D geometry (~14 draw calls
+ * per frame instead of ~450 individual arc/fill calls) with adaptive frame pacing
+ * on mobile & idle states.
  */
 export function SiteSky() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -58,7 +73,7 @@ export function SiteSky() {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext("2d", { alpha: false });
     if (!ctx) return;
 
     const reduced = matchMedia(REDUCED_QUERY);
@@ -77,6 +92,7 @@ export function SiteSky() {
     let targetPy = 0;
     let px = 0;
     let py = 0;
+    let bgGrad: CanvasGradient | null = null;
     let disposed = false;
 
     function draw(dt: number) {
@@ -85,10 +101,18 @@ export function SiteSky() {
       px += (targetPx - px) * k;
       py += (targetPy - py) * k;
       smoothScroll += ((window.scrollY || 0) - smoothScroll) * ks;
-      ctx!.clearRect(0, 0, width, height);
 
-      const count = mobile.matches ? 210 : PARTICLES.length;
+      ctx!.fillStyle = bgGrad || "#0c0d0f";
+      ctx!.fillRect(0, 0, width, height);
+
+      const isMob = mobile.matches;
+      const count = isMob ? 120 : PARTICLES.length;
       const scrollShift = smoothScroll * 0.11;
+
+      const dimBuckets = [new Path2D(), new Path2D(), new Path2D(), new Path2D(), new Path2D()];
+      const brightBuckets = [new Path2D(), new Path2D(), new Path2D(), new Path2D(), new Path2D()];
+      const haloBuckets = isMob ? null : [new Path2D(), new Path2D(), new Path2D(), new Path2D(), new Path2D()];
+      const sparkles = new Path2D();
 
       for (let i = 0; i < count; i++) {
         const s = PARTICLES[i];
@@ -97,31 +121,44 @@ export function SiteSky() {
         const rawY =
           s.y * height + 12 * Math.cos(a * 0.85 + s.phase) - scrollShift * s.depth + py * s.depth;
         const y = (sy[i] = ((rawY % height) + height) % height);
-        const shine = 0.28 + 0.62 * (0.5 + 0.5 * Math.sin(a * 1.9));
-        const rgb = PARTICLE_COLORS[s.colorIdx];
+        const bright = Math.sin(a * 1.9) > 0;
+        const r = s.size * 0.95;
 
-        if (s.halo) {
-          ctx!.fillStyle = `rgba(${rgb}, ${shine * 0.16})`;
-          ctx!.beginPath();
-          ctx!.arc(x, y, s.size * 2.8, 0, TAU);
-          ctx!.fill();
+        if (haloBuckets && s.halo) {
+          const hr = s.size * 2.8;
+          haloBuckets[s.colorIdx].moveTo(x + hr, y);
+          haloBuckets[s.colorIdx].arc(x, y, hr, 0, TAU);
         }
 
-        ctx!.fillStyle = `rgba(${rgb}, ${shine})`;
-        ctx!.beginPath();
-        ctx!.arc(x, y, s.size, 0, TAU);
-        ctx!.fill();
+        const bucket = bright ? brightBuckets[s.colorIdx] : dimBuckets[s.colorIdx];
+        bucket.moveTo(x + r, y);
+        bucket.arc(x, y, r, 0, TAU);
 
-        if (i % 33 === 0) {
-          ctx!.strokeStyle = `rgba(${rgb}, ${shine * 0.44})`;
-          ctx!.lineWidth = 0.7;
-          ctx!.beginPath();
-          ctx!.moveTo(x - 3.6, y);
-          ctx!.lineTo(x + 3.6, y);
-          ctx!.moveTo(x, y - 3.6);
-          ctx!.lineTo(x, y + 3.6);
-          ctx!.stroke();
+        if (!isMob && i % 36 === 0 && bright) {
+          sparkles.moveTo(x - 3.4, y);
+          sparkles.lineTo(x + 3.4, y);
+          sparkles.moveTo(x, y - 3.4);
+          sparkles.lineTo(x, y + 3.4);
         }
+      }
+
+      if (haloBuckets) {
+        for (let c = 1; c < 5; c++) {
+          ctx!.fillStyle = PARTICLE_HALO_FILL[c];
+          ctx!.fill(haloBuckets[c]);
+        }
+      }
+      for (let c = 0; c < 5; c++) {
+        ctx!.fillStyle = PARTICLE_FILL_DIM[c];
+        ctx!.fill(dimBuckets[c]);
+        ctx!.fillStyle = PARTICLE_FILL_BRIGHT[c];
+        ctx!.fill(brightBuckets[c]);
+      }
+
+      if (!isMob) {
+        ctx!.strokeStyle = "rgba(224, 234, 244, 0.34)";
+        ctx!.lineWidth = 0.7;
+        ctx!.stroke(sparkles);
       }
 
       ctx!.lineWidth = 0.58;
@@ -139,7 +176,21 @@ export function SiteSky() {
     function tick(now: number) {
       frame = 0;
       if (disposed || document.hidden) return;
-      const dt = lastFrame ? Math.min((now - lastFrame) / 1000, 0.05) : 0.016;
+      if (document.documentElement.dataset.skyPaused === "true") {
+        // Re-check gently without burning GPU while covered by an opaque overlay
+        lastFrame = now;
+        frame = requestAnimationFrame(tick);
+        return;
+      }
+
+      const scrollDiff = Math.abs((window.scrollY || 0) - smoothScroll);
+      const minInterval = scrollDiff > 1.5 ? 15 : mobile.matches ? 34 : 22;
+      if (lastFrame && now - lastFrame < minInterval) {
+        frame = requestAnimationFrame(tick);
+        return;
+      }
+
+      const dt = lastFrame ? Math.min((now - lastFrame) / 1000, 0.06) : 0.016;
       lastFrame = now;
       if (!reduced.matches) elapsed += dt;
       draw(dt);
@@ -155,10 +206,23 @@ export function SiteSky() {
     function resize() {
       width = window.innerWidth || 1;
       height = window.innerHeight || 1;
-      const dpr = Math.min(devicePixelRatio || 1, mobile.matches ? 1.35 : 1.6);
+      const dpr = Math.min(devicePixelRatio || 1, mobile.matches ? 1.15 : 1.35);
       canvas!.width = Math.round(width * dpr);
       canvas!.height = Math.round(height * dpr);
       ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      bgGrad = ctx!.createRadialGradient(
+        width * 0.5,
+        height * 0.42,
+        0,
+        width * 0.5,
+        height * 0.42,
+        Math.max(width, height) * 0.78,
+      );
+      bgGrad.addColorStop(0, "#151822");
+      bgGrad.addColorStop(0.56, "#0e1015");
+      bgGrad.addColorStop(1, "#0c0d0f");
+
       smoothScroll = window.scrollY || 0;
       draw(0.016);
       wake();
@@ -211,8 +275,6 @@ export function SiteSky() {
         inset: 0,
         zIndex: 0,
         pointerEvents: "none",
-        background:
-          "radial-gradient(circle at 50% 42%, #151822 0%, #0e1015 44%, #0c0d0f 78%)",
       }}
     >
       <canvas

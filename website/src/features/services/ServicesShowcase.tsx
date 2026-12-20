@@ -1,20 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { services } from "@/content/services";
 import { REDUCED_QUERY } from "@/features/constellation/motionState";
 import "./services-showcase.css";
 
 const SERVICE_META = [
-  { image: "/cards/01-brand-strategy.png", accent: "#7ea8ff", glow: "rgb(110 162 255 / 0.42)", soft: "rgb(82 134 245 / 0.22)", bgTint: "rgb(36 68 148 / 0.34)", score: "01" },
-  { image: "/cards/02-social-media.jpg", accent: "#ff5c8a", glow: "rgb(255 72 118 / 0.44)", soft: "rgb(235 45 96 / 0.24)", bgTint: "rgb(148 22 56 / 0.36)", score: "02" },
-  { image: "/cards/03-creative-production.jpg", accent: "#6aa8ff", glow: "rgb(86 152 255 / 0.44)", soft: "rgb(66 126 238 / 0.24)", bgTint: "rgb(28 62 138 / 0.36)", score: "03" },
-  { image: "/cards/04-performance-marketing.jpg", accent: "#ffd15c", glow: "rgb(255 204 76 / 0.42)", soft: "rgb(240 176 48 / 0.22)", bgTint: "rgb(138 92 18 / 0.34)", score: "04" },
-  { image: "/cards/05-website-digital.jpg", accent: "#67e8f9", glow: "rgb(72 224 248 / 0.42)", soft: "rgb(42 186 218 / 0.22)", bgTint: "rgb(18 98 124 / 0.34)", score: "05" },
-  { image: "/cards/06-seo.jpg", accent: "#6ee7b7", glow: "rgb(78 224 168 / 0.42)", soft: "rgb(48 188 134 / 0.22)", bgTint: "rgb(16 102 74 / 0.34)", score: "06" },
-  { image: "/cards/07-email-automation.jpg", accent: "#f0abfc", glow: "rgb(232 142 252 / 0.42)", soft: "rgb(198 106 232 / 0.22)", bgTint: "rgb(108 38 134 / 0.34)", score: "07" },
-  { image: "/cards/08-integrated-campaigns.jpg", accent: "#fcd34d", glow: "rgb(252 204 68 / 0.42)", soft: "rgb(228 172 38 / 0.22)", bgTint: "rgb(132 94 18 / 0.34)", score: "08" },
+  { image: "/cards/01-brand-strategy.webp", accent: "#7ea8ff", glow: "rgb(68 134 255 / 0.56)", glow2: "rgb(132 92 252 / 0.42)", soft: "rgb(82 134 245 / 0.28)", bgTint: "rgb(44 82 186 / 0.28)", score: "01" },
+  { image: "/cards/02-social-media.webp", accent: "#ff5c8a", glow: "rgb(246 46 108 / 0.58)", glow2: "rgb(168 48 218 / 0.42)", soft: "rgb(235 45 96 / 0.30)", bgTint: "rgb(164 24 72 / 0.30)", score: "02" },
+  { image: "/cards/03-creative-production.webp", accent: "#6aa8ff", glow: "rgb(56 140 255 / 0.56)", glow2: "rgb(246 176 54 / 0.34)", soft: "rgb(66 126 238 / 0.28)", bgTint: "rgb(32 76 176 / 0.28)", score: "03" },
+  { image: "/cards/04-performance-marketing.webp", accent: "#ffd15c", glow: "rgb(246 178 42 / 0.54)", glow2: "rgb(236 86 52 / 0.40)", soft: "rgb(240 176 48 / 0.28)", bgTint: "rgb(156 96 18 / 0.28)", score: "04" },
+  { image: "/cards/05-website-digital.webp", accent: "#67e8f9", glow: "rgb(38 208 242 / 0.54)", glow2: "rgb(118 82 248 / 0.42)", soft: "rgb(42 186 218 / 0.28)", bgTint: "rgb(18 112 148 / 0.28)", score: "05" },
+  { image: "/cards/06-seo.webp", accent: "#6ee7b7", glow: "rgb(36 212 152 / 0.54)", glow2: "rgb(22 148 202 / 0.42)", soft: "rgb(48 188 134 / 0.28)", bgTint: "rgb(16 118 86 / 0.28)", score: "06" },
+  { image: "/cards/07-email-automation.webp", accent: "#f0abfc", glow: "rgb(216 96 248 / 0.54)", glow2: "rgb(88 104 246 / 0.42)", soft: "rgb(198 106 232 / 0.28)", bgTint: "rgb(124 42 164 / 0.28)", score: "07" },
+  { image: "/cards/08-integrated-campaigns.webp", accent: "#fcd34d", glow: "rgb(246 186 52 / 0.54)", glow2: "rgb(234 88 118 / 0.40)", soft: "rgb(228 172 38 / 0.28)", bgTint: "rgb(148 98 20 / 0.28)", score: "08" },
 ];
 
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
@@ -27,9 +27,30 @@ export function ServicesShowcase() {
   const trackRef = useRef<HTMLElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
   const curtainRef = useRef<HTMLDivElement>(null);
+  const innerRef = useRef<HTMLDivElement>(null);
+  const hudLabelRef = useRef<HTMLSpanElement>(null);
+  const mobSubRef = useRef<HTMLParagraphElement>(null);
   const cardRefs = useRef<(HTMLLIElement | null)[]>([]);
-  const [activeIdx, setActiveIdx] = useState(0);
-  const [flippedIdx, setFlippedIdx] = useState<number | null>(null);
+  const wheelItemRefs = useRef<(SVGGElement | null)[]>([]);
+  const activeIdxRef = useRef(0);
+
+  const syncWheelFlipVisibility = () => {
+    for (let i = 0; i < services.length; i++) {
+      const wEl = wheelItemRefs.current[i];
+      const cardEl = cardRefs.current[i];
+      if (!wEl || !cardEl) continue;
+      wEl.dataset.hiddenByFlip = cardEl.getAttribute("data-flipped") === "true" ? "true" : "false";
+    }
+  };
+
+  const clearFlips = () => {
+    for (const card of cardRefs.current) {
+      if (card?.getAttribute("data-flipped") === "true") {
+        card.setAttribute("data-flipped", "false");
+      }
+    }
+    syncWheelFlipVisibility();
+  };
 
   const scrollToService = (index: number) => {
     const track = trackRef.current;
@@ -52,6 +73,7 @@ export function ServicesShowcase() {
     let maxScroll = 1;
     let stageW = 1200;
     let lastActive = -1;
+    let lastBlurOp = "";
 
     function measure() {
       const track = trackRef.current;
@@ -70,18 +92,26 @@ export function ServicesShowcase() {
       const topView = trackTop - sy;
       const bottomView = topView + trackH;
 
-      // Full-page blur: blur SiteSky + PageHero + pill nav smoothly when scrolled into showcase
+      // Depth-of-field background blur on desktop only; on non-desktop (<= 960px) keep SiteSky continuous so section blends seamlessly!
+      const isNonDesktop = stageW <= 960;
       const enterP = smooth((vh * 0.78 - topView) / (vh * 0.42));
       const exitP = smooth((vh * 0.92 - bottomView) / (vh * 0.35));
-      const blurOpacity = reduced.matches ? 0 : clamp(enterP * (1 - exitP));
-      if (curtainRef.current) {
-        curtainRef.current.style.setProperty("--blur-p", blurOpacity.toFixed(3));
+      const blurOpacity = reduced.matches || isNonDesktop ? 0 : clamp(enterP * (1 - exitP));
+      const nextOp = blurOpacity.toFixed(3);
+      if (curtainRef.current && nextOp !== lastBlurOp) {
+        lastBlurOp = nextOp;
+        curtainRef.current.style.opacity = nextOp;
       }
-      const blurStr = blurOpacity > 0.01 ? `blur(${(blurOpacity * 12).toFixed(1)}px)` : "";
-      const sky = document.querySelector<HTMLElement>(".site-sky");
-      const hero = document.querySelector<HTMLElement>(".page-hero");
-      if (sky) sky.style.filter = blurStr;
-      if (hero) hero.style.filter = blurStr;
+      const dofActive = !isNonDesktop && blurOpacity > 0.36;
+      const root = document.documentElement;
+      if (root.classList.contains("srv-dof-active") !== dofActive) {
+        root.classList.toggle("srv-dof-active", dofActive);
+        root.dataset.skyPaused = dofActive ? "true" : "false";
+      }
+
+      if (topView > vh * 1.4 || bottomView < -vh * 0.4) {
+        return;
+      }
 
       const p = clamp(-topView / maxScroll);
       const count = services.length;
@@ -89,8 +119,35 @@ export function ServicesShowcase() {
       const nearest = Math.max(0, Math.min(count - 1, Math.round(activeFloat)));
       if (nearest !== lastActive) {
         lastActive = nearest;
-        setActiveIdx(nearest);
-        setFlippedIdx(null);
+        activeIdxRef.current = nearest;
+        const meta = SERVICE_META[nearest];
+        const svc = services[nearest];
+
+        for (let c = 0; c < count; c++) {
+          const cardEl = cardRefs.current[c];
+          if (!cardEl) continue;
+          cardEl.setAttribute("data-center", c === nearest ? "true" : "false");
+          if (cardEl.getAttribute("data-flipped") === "true") {
+            cardEl.setAttribute("data-flipped", "false");
+          }
+          const wEl = wheelItemRefs.current[c];
+          if (wEl) wEl.dataset.hiddenByFlip = "false";
+        }
+        if (curtainRef.current) {
+          curtainRef.current.style.setProperty("--active-bg-tint", meta.bgTint);
+        }
+        if (innerRef.current) {
+          innerRef.current.style.setProperty("--srv-accent", meta.accent);
+          innerRef.current.style.setProperty("--active-glow", meta.glow);
+          innerRef.current.style.setProperty("--active-glow-2", meta.glow2);
+          innerRef.current.style.setProperty("--active-glow-soft", meta.soft);
+        }
+        if (hudLabelRef.current) {
+          hudLabelRef.current.textContent = `${svc.number} / 08 · ${svc.name} · Tap center card for details`;
+        }
+        if (mobSubRef.current) {
+          mobSubRef.current.textContent = `${svc.number} / 08 · Tap center card`;
+        }
       }
 
       const isPhone = stageW <= 680;
@@ -103,6 +160,19 @@ export function ServicesShowcase() {
         const absSlot = Math.abs(slot);
 
         if (isPhone) {
+          // Rotating circular bottom text wheel (rolls each title in a circle from bottom-right -> top of center card -> bottom-left)
+          const wEl = wheelItemRefs.current[i];
+          if (wEl) {
+            if (absSlot > 1.75 || wEl.dataset.hiddenByFlip === "true") {
+              wEl.style.opacity = "0";
+            } else {
+              const wheelDeg = slot * 68;
+              const wOp = absSlot < 1.12 ? 1 - absSlot * 0.08 : clamp((1.75 - absSlot) / 0.63) * 0.9;
+              wEl.style.opacity = wOp.toFixed(3);
+              wEl.style.transform = `rotate(${wheelDeg.toFixed(2)}deg)`;
+            }
+          }
+
           // Mobile concave inner-cylinder barrel (matches reference layout)
           if (absSlot > 2.2) {
             el.style.opacity = "0";
@@ -116,14 +186,12 @@ export function ServicesShowcase() {
           const tx = slot * stepX;
           const tz = Math.min(72, absSlot * 48) - 24;
           const sc = 1 + Math.min(0.06, absSlot * 0.04);
-          const op = absSlot < 1.35 ? 1 - absSlot * 0.14 : clamp((2.15 - absSlot) / 0.8) * 0.82;
-          const blurPx = absSlot <= 0.12 ? 0 : Math.min(3.5, Math.max(0, absSlot - 0.12) * 3.2);
+          const op = absSlot < 1.35 ? 1 - absSlot * 0.28 : clamp((2.15 - absSlot) / 0.8) * 0.62;
 
           el.style.transform =
             absSlot <= 0.005
               ? "translate3d(0, 0, -24px) scale(1)"
               : `translate3d(${tx.toFixed(1)}px, 0, ${tz.toFixed(1)}px) rotateY(${angle.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
-          el.style.filter = blurPx > 0.15 ? `blur(${blurPx.toFixed(2)}px)` : "";
           el.style.opacity = op.toFixed(3);
           el.style.zIndex = String(Math.round(40 - absSlot * 10));
           el.style.pointerEvents = op > 0.25 ? "auto" : "none";
@@ -195,50 +263,46 @@ export function ServicesShowcase() {
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", onResize);
       reduced.removeEventListener("change", onResize);
-      const sky = document.querySelector<HTMLElement>(".site-sky");
-      const hero = document.querySelector<HTMLElement>(".page-hero");
-      if (sky) sky.style.filter = "";
-      if (hero) hero.style.filter = "";
+      document.documentElement.classList.remove("srv-dof-active");
+      delete document.documentElement.dataset.skyPaused;
     };
   }, []);
 
-  const activeService = services[activeIdx];
-  const activeMeta = SERVICE_META[activeIdx];
+  const initialService = services[0];
+  const initialMeta = SERVICE_META[0];
 
   return (
     <>
-      {/* Full-viewport atmospheric tinted blur curtain with moving glow + subtle film grain */}
+      {/* Frosted obsidian depth-of-field veil + subtle top ambient wash + fine grain */}
       <div
         ref={curtainRef}
         className="srv-blur-curtain"
         aria-hidden="true"
         style={
           {
-            "--active-bg-tint": activeMeta.bgTint,
-            "--active-glow": activeMeta.glow,
-            "--active-glow-soft": activeMeta.soft,
+            "--active-bg-tint": initialMeta.bgTint,
           } as React.CSSProperties
         }
       >
-        <span className="srv-aura srv-aura--a" />
-        <span className="srv-aura srv-aura--b" />
+        <span className="srv-horizon-wash" />
         <span className="srv-grain" />
       </div>
 
       <section ref={trackRef} className="srv-track" aria-label="All eight services">
         <div ref={stickyRef} className="srv-sticky">
           <div
+            ref={innerRef}
             className="srv-sticky-inner"
             style={
               {
-                "--srv-accent": activeMeta.accent,
-                "--active-glow": activeMeta.glow,
-                "--active-glow-soft": activeMeta.soft,
+                "--srv-accent": initialMeta.accent,
+                "--active-glow": initialMeta.glow,
+                "--active-glow-2": initialMeta.glow2,
+                "--active-glow-soft": initialMeta.soft,
               } as React.CSSProperties
             }
           >
             <div className="srv-ambient-glow" aria-hidden="true" />
-            <div className="srv-ambient-core" aria-hidden="true" />
 
             {/* Mobile concave header (matches reference top typography) */}
             <div className="srv-mob-header" aria-hidden="true">
@@ -246,145 +310,154 @@ export function ServicesShowcase() {
               <p className="srv-mob-sub">Strategy &bull; Storytelling &bull; Digital</p>
             </div>
 
-            <div className="srv-cyl-wrap">
-              {/* Concave top horizon mask on mobile */}
-              <svg className="srv-cyl-cap srv-cyl-cap--top" viewBox="0 0 400 54" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M0,0 L400,0 L400,18 Q200,56 0,18 Z" fill="#05060b" />
-              </svg>
-
-              <ul className="srv-stage" style={{ listStyle: "none", margin: 0, padding: 0 }}>
-                {services.map((service, idx) => {
-                  const meta = SERVICE_META[idx];
-                  const isCenter = idx === activeIdx;
-                  const isFlipped = flippedIdx === idx;
-                  return (
-                    <li
-                      key={service.slug}
-                      id={service.slug}
-                      ref={(el) => {
-                        cardRefs.current[idx] = el;
-                      }}
-                      className="srv-card-slot"
-                      data-service-card={idx}
-                      data-center={isCenter ? "true" : "false"}
-                      data-flipped={isFlipped ? "true" : "false"}
-                      style={
-                        {
-                          "--srv-accent": meta.accent,
-                          "--active-glow-soft": meta.soft,
-                          listStyle: "none",
-                        } as React.CSSProperties
-                      }
-                      onClick={() => {
-                        if (!isCenter) {
-                          setFlippedIdx(null);
-                          scrollToService(idx);
-                        } else {
-                          setFlippedIdx((prev) => (prev === idx ? null : idx));
+            <div className="srv-cyl-outer">
+              <div className="srv-cyl-wrap">
+                <ul className="srv-stage" style={{ listStyle: "none", margin: 0, padding: 0 }}>
+                  {services.map((service, idx) => {
+                    const meta = SERVICE_META[idx];
+                    return (
+                      <li
+                        key={service.slug}
+                        id={service.slug}
+                        ref={(el) => {
+                          cardRefs.current[idx] = el;
+                        }}
+                        className="srv-card-slot"
+                        data-service-card={idx}
+                        data-center={idx === 0 ? "true" : "false"}
+                        data-flipped="false"
+                        style={
+                          {
+                            "--srv-accent": meta.accent,
+                            "--active-glow-soft": meta.soft,
+                            listStyle: "none",
+                          } as React.CSSProperties
                         }
-                      }}
-                    >
-                      <div className="srv-flip-inner">
-                        {/* Front Face: Coverflow poster */}
-                        <div className="srv-face srv-front">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={meta.image}
-                            alt=""
-                            aria-hidden="true"
-                            className="srv-img"
-                            loading="eager"
-                            decoding="async"
-                          />
-                          <div className="srv-shade" aria-hidden="true" />
+                        onClick={() => {
+                          if (idx !== activeIdxRef.current) {
+                            clearFlips();
+                            scrollToService(idx);
+                          } else {
+                            const el = cardRefs.current[idx];
+                            if (!el) return;
+                            const next = el.getAttribute("data-flipped") !== "true";
+                            clearFlips();
+                            el.setAttribute("data-flipped", next ? "true" : "false");
+                            syncWheelFlipVisibility();
+                          }
+                        }}
+                      >
+                        <div className="srv-flip-inner">
+                          {/* Front Face: Coverflow poster */}
+                          <div className="srv-face srv-front">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={meta.image}
+                              alt=""
+                              aria-hidden="true"
+                              className="srv-img"
+                              loading={idx < 3 ? "eager" : "lazy"}
+                              decoding="async"
+                            />
+                            <div className="srv-shade" aria-hidden="true" />
 
-                          <div className="srv-top-bar">
-                            <span className="srv-badge-circle">{service.number}</span>
-                            <span className="srv-score">
-                              {meta.score}
-                              <span>★</span>
-                            </span>
-                          </div>
+                            <div className="srv-top-bar">
+                              <span className="srv-badge-circle">{service.number}</span>
+                              <span className="srv-score">
+                                {meta.score}
+                                <span>★</span>
+                              </span>
+                            </div>
 
-                          <div className="srv-front-copy">
-                            <h3>{service.name}</h3>
-                            <p className="srv-front-hook">{service.headline}</p>
-                            <div className="srv-chips">
-                              {service.capabilities.slice(0, 2).map((cap) => (
-                                <span key={cap} className="srv-chip">
-                                  {cap}
-                                </span>
-                              ))}
+                            <div className="srv-front-copy">
+                              <h3>{service.name}</h3>
+                              <p className="srv-front-hook">{service.headline}</p>
+                              <div className="srv-chips">
+                                {service.capabilities.slice(0, 2).map((cap) => (
+                                  <span key={cap} className="srv-chip">
+                                    {cap}
+                                  </span>
+                                ))}
+                              </div>
                             </div>
                           </div>
 
-                          {/* Mobile curved arc title along bottom edge */}
-                          <svg className="srv-mob-curve-title" viewBox="0 0 260 66" aria-hidden="true">
-                            <defs>
-                              <path id={`srv-arc-${service.slug}`} d="M 6 54 Q 130 16 254 54" />
-                            </defs>
-                            <text textLength="220" lengthAdjust="spacingAndGlyphs">
-                              <textPath href={`#srv-arc-${service.slug}`} startOffset="50%" textAnchor="middle">
-                                {service.name}
-                              </textPath>
-                            </text>
-                          </svg>
-                        </div>
+                          {/* Back Face: Full service summary, capabilities & Enquire Now */}
+                          <div className="srv-face srv-back">
+                            <div className="srv-back-head">
+                              <span className="srv-back-kicker">
+                                {service.number} / 08 Service
+                              </span>
+                              <button
+                                type="button"
+                                className="srv-back-flip-btn"
+                                aria-label={`Flip ${service.name} card back`}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  cardRefs.current[idx]?.setAttribute("data-flipped", "false");
+                                  syncWheelFlipVisibility();
+                                }}
+                              >
+                                ↻
+                              </button>
+                            </div>
 
-                        {/* Back Face: Full service summary, capabilities & Enquire Now */}
-                        <div className="srv-face srv-back">
-                          <div className="srv-back-head">
-                            <span className="srv-back-kicker">
-                              {service.number} / 08 Service
-                            </span>
-                            <button
-                              type="button"
-                              className="srv-back-flip-btn"
-                              aria-label={`Flip ${service.name} card back`}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setFlippedIdx(null);
-                              }}
+                            <div className="srv-back-body">
+                              <h4>{service.name}</h4>
+                              <p>{service.summary}</p>
+                              <ul className="srv-caps" aria-label={`${service.name} capabilities`}>
+                                {service.capabilities.map((cap) => (
+                                  <li key={cap}>{cap}</li>
+                                ))}
+                              </ul>
+                            </div>
+
+                            <Link
+                              href={`/contact?service=${service.slug}`}
+                              className="srv-cta"
+                              onClick={(e) => e.stopPropagation()}
                             >
-                              ↻
-                            </button>
+                              <span>Enquire Now</span>
+                              <span aria-hidden="true">→</span>
+                            </Link>
                           </div>
-
-                          <div className="srv-back-body">
-                            <h4>{service.name}</h4>
-                            <p>{service.summary}</p>
-                            <ul className="srv-caps" aria-label={`${service.name} capabilities`}>
-                              {service.capabilities.map((cap) => (
-                                <li key={cap}>{cap}</li>
-                              ))}
-                            </ul>
-                          </div>
-
-                          <Link
-                            href={`/contact?service=${service.slug}`}
-                            className="srv-cta"
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            <span>Enquire Now</span>
-                            <span aria-hidden="true">→</span>
-                          </Link>
                         </div>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
 
-              {/* Concave bottom horizon mask on mobile */}
-              <svg className="srv-cyl-cap srv-cyl-cap--bot" viewBox="0 0 400 54" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M0,54 L400,54 L400,36 Q200,-2 0,36 Z" fill="#05060b" />
+              {/* Mobile rotating 360-deg circular bottom text wheel (rolls titles in a circle around Let's Create) */}
+              <svg className="srv-mob-wheel" viewBox="0 0 360 360" aria-hidden="true">
+                <defs>
+                  <path id="srv-wheel-circle-arc" d="M 28.6,166.7 A 152,152 0 0,1 331.4,166.7" />
+                </defs>
+                {services.map((service, idx) => (
+                  <g
+                    key={service.slug}
+                    ref={(el) => {
+                      wheelItemRefs.current[idx] = el;
+                    }}
+                    className="srv-mob-wheel-item"
+                  >
+                    <text
+                      textLength={service.name.length > 19 ? 174 : undefined}
+                      lengthAdjust="spacingAndGlyphs"
+                    >
+                      <textPath href="#srv-wheel-circle-arc" startOffset="50%" textAnchor="middle">
+                        {service.name}
+                      </textPath>
+                    </text>
+                  </g>
+                ))}
               </svg>
             </div>
 
             {/* Mobile concave footer (matches reference bottom typography + quick tap/arrow nav) */}
             <div className="srv-mob-footer">
               <p className="srv-mob-cta-title">Let&apos;s Create</p>
-              <p className="srv-mob-cta-sub">{activeService.number} / 08 · Tap center card</p>
+              <p ref={mobSubRef} className="srv-mob-cta-sub">{initialService.number} / 08 · Tap center card</p>
             </div>
 
             <div className="srv-hud">
@@ -393,22 +466,22 @@ export function ServicesShowcase() {
                 className="srv-arrow"
                 aria-label="Previous service"
                 onClick={() => {
-                  setFlippedIdx(null);
-                  scrollToService((activeIdx - 1 + services.length) % services.length);
+                  clearFlips();
+                  scrollToService((activeIdxRef.current - 1 + services.length) % services.length);
                 }}
               >
                 ←
               </button>
-              <span className="srv-hud-label">
-                {activeService.number} / 08 · {activeService.name} · Tap center card for details
+              <span ref={hudLabelRef} className="srv-hud-label">
+                {initialService.number} / 08 · {initialService.name} · Tap center card for details
               </span>
               <button
                 type="button"
                 className="srv-arrow"
                 aria-label="Next service"
                 onClick={() => {
-                  setFlippedIdx(null);
-                  scrollToService((activeIdx + 1) % services.length);
+                  clearFlips();
+                  scrollToService((activeIdxRef.current + 1) % services.length);
                 }}
               >
                 →

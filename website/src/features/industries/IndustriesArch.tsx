@@ -19,6 +19,19 @@ const ACCENTS = [
   { border: "#eb9191", glow: "rgb(235 145 145 / 0.45)" },
 ];
 
+const INDUSTRY_IMAGES = [
+  "/industries/final/01_healthcare.webp",
+  "/industries/final/02_construction.webp",
+  "/industries/final/03_retail.webp",
+  "/industries/final/04_hospitality_travel.webp",
+  "/industries/final/05_education.webp",
+  "/industries/final/06_finance_growth.webp",
+  "/industries/final/07_technology_cloud.webp",
+  "/industries/final/08_startup_innovation.webp",
+  "/industries/final/09_team_operations.webp",
+  "/industries/final/10_corporate_buildings.webp",
+] as const;
+
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
 const smoother = (x: number) => {
   const t = clamp(x);
@@ -198,6 +211,7 @@ export function IndustriesArch() {
 
   const activeIndustry = selectedIdx !== null ? industries[selectedIdx] : null;
   const activeAccent = selectedIdx !== null ? ACCENTS[selectedIdx % ACCENTS.length] : null;
+  const activeImage = selectedIdx !== null ? INDUSTRY_IMAGES[selectedIdx] : null;
 
   return (
     <>
@@ -254,11 +268,11 @@ export function IndustriesArch() {
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={`/industries/${industry.slug}.jpg`}
+                        src={INDUSTRY_IMAGES[index]}
                         alt=""
                         aria-hidden="true"
                         className="ind-card-img"
-                        loading="eager"
+                        loading={index < 4 ? "eager" : "lazy"}
                         decoding="async"
                       />
                       <div className="ind-card-shade" aria-hidden="true" />
@@ -274,7 +288,7 @@ export function IndustriesArch() {
         </div>
       </section>
 
-      {activeIndustry && activeAccent && selectedIdx !== null && (
+      {activeIndustry && activeAccent && activeImage && selectedIdx !== null && (
         <div
           className="ind-modal-backdrop"
           role="dialog"
@@ -297,7 +311,7 @@ export function IndustriesArch() {
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={`/industries/${activeIndustry.slug}.jpg`}
+                src={activeImage}
                 alt=""
                 aria-hidden="true"
                 className="ind-modal-bg"
@@ -321,7 +335,7 @@ export function IndustriesArch() {
               <div className="ind-modal-body">
                 <div className="ind-modal-thumb">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/industries/${activeIndustry.slug}.jpg`} alt={activeIndustry.name} />
+                  <img src={activeImage} alt={activeIndustry.name} />
                 </div>
                 <h2 id="ind-modal-title" className="ind-modal-title">
                   {activeIndustry.name}

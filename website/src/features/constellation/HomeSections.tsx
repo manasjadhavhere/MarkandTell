@@ -18,14 +18,14 @@ const DISCIPLINE_CARDS: {
   theme: "periwinkle" | "lime" | "coral" | "amber" | "aqua" | "emerald" | "orchid" | "gold";
   image: string;
 }[] = [
-    { badge: "01 · Strategy", theme: "periwinkle", image: "/cards/01-brand-strategy.png" },
-    { badge: "02 · Social", theme: "lime", image: "/cards/02-social-media.jpg" },
-    { badge: "03 · Creative", theme: "coral", image: "/cards/03-creative-production.jpg" },
-    { badge: "04 · Growth", theme: "amber", image: "/cards/04-performance-marketing.jpg" },
-    { badge: "05 · Digital", theme: "aqua", image: "/cards/05-website-digital.jpg" },
-    { badge: "06 · Search", theme: "emerald", image: "/cards/06-seo.jpg" },
-    { badge: "07 · Automation", theme: "orchid", image: "/cards/07-email-automation.jpg" },
-    { badge: "08 · Campaigns", theme: "gold", image: "/cards/08-integrated-campaigns.jpg" },
+  { badge: "01 · Strategy", theme: "periwinkle", image: "/cards/01-brand-strategy.webp" },
+  { badge: "02 · Social", theme: "lime", image: "/cards/02-social-media.webp" },
+  { badge: "03 · Creative", theme: "coral", image: "/cards/03-creative-production.webp" },
+  { badge: "04 · Growth", theme: "amber", image: "/cards/04-performance-marketing.webp" },
+  { badge: "05 · Digital", theme: "aqua", image: "/cards/05-website-digital.webp" },
+  { badge: "06 · Search", theme: "emerald", image: "/cards/06-seo.webp" },
+  { badge: "07 · Automation", theme: "orchid", image: "/cards/07-email-automation.webp" },
+  { badge: "08 · Campaigns", theme: "gold", image: "/cards/08-integrated-campaigns.webp" },
   ];
 
 export function HomeDisciplinesAndPromise() {
@@ -66,7 +66,7 @@ export function HomeDisciplinesAndPromise() {
                             alt=""
                             aria-hidden="true"
                             className="cn-collector-art"
-                            loading="eager"
+                            loading={index < 3 ? "eager" : "lazy"}
                             decoding="async"
                           />
                           <div className="cn-collector-shade" aria-hidden="true" />

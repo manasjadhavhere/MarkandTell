@@ -74,9 +74,9 @@ export function SiteHeader() {
         }}
       >
         <Image
-          src="/brand/wordmark.png"
-          width={846}
-          height={124}
+          src="/brand/logo-lockup-transparent.png"
+          width={850}
+          height={128}
           alt={`${site.name}. ${site.tagline}`}
           priority
         />

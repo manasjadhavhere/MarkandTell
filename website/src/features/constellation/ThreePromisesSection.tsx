@@ -7,9 +7,9 @@ const PROMISE_CARDS: {
   theme: "lime" | "coral" | "amber";
   image: string;
 }[] = [
-  { badge: "01 · Build", theme: "lime", image: "/cards/brand_philosophy/we build.png" },
-  { badge: "02 · Grow", theme: "coral", image: "/cards/brand_philosophy/you grow.png" },
-  { badge: "03 · Notice", theme: "amber", image: "/cards/brand_philosophy/they notice.png" },
+  { badge: "01 · Build", theme: "lime", image: "/cards/brand_philosophy/we-build.webp" },
+  { badge: "02 · Grow", theme: "coral", image: "/cards/brand_philosophy/you-grow.webp" },
+  { badge: "03 · Notice", theme: "amber", image: "/cards/brand_philosophy/they-notice.webp" },
 ];
 
 type ThreePromisesProps = {

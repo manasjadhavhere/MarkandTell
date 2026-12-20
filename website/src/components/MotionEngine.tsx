@@ -51,7 +51,7 @@ export function MotionEngine() {
     let scrollTargets: { el: HTMLElement; docTop: number; height: number }[] = [];
     let lineGroups: { docTop: number; height: number; lines: HTMLElement[] }[] = [];
     let touchCards: { el: HTMLElement; docTop: number; height: number }[] = [];
-    let unshownAnims = new Set<HTMLElement>();
+    let unshownAnims = new Map<HTMLElement, number>();
     let cards3D: BoxMetric[] = [];
     const card3DByEl = new Map<HTMLElement, BoxMetric>();
     const tiltCleanups: (() => void)[] = [];
@@ -112,7 +112,8 @@ export function MotionEngine() {
       });
 
       clearCards3D();
-      if (!reduced.matches) {
+      const useContinuous3D = !reduced.matches && !compactViewport.matches && finePointer.matches;
+      if (useContinuous3D) {
         const set3D = new Set<HTMLElement>();
         document
           .querySelectorAll<HTMLElement>(
@@ -206,10 +207,13 @@ export function MotionEngine() {
         });
       }
 
-      // Continuous 3D scroll emergence & departure across all page cards & containers
+      // Continuous 3D scroll emergence & departure across desktop page cards & containers
       for (const m of cards3D) {
         const topView = m.docTop - sy;
         const bottomView = topView + m.height;
+        if (topView > vh * 1.22 || bottomView < -vh * 0.38) {
+          continue;
+        }
         const isFooter = Boolean(m.el.closest("footer"));
 
         // Enter progress: starts right as top edge enters viewport bottom, settles cleanly for reading
@@ -245,10 +249,10 @@ export function MotionEngine() {
         m.el.style.opacity = op.toFixed(3);
       }
 
-      // Fast-scroll fallback: ensure no [data-anim] element scrolled past or into view stays hidden
+      // Fast-scroll fallback using pre-measured docTop (zero getBoundingClientRect layout thrash in rAF)
       if (unshownAnims.size > 0) {
-        for (const el of Array.from(unshownAnims)) {
-          if (el.getBoundingClientRect().top < vh * 0.96) {
+        for (const [el, docTop] of Array.from(unshownAnims.entries())) {
+          if (docTop - sy < vh * 0.96) {
             el.setAttribute("data-shown", "true");
             observer?.unobserve(el);
             unshownAnims.delete(el);
@@ -256,15 +260,15 @@ export function MotionEngine() {
         }
       }
 
-      // Active viewport focal highlight & gentle 3D tilt for touch / compact devices
+      // Active viewport focal highlight for touch / compact devices (culled to visible viewport)
       if (isCompact) {
         for (const { el, docTop, height } of touchCards) {
-          const centerView = docTop + height * 0.5 - sy;
+          const topView = docTop - sy;
+          if (topView > vh * 1.25 || topView + height < -vh * 0.25) continue;
+          const centerView = topView + height * 0.5;
           const dist = Math.abs(centerView - vh * 0.52) / Math.max(180, vh * 0.44);
           const focus = smooth(1 - dist);
-          const tilt = clamp((centerView - vh * 0.52) / vh) * -4;
           el.style.setProperty("--touch-focus", focus.toFixed(3));
-          el.style.setProperty("--touch-tilt", `${tilt.toFixed(2)}deg`);
         }
       } else {
         clearTouchCards();
@@ -352,7 +356,8 @@ export function MotionEngine() {
       }
 
       const vh = window.innerHeight || 900;
-      unshownAnims = new Set<HTMLElement>();
+      const syNow = window.scrollY || 0;
+      unshownAnims = new Map<HTMLElement, number>();
       for (const el of animElements) {
         if (el.hasAttribute("data-scroll-3d")) {
           el.setAttribute("data-shown", "true");
@@ -363,7 +368,7 @@ export function MotionEngine() {
           el.setAttribute("data-shown", "true");
         } else {
           el.removeAttribute("data-shown");
-          unshownAnims.add(el);
+          unshownAnims.set(el, rect.top + syNow);
         }
       }
 
