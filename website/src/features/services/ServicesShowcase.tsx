@@ -7,31 +7,20 @@ import { REDUCED_QUERY } from "@/features/constellation/motionState";
 import "./services-showcase.css";
 
 const SERVICE_META = [
-  { image: "/cards/01-brand-strategy.webp", accent: "#7ea8ff", glow: "rgb(68 134 255 / 0.56)", glow2: "rgb(132 92 252 / 0.42)", soft: "rgb(82 134 245 / 0.28)", bgTint: "rgb(44 82 186 / 0.28)", score: "01" },
-  { image: "/cards/02-social-media.webp", accent: "#ff5c8a", glow: "rgb(246 46 108 / 0.58)", glow2: "rgb(168 48 218 / 0.42)", soft: "rgb(235 45 96 / 0.30)", bgTint: "rgb(164 24 72 / 0.30)", score: "02" },
-  { image: "/cards/03-creative-production.webp", accent: "#6aa8ff", glow: "rgb(56 140 255 / 0.56)", glow2: "rgb(246 176 54 / 0.34)", soft: "rgb(66 126 238 / 0.28)", bgTint: "rgb(32 76 176 / 0.28)", score: "03" },
-  { image: "/cards/04-performance-marketing.webp", accent: "#ffd15c", glow: "rgb(246 178 42 / 0.54)", glow2: "rgb(236 86 52 / 0.40)", soft: "rgb(240 176 48 / 0.28)", bgTint: "rgb(156 96 18 / 0.28)", score: "04" },
-  { image: "/cards/05-website-digital.webp", accent: "#67e8f9", glow: "rgb(38 208 242 / 0.54)", glow2: "rgb(118 82 248 / 0.42)", soft: "rgb(42 186 218 / 0.28)", bgTint: "rgb(18 112 148 / 0.28)", score: "05" },
-  { image: "/cards/06-seo.webp", accent: "#6ee7b7", glow: "rgb(36 212 152 / 0.54)", glow2: "rgb(22 148 202 / 0.42)", soft: "rgb(48 188 134 / 0.28)", bgTint: "rgb(16 118 86 / 0.28)", score: "06" },
-  { image: "/cards/07-email-automation.webp", accent: "#f0abfc", glow: "rgb(216 96 248 / 0.54)", glow2: "rgb(88 104 246 / 0.42)", soft: "rgb(198 106 232 / 0.28)", bgTint: "rgb(124 42 164 / 0.28)", score: "07" },
-  { image: "/cards/08-integrated-campaigns.webp", accent: "#fcd34d", glow: "rgb(246 186 52 / 0.54)", glow2: "rgb(234 88 118 / 0.40)", soft: "rgb(228 172 38 / 0.28)", bgTint: "rgb(148 98 20 / 0.28)", score: "08" },
+  { image: "/cards/01-brand-strategy.webp", accent: "#7ea8ff", glow: "rgb(68 134 255 / 0.28)", glow2: "rgb(132 92 252 / 0.2)", soft: "rgb(82 134 245 / 0.16)", bgTint: "rgb(44 82 186 / 0.16)", score: "01" },
+  { image: "/cards/02-social-media.webp", accent: "#ff5c8a", glow: "rgb(246 46 108 / 0.28)", glow2: "rgb(168 48 218 / 0.2)", soft: "rgb(235 45 96 / 0.16)", bgTint: "rgb(164 24 72 / 0.17)", score: "02" },
+  { image: "/cards/03-creative-production.webp", accent: "#6aa8ff", glow: "rgb(56 140 255 / 0.28)", glow2: "rgb(246 176 54 / 0.18)", soft: "rgb(66 126 238 / 0.16)", bgTint: "rgb(32 76 176 / 0.16)", score: "03" },
+  { image: "/cards/04-performance-marketing.webp", accent: "#ffd15c", glow: "rgb(246 178 42 / 0.26)", glow2: "rgb(236 86 52 / 0.19)", soft: "rgb(240 176 48 / 0.15)", bgTint: "rgb(156 96 18 / 0.16)", score: "04" },
+  { image: "/cards/05-website-digital.webp", accent: "#67e8f9", glow: "rgb(38 208 242 / 0.26)", glow2: "rgb(118 82 248 / 0.2)", soft: "rgb(42 186 218 / 0.15)", bgTint: "rgb(18 112 148 / 0.16)", score: "05" },
+  { image: "/cards/06-seo.webp", accent: "#6ee7b7", glow: "rgb(36 212 152 / 0.26)", glow2: "rgb(22 148 202 / 0.2)", soft: "rgb(48 188 134 / 0.15)", bgTint: "rgb(16 118 86 / 0.16)", score: "06" },
+  { image: "/cards/07-email-automation.webp", accent: "#f0abfc", glow: "rgb(216 96 248 / 0.26)", glow2: "rgb(88 104 246 / 0.2)", soft: "rgb(198 106 232 / 0.15)", bgTint: "rgb(124 42 164 / 0.16)", score: "07" },
+  { image: "/cards/08-integrated-campaigns.webp", accent: "#fcd34d", glow: "rgb(246 186 52 / 0.26)", glow2: "rgb(234 88 118 / 0.19)", soft: "rgb(228 172 38 / 0.15)", bgTint: "rgb(148 98 20 / 0.16)", score: "08" },
 ];
 
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
 const smooth = (x: number) => {
   const t = clamp(x);
   return t * t * (3 - 2 * t);
-};
-
-// Center-dwell staircase curve so each card settles and locks cleanly in the dead center while scrolling
-const snapWithDwell = (raw: number, maxIdx: number) => {
-  if (raw <= 0) return 0;
-  if (raw >= maxIdx) return maxIdx;
-  const k = Math.floor(raw);
-  const u = raw - k;
-  if (u <= 0.26) return k;
-  if (u >= 0.74) return k + 1;
-  return k + smooth((u - 0.26) / 0.48);
 };
 
 export function ServicesShowcase() {
@@ -42,6 +31,7 @@ export function ServicesShowcase() {
   const hudLabelRef = useRef<HTMLSpanElement>(null);
   const mobSubRef = useRef<HTMLParagraphElement>(null);
   const cardRefs = useRef<(HTMLLIElement | null)[]>([]);
+  const bgPlateRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const wheelItemRefs = useRef<(SVGGElement | null)[]>([]);
   const activeIdxRef = useRef(0);
 
@@ -83,6 +73,7 @@ export function ServicesShowcase() {
     let stickyH = 1;
     let maxScroll = 1;
     let stageW = 1200;
+    let cardW = 340;
     let lastActive = -1;
     let lastBlurOp = "";
 
@@ -96,6 +87,7 @@ export function ServicesShowcase() {
       stickyH = sticky.offsetHeight;
       maxScroll = Math.max(1, trackH - stickyH);
       stageW = sticky.clientWidth || window.innerWidth;
+      cardW = cardRefs.current[0]?.offsetWidth || 340;
     }
 
     function applyFrame(sy: number) {
@@ -103,7 +95,7 @@ export function ServicesShowcase() {
       const topView = trackTop - sy;
       const bottomView = topView + trackH;
 
-      // Depth-of-field background blur on desktop only; on non-desktop (<= 960px) keep SiteSky continuous so section blends seamlessly!
+      // Smooth obsidian vignette curtain on desktop (zero full-screen CSS filter:blur lag!)
       const isNonDesktop = stageW <= 960;
       const enterP = smooth((vh * 0.78 - topView) / (vh * 0.42));
       const exitP = smooth((vh * 0.92 - bottomView) / (vh * 0.35));
@@ -113,11 +105,9 @@ export function ServicesShowcase() {
         lastBlurOp = nextOp;
         curtainRef.current.style.opacity = nextOp;
       }
-      const dofActive = !isNonDesktop && blurOpacity > 0.36;
-      const root = document.documentElement;
-      if (root.classList.contains("srv-dof-active") !== dofActive) {
-        root.classList.toggle("srv-dof-active", dofActive);
-        root.dataset.skyPaused = dofActive ? "true" : "false";
+      const nextPaused = !isNonDesktop && blurOpacity > 0.85 ? "true" : "false";
+      if (document.documentElement.dataset.skyPaused !== nextPaused) {
+        document.documentElement.dataset.skyPaused = nextPaused;
       }
 
       if (topView > vh * 1.4 || bottomView < -vh * 0.4) {
@@ -126,7 +116,7 @@ export function ServicesShowcase() {
 
       const p = clamp(-topView / maxScroll);
       const count = services.length;
-      const activeFloat = reduced.matches ? Math.round(p * (count - 1)) : snapWithDwell(p * (count - 1), count - 1);
+      const activeFloat = p * (count - 1);
       const nearest = Math.max(0, Math.min(count - 1, Math.round(activeFloat)));
       if (nearest !== lastActive) {
         lastActive = nearest;
@@ -144,9 +134,6 @@ export function ServicesShowcase() {
           const wEl = wheelItemRefs.current[c];
           if (wEl) wEl.dataset.hiddenByFlip = "false";
         }
-        if (curtainRef.current) {
-          curtainRef.current.style.setProperty("--active-bg-tint", meta.bgTint);
-        }
         if (innerRef.current) {
           innerRef.current.style.setProperty("--srv-accent", meta.accent);
           innerRef.current.style.setProperty("--active-glow", meta.glow);
@@ -162,13 +149,28 @@ export function ServicesShowcase() {
       }
 
       const isPhone = stageW <= 680;
-      const stepX = isPhone ? Math.min(226, stageW * 0.58) : Math.min(350, stageW * 0.265);
+      const mobStepX = Math.min(226, stageW * 0.58);
+      const deskGap = Math.max(18, Math.min(28, stageW * 0.018));
+      const innerStep = cardW * 0.92 + deskGap;
+      const outerStep = cardW * 0.76 + deskGap;
 
       for (let i = 0; i < count; i++) {
         const el = cardRefs.current[i];
-        if (!el) continue;
         const slot = i - activeFloat;
         const absSlot = Math.abs(slot);
+
+        // GPU-composited full-screen color crossfade (hide inactive plates so at most 1-2 plates ever composite!)
+        const plate = bgPlateRefs.current[i];
+        if (plate && !isNonDesktop) {
+          const plateOp = absSlot >= 1.05 ? 0 : smooth(1 - absSlot / 1.05);
+          const nextPlateOp = plateOp <= 0.004 ? "0" : plateOp.toFixed(3);
+          if (plate.style.opacity !== nextPlateOp) {
+            plate.style.opacity = nextPlateOp;
+            plate.style.visibility = nextPlateOp === "0" ? "hidden" : "visible";
+          }
+        }
+
+        if (!el) continue;
 
         if (isPhone) {
           // Rotating circular bottom text wheel (rolls each title in a circle from bottom-right -> top of center card -> bottom-left)
@@ -188,13 +190,13 @@ export function ServicesShowcase() {
           if (absSlot > 2.2) {
             el.style.opacity = "0";
             el.style.pointerEvents = "none";
-            el.style.transform = `translate3d(${(Math.sign(slot) * stepX * 2.1).toFixed(1)}px, 0, 80px) scale(0.9)`;
+            el.style.transform = `translate3d(${(Math.sign(slot) * mobStepX * 2.1).toFixed(1)}px, 0, 80px) scale(0.9)`;
             el.style.filter = "";
             continue;
           }
 
           const angle = Math.max(-52, Math.min(52, -slot * 40));
-          const tx = slot * stepX;
+          const tx = slot * mobStepX;
           const tz = Math.min(72, absSlot * 48) - 24;
           const sc = 1 + Math.min(0.06, absSlot * 0.04);
           const op = absSlot < 1.35 ? 1 - absSlot * 0.28 : clamp((2.15 - absSlot) / 0.8) * 0.62;
@@ -209,26 +211,31 @@ export function ServicesShowcase() {
           continue;
         }
 
-        el.style.filter = "";
-        if (absSlot > 2.85) {
-          el.style.opacity = "0";
-          el.style.pointerEvents = "none";
-          el.style.transform = `translate3d(${(Math.sign(slot) * stepX * 2.5).toFixed(1)}px, 0, -240px) scale(0.55)`;
+        // Desktop non-overlapping 5-card horizontal showcase (constant gap at all scroll fractions, zero overlap glitches!)
+        if (absSlot > 2.75) {
+          if (el.style.opacity !== "0") {
+            el.style.opacity = "0";
+            el.style.pointerEvents = "none";
+            const parkDist = innerStep + 1.8 * outerStep;
+            el.style.transform = `translate3d(${(Math.sign(slot) * parkDist).toFixed(1)}px, 0, 0) scale(0.64)`;
+          }
           continue;
         }
 
-        const tx = slot * stepX;
-        const tz = -absSlot * 120;
-        const sc = Math.max(0.62, 1 - absSlot * 0.16);
-        const op = absSlot < 1.9 ? 1 - absSlot * 0.26 : clamp((2.8 - absSlot) / 0.9) * 0.5;
+        const dist = absSlot <= 1 ? absSlot * innerStep : innerStep + (absSlot - 1) * outerStep;
+        const tx = Math.sign(slot) * dist;
+        const sc = absSlot <= 2 ? 1 - absSlot * 0.16 : Math.max(0.6, 0.68 - (absSlot - 2) * 0.1);
+        const op = absSlot <= 1 ? 1 - absSlot * 0.22 : absSlot <= 2 ? 0.78 - (absSlot - 1) * 0.36 : clamp((2.75 - absSlot) / 0.75) * 0.42;
 
         el.style.transform =
-          absSlot <= 0.005
+          absSlot <= 0.003
             ? "translate3d(0, 0, 0) scale(1)"
-            : `translate3d(${tx.toFixed(1)}px, 0, ${tz.toFixed(1)}px) scale(${sc.toFixed(3)})`;
+            : `translate3d(${tx.toFixed(1)}px, 0, 0) scale(${sc.toFixed(4)})`;
         el.style.opacity = op.toFixed(3);
-        el.style.zIndex = String(Math.round(40 - absSlot * 10));
-        el.style.pointerEvents = op > 0.2 ? "auto" : "none";
+        const nextZ = String(Math.round(40 - absSlot * 10));
+        if (el.style.zIndex !== nextZ) el.style.zIndex = nextZ;
+        const nextPtr = op > 0.18 ? "auto" : "none";
+        if (el.style.pointerEvents !== nextPtr) el.style.pointerEvents = nextPtr;
       }
     }
 
@@ -242,7 +249,7 @@ export function ServicesShowcase() {
       if (reduced.matches || Math.abs(diff) < 0.08) {
         smoothY = targetY;
       } else {
-        const k = 1 - Math.exp(-11.5 * dt);
+        const k = 1 - Math.exp(-17 * dt);
         smoothY += diff * k;
         raf = requestAnimationFrame(step);
       }
@@ -274,7 +281,6 @@ export function ServicesShowcase() {
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", onResize);
       reduced.removeEventListener("change", onResize);
-      document.documentElement.classList.remove("srv-dof-active");
       delete document.documentElement.dataset.skyPaused;
     };
   }, []);
@@ -284,18 +290,30 @@ export function ServicesShowcase() {
 
   return (
     <>
-      {/* Frosted obsidian depth-of-field veil + subtle top ambient wash + fine grain */}
+      {/* Pre-composited full-viewport dimmed dual-tone gradient plates (rasterized once, crossfaded on GPU = zero scroll hitches!) */}
       <div
         ref={curtainRef}
         className="srv-blur-curtain"
         aria-hidden="true"
-        style={
-          {
-            "--active-bg-tint": initialMeta.bgTint,
-          } as React.CSSProperties
-        }
       >
-        <span className="srv-horizon-wash" />
+        {SERVICE_META.map((meta, idx) => (
+          <span
+            key={meta.score}
+            ref={(el) => {
+              bgPlateRefs.current[idx] = el;
+            }}
+            className="srv-bg-plate"
+            style={
+              {
+                opacity: idx === 0 ? 1 : 0,
+                visibility: idx === 0 ? "visible" : "hidden",
+                "--plate-glow": meta.glow,
+                "--plate-glow-2": meta.glow2,
+                "--plate-tint": meta.bgTint,
+              } as React.CSSProperties
+            }
+          />
+        ))}
         <span className="srv-grain" />
       </div>
 

@@ -55,29 +55,11 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  contain: layout style;
   padding: calc(var(--header-h) + 12px) var(--edge) 28px;
 }
 
-/* Cached depth-of-field background blur (runs once on paused SiteSky canvas = 0ms per-frame cost!) */
-:root .site-sky,
-:root .page-hero {
-  transition: filter 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-html.srv-dof-active .site-sky,
-html.srv-dof-active .page-hero {
-  filter: blur(15px) saturate(1.1);
-}
-
-@media (max-width: 680px) {
-
-  html.srv-dof-active .site-sky,
-  html.srv-dof-active .page-hero {
-    filter: blur(8px);
-  }
-}
-
-/* Deep obsidian frosted vignette keeping edges dark & high-contrast while blurred stars glow softly */
+/* Pre-composited full-viewport dimmed dual-tone gradient backdrop (base never repaints; compact GPU-scaled color plates crossfade via opacity!) */
 .srv-blur-curtain {
   position: fixed;
   inset: 0;
@@ -85,32 +67,33 @@ html.srv-dof-active .page-hero {
   overflow: hidden;
   pointer-events: none;
   contain: strict;
-  background: radial-gradient(ellipse 86% 74% at 50% 52%,
-      rgb(6 8 15 / 0.66) 0%,
-      rgb(4 6 11 / 0.85) 58%,
-      rgb(3 4 8 / 0.95) 100%);
+  background: rgb(5 7 13 / 0.88);
   opacity: 0;
   will-change: opacity;
-  transition: background 0.75s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Subtle top-horizon ambient color wash (5-stop Gaussian falloff = zero Mach-band ring) */
-.srv-horizon-wash {
+.srv-bg-plate {
   position: absolute;
   left: 50%;
-  top: -14%;
-  width: 620px;
-  height: 300px;
-  margin-left: -310px;
-  background: radial-gradient(ellipse 50% 48% at 50% 32%,
-      var(--active-bg-tint, rgb(44 82 186 / 0.28)) 0%,
-      color-mix(in srgb, var(--active-bg-tint, rgb(44 82 186 / 0.28)) 58%, transparent) 28%,
-      color-mix(in srgb, var(--active-bg-tint, rgb(44 82 186 / 0.28)) 22%, transparent) 56%,
-      color-mix(in srgb, var(--active-bg-tint, rgb(44 82 186 / 0.28)) 5%, transparent) 78%,
-      transparent 98%);
-  transform: scale(2.6, 1.85);
+  top: 50%;
+  width: 360px;
+  height: 220px;
+  margin-left: -180px;
+  margin-top: -110px;
+  transform: scale(5.8, 5.4);
+  will-change: opacity;
   pointer-events: none;
-  transition: background 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  background:
+    radial-gradient(ellipse 90% 85% at 18% 24%,
+      var(--plate-glow) 0%,
+      transparent 72%),
+    radial-gradient(ellipse 90% 85% at 84% 76%,
+      var(--plate-glow-2) 0%,
+      transparent 72%),
+    radial-gradient(ellipse 70% 65% at 50% 50%,
+      var(--plate-glow) 0%,
+      var(--plate-tint) 46%,
+      transparent 84%);
 }
 
 /* Pre-baked tiny PNG cinema grain (zero feTurbulence CPU shader) */
@@ -118,7 +101,7 @@ html.srv-dof-active .page-hero {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: 0.026;
+  opacity: 0.024;
   background-image: url("/grain.png");
   background-repeat: repeat;
   background-size: 128px 128px;
@@ -129,86 +112,52 @@ html.srv-dof-active .page-hero {
   position: relative;
   z-index: 12;
   width: 100%;
-  max-width: 1380px;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: clamp(18px, 2.8vh, 30px);
 }
 
-/* Art-directed dual-tone studio mesh gradient backlight behind the Coverflow stage
-   (5-stop Gaussian-eased radial curves = optical velvet falloff with zero Mach-band rings & zero GPU blur cost) */
+/* Ambient glow only needed on mobile where .srv-blur-curtain is hidden for seamless section blending */
 .srv-ambient-glow {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 680px;
-  height: 480px;
-  margin-left: -340px;
-  margin-top: -240px;
-  background:
-    radial-gradient(ellipse 45% 43% at 43% 49%,
-      var(--active-glow, rgb(68 134 255 / 0.52)) 0%,
-      color-mix(in srgb, var(--active-glow, rgb(68 134 255 / 0.52)) 66%, transparent) 24%,
-      color-mix(in srgb, var(--active-glow, rgb(68 134 255 / 0.52)) 30%, transparent) 50%,
-      color-mix(in srgb, var(--active-glow, rgb(68 134 255 / 0.52)) 8%, transparent) 74%,
-      transparent 96%),
-    radial-gradient(ellipse 43% 41% at 59% 52%,
-      var(--active-glow-2, rgb(132 92 252 / 0.4)) 0%,
-      color-mix(in srgb, var(--active-glow-2, rgb(132 92 252 / 0.4)) 64%, transparent) 25%,
-      color-mix(in srgb, var(--active-glow-2, rgb(132 92 252 / 0.4)) 28%, transparent) 52%,
-      color-mix(in srgb, var(--active-glow-2, rgb(132 92 252 / 0.4)) 7%, transparent) 75%,
-      transparent 96%);
-  will-change: transform, opacity;
-  pointer-events: none;
-  animation: srv-glow-breathe 6.2s ease-in-out infinite;
-}
-
-@keyframes srv-glow-breathe {
-
-  0%,
-  100% {
-    transform: scale(2.28, 1.98);
-    opacity: 0.86;
-  }
-
-  50% {
-    transform: scale(2.46, 2.14);
-    opacity: 1;
-  }
+  display: none;
 }
 
 .srv-stage {
   position: relative;
   width: 100%;
-  --srv-card-w: clamp(310px, min(27vw, 46vh), 410px);
-  --srv-card-h: clamp(410px, min(36vw, 61vh), 538px);
+  --srv-card-w: clamp(276px, min(23.5vw, 44vh), 356px);
+  --srv-card-h: clamp(370px, min(31.5vw, 59vh), 478px);
   height: var(--srv-card-h);
   display: grid;
   grid-template-columns: 100%;
   place-items: center;
-  perspective: 1200px;
 }
 
 .srv-card-slot {
   grid-area: 1 / 1;
   width: var(--srv-card-w);
   height: var(--srv-card-h);
+  perspective: 1200px;
   will-change: transform, opacity;
   cursor: pointer;
-}
-
-.srv-card-slot:hover {
-  z-index: 60 !important;
 }
 
 .srv-flip-inner {
   position: relative;
   width: 100%;
   height: 100%;
+  transition: transform 0.64s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.srv-card-slot[data-center="true"] .srv-flip-inner {
   transform-style: preserve-3d;
   -webkit-transform-style: preserve-3d;
-  transition: transform 0.64s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.srv-card-slot[data-center="false"] .srv-back {
+  display: none;
 }
 
 .srv-card-slot[data-flipped="true"] .srv-flip-inner {
@@ -492,6 +441,25 @@ html.srv-dof-active .page-hero {
   .srv-sticky {
     background: transparent;
   }
+
+  .srv-ambient-glow {
+    display: block;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 340px;
+    height: 240px;
+    margin-left: -170px;
+    margin-top: -120px;
+    background: radial-gradient(
+      ellipse 50% 48% at 50% 50%,
+      var(--active-glow, rgb(68 134 255 / 0.28)) 0%,
+      var(--active-glow-soft, rgb(82 134 245 / 0.12)) 44%,
+      transparent 80%
+    );
+    transform: scale(2.4, 2.0);
+    pointer-events: none;
+  }
 }
 
 @media (max-width: 680px) {
@@ -559,10 +527,14 @@ html.srv-dof-active .page-hero {
   }
 
   .srv-stage {
-    --srv-card-w: min(252px, 65vw);
+    --srv-card-w: min(236px, 60.5vw);
     --srv-card-h: min(425px, 55vh);
-    perspective: 410px;
+    perspective: 420px;
     perspective-origin: 50% 50%;
+  }
+
+  .srv-card-slot {
+    perspective: none;
   }
 
   .srv-face {
@@ -589,7 +561,7 @@ html.srv-dof-active .page-hero {
     display: block;
     position: absolute;
     left: 50%;
-    bottom: -258px;
+    bottom: -272px;
     width: 360px;
     height: 360px;
     margin-left: -180px;
@@ -606,9 +578,9 @@ html.srv-dof-active .page-hero {
   .srv-mob-wheel-item text {
     fill: #ffffff;
     font-family: var(--font-display);
-    font-size: 16.5px;
+    font-size: 15px;
     font-weight: 700;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.01em;
   }
 
   .srv-mob-footer {
