@@ -23,6 +23,17 @@ const smooth = (x: number) => {
   return t * t * (3 - 2 * t);
 };
 
+// Center-dwell staircase curve so each card settles and locks cleanly in the dead center while scrolling
+const snapWithDwell = (raw: number, maxIdx: number) => {
+  if (raw <= 0) return 0;
+  if (raw >= maxIdx) return maxIdx;
+  const k = Math.floor(raw);
+  const u = raw - k;
+  if (u <= 0.26) return k;
+  if (u >= 0.74) return k + 1;
+  return k + smooth((u - 0.26) / 0.48);
+};
+
 export function ServicesShowcase() {
   const trackRef = useRef<HTMLElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
@@ -115,7 +126,7 @@ export function ServicesShowcase() {
 
       const p = clamp(-topView / maxScroll);
       const count = services.length;
-      const activeFloat = p * (count - 1);
+      const activeFloat = reduced.matches ? Math.round(p * (count - 1)) : snapWithDwell(p * (count - 1), count - 1);
       const nearest = Math.max(0, Math.min(count - 1, Math.round(activeFloat)));
       if (nearest !== lastActive) {
         lastActive = nearest;
@@ -151,7 +162,7 @@ export function ServicesShowcase() {
       }
 
       const isPhone = stageW <= 680;
-      const stepX = isPhone ? Math.min(258, stageW * 0.665) : Math.min(350, stageW * 0.265);
+      const stepX = isPhone ? Math.min(226, stageW * 0.58) : Math.min(350, stageW * 0.265);
 
       for (let i = 0; i < count; i++) {
         const el = cardRefs.current[i];

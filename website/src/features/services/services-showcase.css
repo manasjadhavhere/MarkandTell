@@ -185,6 +185,7 @@ html.srv-dof-active .page-hero {
   --srv-card-h: clamp(410px, min(36vw, 61vh), 538px);
   height: var(--srv-card-h);
   display: grid;
+  grid-template-columns: 100%;
   place-items: center;
   perspective: 1200px;
 }
@@ -495,8 +496,8 @@ html.srv-dof-active .page-hero {
 
 @media (max-width: 680px) {
   .srv-track {
-    height: 270svh;
-    min-height: 1700px;
+    height: 340svh;
+    min-height: 2150px;
     margin-top: -18px;
   }
 
@@ -558,9 +559,9 @@ html.srv-dof-active .page-hero {
   }
 
   .srv-stage {
-    --srv-card-w: min(236px, 60.5vw);
+    --srv-card-w: min(252px, 65vw);
     --srv-card-h: min(425px, 55vh);
-    perspective: 420px;
+    perspective: 410px;
     perspective-origin: 50% 50%;
   }
 
@@ -576,13 +577,11 @@ html.srv-dof-active .page-hero {
   }
 
   .srv-shade {
-    background: linear-gradient(
-      180deg,
-      rgb(5 6 11 / 0.1) 0%,
-      rgb(5 6 11 / 0.04) 50%,
-      rgb(5 6 11 / 0.68) 84%,
-      rgb(5 6 11 / 0.92) 100%
-    );
+    background: linear-gradient(180deg,
+        rgb(5 6 11 / 0.1) 0%,
+        rgb(5 6 11 / 0.04) 50%,
+        rgb(5 6 11 / 0.68) 84%,
+        rgb(5 6 11 / 0.92) 100%);
   }
 
   /* Rotating 360-deg circular text wheel centered around Let's Create */
@@ -590,7 +589,7 @@ html.srv-dof-active .page-hero {
     display: block;
     position: absolute;
     left: 50%;
-    bottom: -272px;
+    bottom: -258px;
     width: 360px;
     height: 360px;
     margin-left: -180px;
@@ -607,9 +606,9 @@ html.srv-dof-active .page-hero {
   .srv-mob-wheel-item text {
     fill: #ffffff;
     font-family: var(--font-display);
-    font-size: 15px;
+    font-size: 16.5px;
     font-weight: 700;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.015em;
   }
 
   .srv-mob-footer {
