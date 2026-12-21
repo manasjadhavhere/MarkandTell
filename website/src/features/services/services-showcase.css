@@ -558,9 +558,9 @@ html.srv-dof-active .page-hero {
   }
 
   .srv-stage {
-    --srv-card-w: min(252px, 65vw);
+    --srv-card-w: min(236px, 60.5vw);
     --srv-card-h: min(425px, 55vh);
-    perspective: 410px;
+    perspective: 420px;
     perspective-origin: 50% 50%;
   }
 
@@ -590,7 +590,7 @@ html.srv-dof-active .page-hero {
     display: block;
     position: absolute;
     left: 50%;
-    bottom: -258px;
+    bottom: -272px;
     width: 360px;
     height: 360px;
     margin-left: -180px;
@@ -607,9 +607,9 @@ html.srv-dof-active .page-hero {
   .srv-mob-wheel-item text {
     fill: #ffffff;
     font-family: var(--font-display);
-    font-size: 16.5px;
+    font-size: 15px;
     font-weight: 700;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.01em;
   }
 
   .srv-mob-footer {

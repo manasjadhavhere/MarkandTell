@@ -151,7 +151,7 @@ export function ServicesShowcase() {
       }
 
       const isPhone = stageW <= 680;
-      const stepX = isPhone ? Math.min(230, stageW * 0.64) : Math.min(350, stageW * 0.265);
+      const stepX = isPhone ? Math.min(258, stageW * 0.665) : Math.min(350, stageW * 0.265);
 
       for (let i = 0; i < count; i++) {
         const el = cardRefs.current[i];
@@ -163,11 +163,11 @@ export function ServicesShowcase() {
           // Rotating circular bottom text wheel (rolls each title in a circle from bottom-right -> top of center card -> bottom-left)
           const wEl = wheelItemRefs.current[i];
           if (wEl) {
-            if (absSlot > 1.75 || wEl.dataset.hiddenByFlip === "true") {
+            if (absSlot > 1.65 || wEl.dataset.hiddenByFlip === "true") {
               wEl.style.opacity = "0";
             } else {
-              const wheelDeg = slot * 68;
-              const wOp = absSlot < 1.12 ? 1 - absSlot * 0.08 : clamp((1.75 - absSlot) / 0.63) * 0.9;
+              const wheelDeg = slot * 76;
+              const wOp = absSlot < 1.08 ? 1 - absSlot * 0.1 : clamp((1.65 - absSlot) / 0.57) * 0.88;
               wEl.style.opacity = wOp.toFixed(3);
               wEl.style.transform = `rotate(${wheelDeg.toFixed(2)}deg)`;
             }
@@ -442,7 +442,7 @@ export function ServicesShowcase() {
                     className="srv-mob-wheel-item"
                   >
                     <text
-                      textLength={service.name.length > 19 ? 174 : undefined}
+                      textLength={service.name.length > 17 ? 148 : undefined}
                       lengthAdjust="spacingAndGlyphs"
                     >
                       <textPath href="#srv-wheel-circle-arc" startOffset="50%" textAnchor="middle">
