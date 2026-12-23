@@ -685,6 +685,92 @@ html.cn-intro-move .cn-actions {
   pointer-events: none;
 }
 
+.cn-core-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.92;
+}
+
+.cn-core-art-scrim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgb(8 10 16 / 0.42) 0%, rgb(8 10 16 / 0.14) 72%);
+  pointer-events: none;
+}
+
+.cn-core-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cnCoreSpin 26s linear infinite;
+}
+
+.cn-core-spin-rev {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cnCoreSpin 19s linear infinite reverse;
+}
+
+.cn-core-float {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cnCoreFloat 6.2s ease-in-out infinite;
+}
+
+.cn-core-float-alt {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cnCoreFloat 6.8s ease-in-out infinite reverse;
+}
+
+.cn-core-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cnCorePulse 4.6s ease-in-out infinite;
+}
+
+[data-core-disciplines][data-inview="false"] .cn-core-wave,
+[data-core-disciplines][data-inview="false"] .cn-core-spin,
+[data-core-disciplines][data-inview="false"] .cn-core-spin-rev,
+[data-core-disciplines][data-inview="false"] .cn-core-float,
+[data-core-disciplines][data-inview="false"] .cn-core-float-alt,
+[data-core-disciplines][data-inview="false"] .cn-core-pulse {
+  animation-play-state: paused;
+}
+
+@keyframes cnCoreSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes cnCoreFloat {
+  0%,
+  100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-6px) scale(1.03);
+  }
+}
+
+@keyframes cnCorePulse {
+  0%,
+  100% {
+    transform: scale(0.95);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
 .cn-core-front__center {
   position: relative;
   z-index: 2;

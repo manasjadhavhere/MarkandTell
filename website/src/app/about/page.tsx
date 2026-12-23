@@ -27,21 +27,20 @@ export default function AboutPage() {
       />
 
       <section className={`section ${aboutStyles.nameSection}`} aria-labelledby="name-title">
-        <div className="wrap">
-          <div className={aboutStyles.nameHead}>
-            <div data-anim="blur">
-              <p className="overline mono">The meaning behind our name</p>
-              <h2 id="name-title" className="section__title" style={{ marginTop: 18 }}>
-                Make your MARK. <em>TELL your story.</em>
-              </h2>
-            </div>
-            <p className={`section__lede ${aboutStyles.nameLede}`} data-anim="up" data-delay="100">
-              Together, they form the philosophy behind everything we create: We Build, You Grow, They
-              Notice.
-            </p>
+        <div className={aboutStyles.nameHead}>
+          <div data-anim="blur">
+            <p className="overline mono">The meaning behind our name</p>
+            <h2 id="name-title" className="section__title" style={{ marginTop: 18 }}>
+              Make your MARK. <em>TELL your story.</em>
+            </h2>
           </div>
+          <p className={`section__lede ${aboutStyles.nameLede}`} data-anim="up" data-delay="100">
+            Together, they form the philosophy behind everything we create: We Build, You Grow, They
+            Notice.
+          </p>
+        </div>
 
-          <dl className={aboutStyles.nameGrid}>
+        <dl className={aboutStyles.nameGrid}>
           {nameMeaning.map((part, index) => {
             const isMark = index === 0;
             return (
@@ -188,52 +187,47 @@ export default function AboutPage() {
               </div>
             );
           })}
-          </dl>
-        </div>
+        </dl>
       </section>
 
       <ThreePromisesSection variant="about" />
 
       <section className={`section ${aboutStyles.beliefsSection}`} aria-label="Our values">
-        <div className="wrap">
-          <div className={aboutStyles.beliefsCenter}>
-            <p className={`section__lede ${aboutStyles.beliefsCopy}`} data-anim="up">
-              We put strategy before execution, creativity before convention and meaningful outcomes
-              before vanity metrics. We believe honest communication, curiosity and continuous
-              improvement are essential to building long-term brands.
-            </p>
-            <ul
-              className={`${s.tags} ${aboutStyles.beliefsTags}`}
-              aria-label="What sets us apart"
-              data-stagger="65"
-            >
-              {whyUs.map((item) => (
-                <li key={item} data-anim="scale">
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </div>
+        <div className={aboutStyles.beliefsCenter}>
+          <p className={`section__lede ${aboutStyles.beliefsCopy}`} data-anim="up">
+            We put strategy before execution, creativity before convention and meaningful outcomes
+            before vanity metrics. We believe honest communication, curiosity and continuous
+            improvement are essential to building long-term brands.
+          </p>
+          <ul
+            className={`${s.tags} ${aboutStyles.beliefsTags}`}
+            aria-label="What sets us apart"
+            data-stagger="65"
+          >
+            {whyUs.map((item) => (
+              <li key={item} data-anim="scale">
+                {item}
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
       <section id="method" className={`section ${aboutStyles.methodSection}`} aria-labelledby="method-title">
-        <div className="wrap">
-          <div className="section__head">
-            <div data-anim="blur">
-              <p className="overline mono">Our approach</p>
-              <h2 id="method-title" className="section__title" style={{ marginTop: 24 }}>
-                The MarkandTell <em>Method.</em>
-              </h2>
-            </div>
-            <p className="section__lede" data-anim="up" data-delay="100">
-              Great work doesn’t happen by accident. Eight steps connect market research, strategic
-              direction, creative execution and continuous learning, because the strongest ideas are the
-              ones built on the right questions.
-            </p>
+        <div className="section__head">
+          <div data-anim="blur">
+            <p className="overline mono">Our approach</p>
+            <h2 id="method-title" className="section__title" style={{ marginTop: 24 }}>
+              The MarkandTell <em>Method.</em>
+            </h2>
           </div>
-          <MethodTimeline steps={method} />
+          <p className="section__lede" data-anim="up" data-delay="100">
+            Great work doesn’t happen by accident. Eight steps connect market research, strategic
+            direction, creative execution and continuous learning, because the strongest ideas are the
+            ones built on the right questions.
+          </p>
         </div>
+        <MethodTimeline steps={method} />
       </section>
 
       <CtaBand

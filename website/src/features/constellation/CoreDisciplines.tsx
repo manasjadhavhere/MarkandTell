@@ -87,6 +87,7 @@ export function CoreDisciplines() {
       className="cn-core-section"
       aria-labelledby="core-disciplines-title"
       data-core-disciplines
+      data-inview={inView ? "true" : "false"}
     >
       <div className="wrap cn-core-head">
         <h2 id="core-disciplines-title" className="cn-core-heading" data-anim="blur">
@@ -128,7 +129,7 @@ export function CoreDisciplines() {
                 }}
               >
                 <div className="cn-core-flip-inner">
-                  {/* Front face: Video backdrop (when present) or darker shade + glowing wave + centered text */}
+                  {/* Front face: Rich motion backdrop (video or kinetic SVG scene) + centered title */}
                   <div className={`cn-core-face cn-core-front cn-core-tone--${card.tone}`}>
                     {card.video ? (
                       <>
@@ -151,6 +152,115 @@ export function CoreDisciplines() {
                       <>
                         <div className="cn-core-wave" aria-hidden="true" />
                         <div className="cn-core-wave cn-core-wave--alt" aria-hidden="true" />
+                        {index === 0 ? (
+                          <svg
+                            className="cn-core-art"
+                            viewBox="0 0 320 320"
+                            fill="none"
+                            aria-hidden="true"
+                          >
+                            <circle
+                              cx="160"
+                              cy="160"
+                              r="128"
+                              stroke="#eb9191"
+                              strokeOpacity="0.24"
+                              strokeWidth="1.2"
+                              strokeDasharray="4 8"
+                              className="cn-core-spin"
+                            />
+                            <circle
+                              cx="160"
+                              cy="160"
+                              r="92"
+                              stroke="#ffffff"
+                              strokeOpacity="0.16"
+                              strokeWidth="1.1"
+                              strokeDasharray="2 7"
+                              className="cn-core-spin-rev"
+                            />
+                            <path d="M24 160H296M160 24V296" stroke="#ffffff" strokeOpacity="0.06" strokeWidth="1" />
+                            <g className="cn-core-float">
+                              <polygon
+                                points="160,64 244,214 76,214"
+                                fill="#eb9191"
+                                fillOpacity="0.09"
+                                stroke="#eb9191"
+                                strokeOpacity="0.62"
+                                strokeWidth="1.8"
+                                strokeLinejoin="round"
+                              />
+                              <polygon
+                                points="160,104 206,188 114,188"
+                                fill="#ffffff"
+                                fillOpacity="0.05"
+                                stroke="#c8ec85"
+                                strokeOpacity="0.52"
+                                strokeWidth="1.2"
+                                strokeLinejoin="round"
+                              />
+                              <circle cx="160" cy="64" r="5" fill="#eb9191" />
+                              <circle cx="76" cy="214" r="5" fill="#828ef5" />
+                              <circle cx="244" cy="214" r="5" fill="#c8ec85" />
+                            </g>
+                          </svg>
+                        ) : (
+                          <svg
+                            className="cn-core-art"
+                            viewBox="0 0 320 320"
+                            fill="none"
+                            aria-hidden="true"
+                          >
+                            <g className="cn-core-spin">
+                              <ellipse
+                                cx="160"
+                                cy="160"
+                                rx="126"
+                                ry="56"
+                                transform="rotate(-26 160 160)"
+                                stroke="#c8ec85"
+                                strokeOpacity="0.28"
+                                strokeWidth="1.3"
+                                strokeDasharray="5 7"
+                              />
+                              <ellipse
+                                cx="160"
+                                cy="160"
+                                rx="126"
+                                ry="56"
+                                transform="rotate(34 160 160)"
+                                stroke="#ffffff"
+                                strokeOpacity="0.16"
+                                strokeWidth="1.1"
+                                strokeDasharray="3 8"
+                              />
+                            </g>
+                            <circle
+                              cx="160"
+                              cy="160"
+                              r="64"
+                              fill="#c8ec85"
+                              fillOpacity="0.07"
+                              stroke="#c8ec85"
+                              strokeOpacity="0.5"
+                              strokeWidth="1.5"
+                              className="cn-core-pulse"
+                            />
+                            <g className="cn-core-float-alt">
+                              <polygon
+                                points="146,134 190,160 146,186"
+                                fill="#c8ec85"
+                                fillOpacity="0.24"
+                                stroke="#c8ec85"
+                                strokeWidth="1.8"
+                                strokeLinejoin="round"
+                              />
+                              <circle cx="74" cy="96" r="4" fill="#c8ec85" fillOpacity="0.7" />
+                              <circle cx="248" cy="224" r="4" fill="#eb9191" fillOpacity="0.7" />
+                            </g>
+                          </svg>
+                        )}
+                        <div className="cn-core-art-scrim" aria-hidden="true" />
                       </>
                     )}
                     <div className="cn-core-front__center">

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BackToTopLink } from "@/components/BackToTopLink";
 import { EmblemSolid } from "@/components/Emblem";
 import { allNav, contactDetails, legalNav, site } from "@/content/site";
 import { services } from "@/content/services";
@@ -110,9 +111,7 @@ export function SiteFooter() {
               {item.label}
             </Link>
           ))}
-          <a href="#main" className="link-under">
-            Back to top <span aria-hidden="true">↑</span>
-          </a>
+          <BackToTopLink className="link-under" />
         </span>
         <span className="mono">
           {site.name} © {year} · {site.location}.

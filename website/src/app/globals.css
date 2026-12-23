@@ -418,6 +418,9 @@ svg {
 }
 
 .section {
+  width: 100%;
+  max-width: calc(var(--container) + var(--edge) * 2);
+  margin-inline: auto;
   padding: clamp(64px, 7.5vw, 120px) var(--edge);
   overflow-x: clip;
 }

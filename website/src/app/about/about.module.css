@@ -291,7 +291,6 @@
 .beliefsSection {
   padding-top: clamp(20px, 3vw, 36px);
   padding-bottom: clamp(32px, 4.5vw, 56px);
-  padding-inline: 0;
 }
 
 .beliefsCenter {
@@ -315,7 +314,6 @@
 
 .methodSection {
   padding-top: clamp(32px, 4.5vw, 56px);
-  padding-inline: 0;
 }
 
 /* Redesigned "The meaning behind our name" dual editorial showcase -------- */
@@ -323,7 +321,6 @@
 .nameSection {
   padding-top: clamp(40px, 5vw, 68px);
   padding-bottom: clamp(40px, 5vw, 68px);
-  padding-inline: 0;
 }
 
 .nameHead {
