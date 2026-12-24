@@ -28,11 +28,12 @@ export function ServicesShowcase() {
   const stickyRef = useRef<HTMLDivElement>(null);
   const curtainRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
+  const ambientGlowRef = useRef<HTMLDivElement>(null);
   const hudLabelRef = useRef<HTMLSpanElement>(null);
   const mobSubRef = useRef<HTMLParagraphElement>(null);
   const cardRefs = useRef<(HTMLLIElement | null)[]>([]);
   const bgPlateRefs = useRef<(HTMLSpanElement | null)[]>([]);
-  const wheelItemRefs = useRef<(SVGGElement | null)[]>([]);
+  const wheelItemRefs = useRef<(SVGSVGElement | null)[]>([]);
   const activeIdxRef = useRef(0);
 
   const syncWheelFlipVisibility = () => {
@@ -58,19 +59,22 @@ export function ServicesShowcase() {
     const sticky = stickyRef.current;
     if (!track || !sticky) return;
     const maxS = Math.max(1, track.offsetHeight - sticky.offsetHeight);
+    const stickyTop = parseFloat(getComputedStyle(sticky).top) || 0;
     const trackTop = track.getBoundingClientRect().top + (window.scrollY || 0);
     const targetP = index / Math.max(1, services.length - 1);
-    window.scrollTo({ top: trackTop + maxS * targetP, behavior: "smooth" });
+    window.scrollTo({ top: Math.max(0, trackTop - stickyTop + maxS * targetP), behavior: "smooth" });
   };
 
   useEffect(() => {
     const reduced = matchMedia(REDUCED_QUERY);
+    const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
     let raf = 0;
     let lastNow = 0;
     let smoothY = window.scrollY || 0;
     let trackTop = 0;
     let trackH = 1;
     let stickyH = 1;
+    let stickyTop = 0;
     let maxScroll = 1;
     let stageW = 1200;
     let cardW = 340;
@@ -85,6 +89,7 @@ export function ServicesShowcase() {
       trackTop = track.getBoundingClientRect().top + sy;
       trackH = track.offsetHeight;
       stickyH = sticky.offsetHeight;
+      stickyTop = parseFloat(getComputedStyle(sticky).top) || 0;
       maxScroll = Math.max(1, trackH - stickyH);
       stageW = sticky.clientWidth || window.innerWidth;
       cardW = cardRefs.current[0]?.offsetWidth || 340;
@@ -114,7 +119,7 @@ export function ServicesShowcase() {
         return;
       }
 
-      const p = clamp(-topView / maxScroll);
+      const p = clamp((stickyTop - topView) / maxScroll);
       const count = services.length;
       const activeFloat = p * (count - 1);
       const nearest = Math.max(0, Math.min(count - 1, Math.round(activeFloat)));
@@ -134,11 +139,9 @@ export function ServicesShowcase() {
           const wEl = wheelItemRefs.current[c];
           if (wEl) wEl.dataset.hiddenByFlip = "false";
         }
-        if (innerRef.current) {
-          innerRef.current.style.setProperty("--srv-accent", meta.accent);
-          innerRef.current.style.setProperty("--active-glow", meta.glow);
-          innerRef.current.style.setProperty("--active-glow-2", meta.glow2);
-          innerRef.current.style.setProperty("--active-glow-soft", meta.soft);
+        if (ambientGlowRef.current) {
+          ambientGlowRef.current.style.setProperty("--active-glow", meta.glow);
+          ambientGlowRef.current.style.setProperty("--active-glow-soft", meta.soft);
         }
         if (hudLabelRef.current) {
           hudLabelRef.current.textContent = `${svc.number} / 08 · ${svc.name} · Tap center card for details`;
@@ -173,41 +176,49 @@ export function ServicesShowcase() {
         if (!el) continue;
 
         if (isPhone) {
-          // Rotating circular bottom text wheel (rolls each title in a circle from bottom-right -> top of center card -> bottom-left)
+          // Rotating GPU-cached curved title wheel layers around Let's Create
           const wEl = wheelItemRefs.current[i];
           if (wEl) {
-            if (absSlot > 1.65 || wEl.dataset.hiddenByFlip === "true") {
-              wEl.style.opacity = "0";
+            if (absSlot > 1.38 || wEl.dataset.hiddenByFlip === "true") {
+              if (wEl.style.opacity !== "0") {
+                wEl.style.opacity = "0";
+                wEl.style.visibility = "hidden";
+              }
             } else {
-              const wheelDeg = slot * 76;
-              const wOp = absSlot < 1.08 ? 1 - absSlot * 0.1 : clamp((1.65 - absSlot) / 0.57) * 0.88;
+              const wheelDeg = slot * 88;
+              const wOp = absSlot < 0.95 ? 1 - absSlot * 0.14 : clamp((1.38 - absSlot) / 0.43) * 0.86;
+              if (wEl.style.visibility !== "visible") wEl.style.visibility = "visible";
               wEl.style.opacity = wOp.toFixed(3);
-              wEl.style.transform = `rotate(${wheelDeg.toFixed(2)}deg)`;
+              wEl.style.transform = `translateZ(0) rotate(${wheelDeg.toFixed(2)}deg)`;
             }
           }
 
-          // Mobile concave inner-cylinder barrel (matches reference layout)
-          if (absSlot > 2.2) {
-            el.style.opacity = "0";
-            el.style.pointerEvents = "none";
-            el.style.transform = `translate3d(${(Math.sign(slot) * mobStepX * 2.1).toFixed(1)}px, 0, 80px) scale(0.9)`;
-            el.style.filter = "";
+          // Mobile concave inner-cylinder barrel (cull offscreen cards cleanly)
+          if (absSlot > 1.85) {
+            if (el.style.opacity !== "0") {
+              el.style.opacity = "0";
+              el.style.visibility = "hidden";
+              el.style.pointerEvents = "none";
+            }
             continue;
           }
 
+          if (el.style.visibility !== "visible") el.style.visibility = "visible";
           const angle = Math.max(-52, Math.min(52, -slot * 40));
           const tx = slot * mobStepX;
           const tz = Math.min(72, absSlot * 48) - 24;
           const sc = 1 + Math.min(0.06, absSlot * 0.04);
-          const op = absSlot < 1.35 ? 1 - absSlot * 0.28 : clamp((2.15 - absSlot) / 0.8) * 0.62;
+          const op = absSlot < 1.25 ? 1 - absSlot * 0.28 : clamp((1.85 - absSlot) / 0.6) * 0.65;
 
           el.style.transform =
             absSlot <= 0.005
               ? "translate3d(0, 0, -24px) scale(1)"
               : `translate3d(${tx.toFixed(1)}px, 0, ${tz.toFixed(1)}px) rotateY(${angle.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
           el.style.opacity = op.toFixed(3);
-          el.style.zIndex = String(Math.round(40 - absSlot * 10));
-          el.style.pointerEvents = op > 0.25 ? "auto" : "none";
+          const nextZ = String(Math.round(40 - absSlot * 10));
+          if (el.style.zIndex !== nextZ) el.style.zIndex = nextZ;
+          const nextPtr = op > 0.22 ? "auto" : "none";
+          if (el.style.pointerEvents !== nextPtr) el.style.pointerEvents = nextPtr;
           continue;
         }
 
@@ -246,7 +257,8 @@ export function ServicesShowcase() {
       const dt = lastNow ? Math.min((now - lastNow) / 1000, 0.05) : 0.016;
       lastNow = now;
       const diff = targetY - smoothY;
-      if (reduced.matches || Math.abs(diff) < 0.08) {
+      // Track native touch momentum 1:1 on coarse/non-desktop devices to avoid rubbery lag
+      if (reduced.matches || !finePointer.matches || stageW <= 960 || Math.abs(diff) < 0.08) {
         smoothY = targetY;
       } else {
         const k = 1 - Math.exp(-17 * dt);
@@ -331,7 +343,7 @@ export function ServicesShowcase() {
               } as React.CSSProperties
             }
           >
-            <div className="srv-ambient-glow" aria-hidden="true" />
+            <div ref={ambientGlowRef} className="srv-ambient-glow" aria-hidden="true" />
 
             {/* Mobile concave header (matches reference top typography) */}
             <div className="srv-mob-header" aria-hidden="true">
@@ -457,30 +469,28 @@ export function ServicesShowcase() {
                 </ul>
               </div>
 
-              {/* Mobile rotating 360-deg circular bottom text wheel (rolls titles in a circle around Let's Create) */}
-              <svg className="srv-mob-wheel" viewBox="0 0 360 360" aria-hidden="true">
-                <defs>
-                  <path id="srv-wheel-circle-arc" d="M 28.6,166.7 A 152,152 0 0,1 331.4,166.7" />
-                </defs>
+              {/* Mobile rotating 360-deg circular bottom text wheel (GPU-cached individual SVG layers) */}
+              <div className="srv-mob-wheel" aria-hidden="true">
                 {services.map((service, idx) => (
-                  <g
+                  <svg
                     key={service.slug}
                     ref={(el) => {
                       wheelItemRefs.current[idx] = el;
                     }}
                     className="srv-mob-wheel-item"
+                    viewBox="0 0 360 360"
                   >
-                    <text
-                      textLength={service.name.length > 17 ? 148 : undefined}
-                      lengthAdjust="spacingAndGlyphs"
-                    >
-                      <textPath href="#srv-wheel-circle-arc" startOffset="50%" textAnchor="middle">
+                    <defs>
+                      <path id={`srv-wheel-arc-${idx}`} d="M 32,180 A 148,148 0 0,1 328,180" />
+                    </defs>
+                    <text fontSize={service.name.length > 24 ? 11.2 : undefined}>
+                      <textPath href={`#srv-wheel-arc-${idx}`} startOffset="50%" textAnchor="middle">
                         {service.name}
                       </textPath>
                     </text>
-                  </g>
+                  </svg>
                 ))}
-              </svg>
+              </div>
             </div>
 
             {/* Mobile concave footer (matches reference bottom typography + quick tap/arrow nav) */}

@@ -152,10 +152,37 @@
   }
 }
 
+.backdrop[data-inview="false"] .spinSlow,
+.backdrop[data-inview="false"] .spinReverse,
+.backdrop[data-inview="false"] .breathe,
+.backdrop[data-inview="false"] .pulseA,
+.backdrop[data-inview="false"] .pulseB,
+.backdrop[data-inview="false"] .pulseC {
+  animation-play-state: paused;
+}
+
+@media (max-width: 960px), (hover: none) {
+  .title .line,
+  .title .accent,
+  .lede,
+  .eyebrow {
+    filter: none;
+  }
+
+  .backdrop[data-scroll] {
+    transform: none !important;
+  }
+}
+
 @media (max-width: 760px) {
   .backdrop {
     width: clamp(260px, 78vw, 360px);
-    opacity: 0.55;
+    opacity: 0.48;
+  }
+
+  .pulseB,
+  .pulseC {
+    display: none;
   }
 }
 

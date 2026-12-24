@@ -581,6 +581,22 @@
   }
 }
 
+@media (max-width: 960px), (hover: none) {
+  .wave {
+    animation: none;
+    opacity: 0.55;
+  }
+
+  .searchPill {
+    background: rgb(22 25 36 / 0.92);
+    backdrop-filter: none;
+  }
+
+  .nameCard::before {
+    display: none;
+  }
+}
+
 @media (max-width: 960px) {
   .nameHead {
     grid-template-columns: 1fr;

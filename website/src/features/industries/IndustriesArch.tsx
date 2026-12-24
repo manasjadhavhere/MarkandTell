@@ -48,14 +48,14 @@ export function IndustriesArch() {
 
   useEffect(() => {
     const reduced = matchMedia(REDUCED_QUERY);
+    const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
 
     let raf = 0;
     let lastNow = 0;
     let smoothY = window.scrollY || 0;
     let trackTop = 0;
     let maxScroll = 1;
-    let stageW = 1280;
-    let cardW = 148;
+    const stageWRef = { current: 1280 };
     let rx = 540;
     let ry = 460;
     let archCenterY = 210;
@@ -66,45 +66,101 @@ export function IndustriesArch() {
       const stage = stageRef.current;
       if (!track || !sticky || !stage) return;
 
+      const centerEl = stage.querySelector<HTMLElement>(".ind-center");
       const scrollNow = window.scrollY || 0;
       trackTop = track.getBoundingClientRect().top + scrollNow;
       maxScroll = Math.max(1, track.offsetHeight - sticky.offsetHeight);
 
       const vw = sticky.clientWidth || window.innerWidth;
       const vh = sticky.clientHeight || window.innerHeight;
-      stageW = Math.min(1440, vw);
+      const stageW = stage.clientWidth || Math.min(1440, vw);
+      const stageCS = getComputedStyle(sticky);
+      const stageH =
+        vh -
+        (parseFloat(stageCS.paddingTop) || 0) -
+        (parseFloat(stageCS.paddingBottom) || 0);
+
+      const centerW = centerEl?.offsetWidth || Math.min(500, stageW * 0.78);
+      const centerH = centerEl?.offsetHeight || 220;
 
       const isPhone = vw <= 540;
       const isTablet = vw > 540 && vw <= 960;
+      const cardRatio = 1.35;
+      const spanHalf = isPhone ? 80 : 78;
+      const stepRad = ((spanHalf * 2 * Math.PI) / 180) / (industries.length - 1);
 
-      if (isPhone) {
-        cardW = Math.max(58, Math.min(76, vw * 0.162));
-        rx = Math.max(132, (vw - cardW * 0.85) * 0.435);
-        ry = Math.min(rx * 1.0, vh * 0.24);
-        archCenterY = -Math.min(34, vh * 0.04);
-      } else if (isTablet) {
-        cardW = Math.max(84, Math.min(110, vw * 0.122));
-        rx = Math.min(390, (vw - cardW * 0.9) * 0.445);
-        ry = Math.min(rx * 0.92, vh * 0.36);
-        archCenterY = Math.min(120, vh * 0.145);
-      } else {
-        cardW = Math.max(122, Math.min(156, vw * 0.106));
-        rx = Math.min(600, (vw - cardW * 1.05) * 0.445);
-        // True semicircle: ry stays very close to rx (~0.86–0.92), clamped cleanly so top clears header
-        const maxRy = Math.max(260, (vh - 150) * 0.56);
-        ry = Math.min(rx * 0.88, maxRy);
-        archCenterY = Math.min(240, vh * 0.245);
+      let cardW = isPhone
+        ? Math.max(46, Math.min(58, vw * 0.132))
+        : isTablet
+          ? Math.max(76, Math.min(102, stageW * 0.115))
+          : Math.max(102, Math.min(144, stageW * 0.096));
+
+      rx = isPhone
+        ? Math.max(122, (stageW - cardW * 1.15) * 0.45)
+        : isTablet
+          ? Math.min(370, (stageW - cardW * 1.05) * 0.44)
+          : Math.min(600, (stageW - cardW * 1.1) * 0.45);
+
+      // Cap cardW against top-arc chord spacing so center arch cards don't crush each other
+      if (!isPhone) {
+        cardW = Math.min(cardW, rx * stepRad * 0.9);
       }
 
+      // Compute arch radii & vertical placement iteratively so zero cards overlap .ind-center
+      let cardH = cardW * cardRatio;
+      ry = isPhone ? Math.min(rx * 0.92, stageH * 0.25) : Math.min(rx * 0.82, stageH * 0.56);
+      archCenterY = 0;
+      let centerOffsetY = 0;
+
+      for (let pass = 0; pass < 6; pass++) {
+        cardH = cardW * cardRatio;
+        const boundR = Math.hypot(cardW * 0.5, cardH * 0.5) * 0.96;
+        const gapToText = isPhone ? 18 : 20;
+
+        // Place uppermost card cleanly below the fixed header with no wasted headroom
+        const maxTopEdge = -stageH * 0.5 + 8;
+        const outerRad = (spanHalf * Math.PI) / 180;
+        const minArchCenterY = maxTopEdge + ry + cardH * 0.5;
+        const maxArchCenterY = stageH * 0.5 - 8 + Math.cos(outerRad) * ry - cardH * 0.52;
+        archCenterY = isPhone
+          ? Math.min(maxArchCenterY, minArchCenterY + 4)
+          : Math.min(maxArchCenterY, minArchCenterY + Math.max(0, (maxArchCenterY - minArchCenterY) * 0.08));
+
+        // Find lowest card edge among cards horizontally overlapping .ind-center
+        let maxBlockedBottom = -stageH * 0.5;
+        const halfBlockX = isPhone ? stageW : centerW * 0.5 + 16;
+        for (let i = 0; i < industries.length; i++) {
+          const deg = -spanHalf + (i / (industries.length - 1)) * (spanHalf * 2);
+          const rad = (deg * Math.PI) / 180;
+          const cx = Math.sin(rad) * rx;
+          if (Math.abs(cx) - boundR * 0.9 < halfBlockX) {
+            const cy = -Math.cos(rad) * ry + archCenterY;
+            const bottom = cy + boundR * 0.9;
+            if (bottom > maxBlockedBottom) maxBlockedBottom = bottom;
+          }
+        }
+
+        const minCenterTop = maxBlockedBottom + gapToText;
+        const maxCenterTop = stageH * 0.5 - 10 - centerH;
+
+        if (minCenterTop <= maxCenterTop) {
+          // Position .ind-center cleanly inside the remaining open hollow
+          const idealTop = isPhone
+            ? minCenterTop + Math.min(18, (maxCenterTop - minCenterTop) * 0.35)
+            : minCenterTop + (maxCenterTop - minCenterTop) * 0.34;
+          centerOffsetY = idealTop + centerH * 0.5;
+          break;
+        }
+
+        // Compact height: tighten ry & cardW while keeping rx wide so center copy fits cleanly
+        cardW = Math.max(isPhone ? 42 : 76, cardW * 0.9);
+        ry = Math.max(isPhone ? 96 : 165, ry * 0.88);
+        centerOffsetY = maxCenterTop + centerH * 0.5;
+      }
+
+      stageWRef.current = stageW;
       stage.style.setProperty("--ind-card-w", `${cardW.toFixed(1)}px`);
-      stage.style.setProperty(
-        "--ind-center-mt",
-        isPhone
-          ? `${Math.round(ry * 0.95 + cardW * 1.15)}px`
-          : isTablet
-            ? `${Math.round(ry * 0.72 + 28)}px`
-            : `${Math.round(Math.max(185, ry * 0.68 - 28))}px`,
-      );
+      stage.style.setProperty("--ind-center-y", `${Math.round(centerOffsetY)}px`);
     }
 
     function applyFrame(sy: number) {
@@ -116,8 +172,8 @@ export function IndustriesArch() {
       }
 
       const count = industries.length;
-      const isPhone = stageW <= 540;
-      const spanHalf = isPhone ? 84 : 82; // true ~164-168° upper semicircle
+      const isPhone = stageWRef.current <= 540;
+      const spanHalf = isPhone ? 80 : 78; // graceful upper semicircle arch
 
       for (let i = 0; i < count; i++) {
         const el = slots[i];
@@ -158,10 +214,10 @@ export function IndustriesArch() {
       lastNow = now;
 
       const diff = targetY - smoothY;
-      if (reduced.matches || Math.abs(diff) < 0.08) {
+      if (reduced.matches || !finePointer.matches || stageWRef.current <= 960 || Math.abs(diff) < 0.08) {
         smoothY = targetY;
       } else {
-        // Silky frame-rate-independent inertia damping
+        // Silky frame-rate-independent inertia damping on desktop
         const k = 1 - Math.exp(-9.5 * dt);
         smoothY += diff * k;
         raf = requestAnimationFrame(step);

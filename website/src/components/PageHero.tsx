@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { PageHeroBackdrop } from "./PageHeroBackdrop";
 import styles from "./PageHero.module.css";
 
 export type HeroVariant =
@@ -23,7 +24,7 @@ type Props = {
 
 function HeroBackdrop({ variant }: { variant: HeroVariant }) {
   return (
-    <div className={styles.backdrop} data-scroll="drift-y" aria-hidden="true">
+    <PageHeroBackdrop>
       {variant === "constellation" && (
         <svg viewBox="0 0 460 460" fill="none" className={styles.svg}>
           <g className={styles.spinSlow}>
@@ -107,7 +108,7 @@ function HeroBackdrop({ variant }: { variant: HeroVariant }) {
           <circle cx="230" cy="230" r="6" fill="#C8EC85" className={styles.breathe} />
         </svg>
       )}
-    </div>
+    </PageHeroBackdrop>
   );
 }
 

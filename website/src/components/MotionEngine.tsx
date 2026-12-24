@@ -282,7 +282,7 @@ export function MotionEngine() {
       const dt = lastNow ? Math.min((now - lastNow) / 1000, 0.05) : 0.016;
       lastNow = now;
       const diff = targetY - smoothY;
-      if (Math.abs(diff) < 0.08) {
+      if (!finePointer.matches || compactViewport.matches || Math.abs(diff) < 0.08) {
         smoothY = targetY;
       } else {
         const k = 1 - Math.exp(-11.5 * dt);

@@ -89,6 +89,13 @@
   }
 }
 
+@media (max-width: 960px), (hover: none) {
+  .band::before,
+  .band::after {
+    animation: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
 
   .band::before,

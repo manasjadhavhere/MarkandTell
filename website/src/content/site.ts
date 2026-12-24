@@ -18,7 +18,6 @@ const hasPublishedArticles = articles.length > 0;
 
 /** Desktop navigation (the logo links Home, the header button links Contact). */
 export const primaryNav: NavItem[] = [
-  { label: "Work", href: "/work" },
   { label: "Services", href: "/services" },
   { label: "Industries", href: "/industries" },
   { label: "About", href: "/about" },

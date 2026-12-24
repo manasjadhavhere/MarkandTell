@@ -106,7 +106,8 @@ export function SiteSky() {
       ctx!.fillRect(0, 0, width, height);
 
       const isMob = mobile.matches;
-      const count = isMob ? 120 : PARTICLES.length;
+      const count = isMob ? 72 : PARTICLES.length;
+      const edgeLimit = isMob ? 52 : 96;
       const scrollShift = smoothScroll * 0.11;
 
       const dimBuckets = [new Path2D(), new Path2D(), new Path2D(), new Path2D(), new Path2D()];
@@ -165,7 +166,7 @@ export function SiteSky() {
       ctx!.strokeStyle = "rgba(184, 207, 225, 0.13)";
       ctx!.beginPath();
       for (const [a, b] of EDGES) {
-        if (a >= count || b >= count) continue;
+        if (a >= edgeLimit || b >= edgeLimit) continue;
         if (Math.abs(sx[a] - sx[b]) > width * 0.32 || Math.abs(sy[a] - sy[b]) > height * 0.32) continue;
         ctx!.moveTo(sx[a], sy[a]);
         ctx!.lineTo(sx[b], sy[b]);
@@ -177,14 +178,18 @@ export function SiteSky() {
       frame = 0;
       if (disposed || document.hidden) return;
       if (document.documentElement.dataset.skyPaused === "true") {
-        // Re-check gently without burning GPU while covered by an opaque overlay
+        if (lastFrame && now - lastFrame < 140) {
+          frame = requestAnimationFrame(tick);
+          return;
+        }
         lastFrame = now;
         frame = requestAnimationFrame(tick);
         return;
       }
 
       const scrollDiff = Math.abs((window.scrollY || 0) - smoothScroll);
-      const minInterval = scrollDiff > 1.5 ? 15 : mobile.matches ? 34 : 22;
+      // Keep mobile light (~24fps) instead of competing with 60/120Hz scroll choreography
+      const minInterval = mobile.matches ? 42 : scrollDiff > 1.5 ? 16 : 24;
       if (lastFrame && now - lastFrame < minInterval) {
         frame = requestAnimationFrame(tick);
         return;

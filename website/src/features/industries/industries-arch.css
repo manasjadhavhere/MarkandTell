@@ -27,18 +27,18 @@
   align-items: center;
   justify-content: center;
   transform-style: preserve-3d;
-  --ind-card-w: clamp(122px, 10.6vw, 156px);
-  --ind-center-mt: clamp(190px, 27vh, 275px);
+  --ind-card-w: clamp(108px, 9.8vw, 146px);
+  --ind-center-y: clamp(72px, 10vh, 130px);
 }
 
 /* Center copy inside the semicircle arch (matches 2nd reference) */
 .ind-center {
   position: relative;
   z-index: 20;
-  max-width: min(560px, 76vw);
+  max-width: min(500px, 74vw);
   text-align: center;
-  padding: 16px 20px;
-  margin-top: var(--ind-center-mt);
+  padding: 12px 18px;
+  top: var(--ind-center-y);
   pointer-events: auto;
 }
 
@@ -136,9 +136,9 @@
   left: 50%;
   top: 50%;
   width: var(--ind-card-w);
-  aspect-ratio: 3 / 4.2;
+  aspect-ratio: 3 / 4.05;
   margin-left: calc(var(--ind-card-w) * -0.5);
-  margin-top: calc(var(--ind-card-w) * -0.7);
+  margin-top: calc(var(--ind-card-w) * -0.675);
   pointer-events: auto;
   will-change: transform, opacity;
   transform-style: preserve-3d;
@@ -466,6 +466,47 @@
 }
 
 /* Responsive semicircle sizing — same look on ALL screens */
+@media (max-width: 960px), (hover: none) {
+  .ind-eyebrow {
+    background: rgb(14 16 24 / 0.9);
+    backdrop-filter: none;
+  }
+
+  .ind-modal-backdrop {
+    background: rgb(5 6 11 / 0.9);
+    backdrop-filter: none;
+  }
+
+  .ind-card-btn {
+    box-shadow: 0 12px 24px rgb(0 0 0 / 0.5);
+  }
+}
+
+@media (max-height: 780px) and (min-width: 541px) {
+  .ind-center {
+    max-width: min(560px, 66vw);
+    padding: 6px 14px;
+  }
+
+  .ind-eyebrow {
+    padding: 4px 12px;
+    font-size: 10px;
+    margin-bottom: 10px;
+  }
+
+  .ind-title {
+    font-size: clamp(26px, 2.75vw, 38px);
+    line-height: 1.04;
+    margin-bottom: 10px;
+  }
+
+  .ind-lede {
+    font-size: clamp(12.5px, 1vw, 14px);
+    line-height: 1.45;
+    margin-bottom: 12px;
+  }
+}
+
 @media (max-width: 960px) {
   .ind-track {
     height: 205vh;

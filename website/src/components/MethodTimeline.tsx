@@ -35,6 +35,7 @@ export function MethodTimeline({ steps }: { steps: MethodStep[] }) {
     if (!wrap || !rail || !fill || !spark) return;
 
     const reduced = window.matchMedia(REDUCED_QUERY);
+    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
     let dotDocYs: number[] = [];
     let railTopDoc = 0;
     let railHeight = 1;
@@ -103,7 +104,7 @@ export function MethodTimeline({ steps }: { steps: MethodStep[] }) {
       lastNow = now;
 
       const diff = targetY - smoothY;
-      if (reduced.matches || Math.abs(diff) < 0.35) {
+      if (reduced.matches || !finePointer.matches || Math.abs(diff) < 0.35) {
         smoothY = targetY;
       } else {
         const k = 1 - Math.exp(-16 * dt);

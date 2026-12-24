@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CardVector, type CardVectorKind } from "@/components/CardVector";
 import { PageHero } from "@/components/PageHero";
 import { publishedProjects } from "@/content/projects";
-import s from "@/components/page.module.css";
 import { WorkList } from "./WorkList";
 import w from "./work.module.css";
 
@@ -13,27 +11,6 @@ export const metadata: Metadata = {
     "Ideas made visible. Explore how MarkandTell turns strategy, storytelling and design into identities and digital experiences with a point of view.",
   alternates: { canonical: "/work" },
 };
-
-const FOCUS_CARDS: { title: string; text: string; href: string; vector: CardVectorKind }[] = [
-  {
-    title: "Brand Identity",
-    text: "Positioning, messaging and visual systems shaped to make a brand unmistakable.",
-    href: "/services#brand-strategy-identity",
-    vector: "brand-strategy-identity",
-  },
-  {
-    title: "Creative & Content",
-    text: "Visual storytelling, social communication and motion crafted with editorial clarity.",
-    href: "/services#creative-content-production",
-    vector: "creative-content-production",
-  },
-  {
-    title: "Digital Campaigns",
-    text: "Websites, SEO and integrated campaigns built around real business objectives.",
-    href: "/services#integrated-marketing-campaigns",
-    vector: "integrated-marketing-campaigns",
-  },
-];
 
 export default function WorkPage() {
   return (
@@ -57,55 +34,6 @@ export default function WorkPage() {
           </p>
         </div>
         <WorkList projects={publishedProjects} />
-      </section>
-
-      <section className="section" aria-labelledby="focus-title">
-        <div className="section__head">
-          <div data-anim="blur">
-            <p className="overline mono">Our creative focus</p>
-            <h2 id="focus-title" className="section__title" style={{ marginTop: 24 }}>
-              From strategy to <em>stories that stand out.</em>
-            </h2>
-          </div>
-          <div data-anim="up" data-delay="100">
-            <p className="section__lede">
-              Explore how different creative disciplines come together: distinctive identities,
-              purposeful content, compelling visual storytelling and digital experiences shaped around
-              business objectives.
-            </p>
-            <p style={{ marginTop: 20 }}>
-              <Link className="btn" href="/services">
-                Discover our services <span className="btn-dot" aria-hidden="true" />
-              </Link>
-            </p>
-          </div>
-        </div>
-
-        <ul className={s.cols3} data-stagger="110">
-          {FOCUS_CARDS.map((card, idx) => (
-            <li
-              key={card.title}
-              className={`${s.accentCard} ${s[`accentCard--${idx}`]}`}
-              data-anim="up"
-            >
-              <div className={s.cardDots} aria-hidden="true">
-                <svg viewBox="0 0 120 120" fill="none">
-                  <circle cx="60" cy="60" r="50" stroke="currentColor" strokeWidth="1.2" strokeDasharray="2 6" />
-                  <circle cx="60" cy="60" r="30" stroke="currentColor" strokeWidth="1.2" strokeDasharray="2 5" />
-                </svg>
-              </div>
-              <div className={s.accentArt}>
-                <CardVector kind={card.vector} />
-              </div>
-              <span className="mono">0{idx + 1} / Focus</span>
-              <h3 className={s.cardTitle}>{card.title}</h3>
-              <p>{card.text}</p>
-              <Link className="link-under" href={card.href} style={{ marginTop: 6 }}>
-                Explore discipline <span aria-hidden="true">→</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
       </section>
 
       <section className="section" aria-labelledby="philosophy-title">

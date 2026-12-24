@@ -534,6 +534,17 @@ svg {
   margin-top: 28px;
 }
 
+@media (max-width: 960px), (hover: none) {
+  .glow-shell::before {
+    animation: none;
+  }
+
+  .page-hero__eyebrow {
+    background: rgb(16 18 24 / 0.88);
+    backdrop-filter: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

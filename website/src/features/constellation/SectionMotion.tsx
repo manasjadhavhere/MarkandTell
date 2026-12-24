@@ -26,7 +26,7 @@ type TrackMetrics = {
   gap: number;
   gridWidth: number;
   stepX: number;
-  stepY: number;
+  maxPan: number;
   isSticky: boolean;
 };
 
@@ -36,14 +36,15 @@ type TrackMetrics = {
  * for both desktop (pinned 3D stacks) and mobile/tablet (distinct per-section
  * 3D unfolds, parallax layers, sticky progress HUD, and touch spotlight):
  * 1. Capabilities: Desktop sticky stack OR mobile/tablet 3D depth unfold + art parallax.
- * 2. 8 Disciplines: Desktop pinned Z-tunnel assembly OR mobile/tablet alternating 3D card deal + focus glow.
- * 3. Three Promises: Desktop pinned horizontal card deck OR mobile/tablet sticky HUD + 3D folio cascade + line draw.
+ * 2. 8 Disciplines: Desktop pinned Z-tunnel assembly OR mobile/tablet Z-tunnel assembly.
+ * 3. Three Promises: Unified pinned horizontal stacked left-to-right deal across desktop, tablet, and mobile.
  */
 export function SectionMotion() {
   useEffect(() => {
     const reduced = matchMedia(REDUCED_QUERY);
     const desktop = matchMedia(DESKTOP_STACK_QUERY);
     const mobileGrid = matchMedia(MOBILE_GRID_QUERY);
+    const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
 
     const cards = Array.from(document.querySelectorAll<HTMLElement>("[data-stack-card]"));
     const stackList = document.querySelector<HTMLElement>(".cn-stack-list");
@@ -76,7 +77,6 @@ export function SectionMotion() {
     let stackStickyTop = 96;
     let discMetrics: TrackMetrics | null = null;
     let promMetrics: TrackMetrics | null = null;
-    let promBoxes: CardBox[] = [];
     let lastActiveRingIdx = -1;
 
     function resetStackCards() {
@@ -158,7 +158,7 @@ export function SectionMotion() {
           gap: 0,
           gridWidth: gRect.width || window.innerWidth,
           stepX: 0,
-          stepY: 0,
+          maxPan: 0,
           isSticky: stickyCS.position === "sticky",
         };
         if (discMetrics.isSticky) {
@@ -170,31 +170,26 @@ export function SectionMotion() {
         }
       }
 
-      if (promisesTrack && promisesSticky && promisesGrid) {
+      if (promisesTrack && promisesSticky && promisesGrid && promiseCards.length > 0) {
         const trackRect = promisesTrack.getBoundingClientRect();
         const stickyCS = getComputedStyle(promisesSticky);
-        const gap = parseFloat(getComputedStyle(promisesGrid).columnGap) || 36;
-        const gridW = promisesGrid.clientWidth;
+        const gap = parseFloat(getComputedStyle(promisesGrid).columnGap) || 14;
+        const gridW = promisesGrid.clientWidth || window.innerWidth;
+        const cardW = promiseCards[0].offsetWidth || (gridW - gap * 2) / 3;
+        const stride = cardW + gap;
+        const totalStripW = (promiseCards.length - 1) * stride + cardW;
         promMetrics = {
           trackTop: trackRect.top + scrollNow,
           trackHeight: promisesTrack.offsetHeight,
           stickyHeight: promisesSticky.offsetHeight,
-          stickyTop: parseFloat(stickyCS.top) || 88,
+          stickyTop: parseFloat(stickyCS.top) || 64,
           maxScroll: Math.max(1, promisesTrack.offsetHeight - promisesSticky.offsetHeight),
           gap,
           gridWidth: gridW,
-          stepX: (gridW + gap) / 3,
-          stepY: 0,
-          isSticky: desktop.matches,
+          stepX: stride,
+          maxPan: Math.max(0, totalStripW - gridW),
+          isSticky: stickyCS.position === "sticky",
         };
-        promBoxes = promiseCards.map((card) => {
-          const saved = card.style.transform;
-          card.style.transform = "none";
-          const rect = card.getBoundingClientRect();
-          card.style.transform = saved;
-          const docTop = rect.top + scrollNow;
-          return { docTop, height: rect.height, centerY: docTop + rect.height * 0.5 };
-        });
       }
     }
 
@@ -369,50 +364,55 @@ export function SectionMotion() {
         resetDisciplineCards();
       }
 
-      // 3. Scroll-driven stacked left-to-right progress deal for Three Promises
+      // 3. Scroll-driven stacked left-to-right progress deal for Three Promises across all viewports
       if (promMetrics && promiseCards.length === 3) {
         const trackTopView = promMetrics.trackTop - sy;
         if (trackTopView > vh * 1.45 || trackTopView + promMetrics.trackHeight < -vh * 0.45) {
           return;
         }
 
-        if (desktop.matches) {
+        if (promMetrics.isSticky) {
           const p = clamp((promMetrics.stickyTop - trackTopView) / promMetrics.maxScroll);
-          const peekX = 16;
+          const isMobileStrip = promMetrics.maxPan > 1;
+          const peekX = isMobileStrip ? 22 : 16;
           const peekY = 7;
 
           const p1 = smooth((p - 0.02) / 0.44);
           const rem1 = 1 - p1;
           const p2 = smooth((p - 0.48) / 0.44);
           const rem2 = 1 - p2;
+          const panX = -(0.5 * p1 + 0.5 * p2) * promMetrics.maxPan;
 
           const c0 = promiseCards[0];
           const line0 = clamp(0.35 + (p / 0.18) * 0.65);
-          c0.style.transform = "translate3d(0, 0, 0)";
+          c0.style.transform =
+            Math.abs(panX) <= 0.1
+              ? "translate3d(0, 0, 0)"
+              : `translate3d(${panX.toFixed(1)}px, 0, 0)`;
           c0.style.opacity = "1";
           c0.style.setProperty("--line-p", line0.toFixed(3));
 
           const c1 = promiseCards[1];
-          const tx1 = (-promMetrics.stepX + peekX) * rem1;
+          const tx1 = (-promMetrics.stepX + peekX) * rem1 + panX;
           const ty1 = peekY * rem1;
           const sc1 = 1 - 0.045 * rem1;
           const rot1 = 1.15 * rem1;
           const op1 = 1 - 0.22 * rem1;
           c1.style.transform =
-            rem1 <= 0.001
+            rem1 <= 0.001 && Math.abs(panX) <= 0.1
               ? "translate3d(0, 0, 0)"
               : `translate3d(${tx1.toFixed(1)}px, ${ty1.toFixed(1)}px, 0) scale(${sc1.toFixed(3)}) rotate(${rot1.toFixed(2)}deg)`;
           c1.style.opacity = op1.toFixed(3);
           c1.style.setProperty("--line-p", p1.toFixed(3));
 
           const c2 = promiseCards[2];
-          const tx2 = (-promMetrics.stepX + peekX) * (rem1 + rem2);
+          const tx2 = (-promMetrics.stepX + peekX) * (rem1 + rem2) + panX;
           const ty2 = peekY * (rem1 + rem2);
           const sc2 = 1 - 0.045 * (rem1 + rem2);
           const rot2 = 1.15 * (rem1 + rem2);
           const op2 = 1 - 0.24 * rem1 - 0.22 * rem2;
           c2.style.transform =
-            rem1 + rem2 <= 0.001
+            rem1 + rem2 <= 0.001 && Math.abs(panX) <= 0.1
               ? "translate3d(0, 0, 0)"
               : `translate3d(${tx2.toFixed(1)}px, ${ty2.toFixed(1)}px, 0) scale(${sc2.toFixed(3)}) rotate(${rot2.toFixed(2)}deg)`;
           c2.style.opacity = op2.toFixed(3);
@@ -424,43 +424,8 @@ export function SectionMotion() {
           if (promisePips[0]) promisePips[0].setAttribute("data-active", "true");
           if (promisePips[1]) promisePips[1].setAttribute("data-active", p1 > 0.45 ? "true" : "false");
           if (promisePips[2]) promisePips[2].setAttribute("data-active", p2 > 0.45 ? "true" : "false");
-        } else if (promBoxes.length === 3) {
-          // Non-desktop signature animation: 3D Folio Cascade + individual top neon line-draw + live progress HUD
-          const p1Reached = smooth((vh * 0.88 - (promBoxes[1].docTop - sy)) / (vh * 0.36));
-          const p2Reached = smooth((vh * 0.88 - (promBoxes[2].docTop - sy)) / (vh * 0.36));
-          const railP = clamp(0.14 + 0.43 * p1Reached + 0.43 * p2Reached);
-          if (promisesFill) promisesFill.style.transform = `scaleX(${railP.toFixed(4)})`;
-          if (promisesSpark) promisesSpark.style.left = `${(railP * 100).toFixed(2)}%`;
-
-          for (let i = 0; i < 3; i++) {
-            const card = promiseCards[i];
-            const box = promBoxes[i];
-            const topView = box.docTop - sy;
-            const cp = smooth((vh * 0.98 - topView) / (vh * 0.42));
-            const rem = 1 - cp;
-            const dir = i % 2 === 0 ? -1 : 1;
-
-            const tx = dir * rem * 32;
-            const ty = rem * 34;
-            const rx = rem * 12;
-            const ry = -dir * rem * 5.5;
-            const sc = 1 - rem * 0.075;
-
-            card.style.transform =
-              rem <= 0.002
-                ? "translate3d(0, 0, 0)"
-                : `perspective(1050px) translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
-            card.style.opacity = clamp(0.24 + cp * 0.76).toFixed(3);
-
-            // Neon top bar draws progressively across each Promise card as it rises into reading focus
-            const lineP = smooth((vh * 0.88 - topView) / (vh * 0.36));
-            card.style.setProperty("--line-p", lineP.toFixed(3));
-
-            if (promisePips[i]) {
-              const reached = i === 0 || (i === 1 ? p1Reached > 0.3 : p2Reached > 0.3);
-              promisePips[i].setAttribute("data-active", reached ? "true" : "false");
-            }
-          }
+        } else {
+          resetPromises();
         }
       }
     }
@@ -473,7 +438,8 @@ export function SectionMotion() {
       lastNow = now;
 
       const diff = targetY - smoothY;
-      if (reduced.matches || Math.abs(diff) < 0.08) {
+      // Track native touch momentum 1:1 on touch/compact screens so JS chase frames never stack lag
+      if (reduced.matches || !finePointer.matches || mobileGrid.matches || Math.abs(diff) < 0.08) {
         smoothY = targetY;
       } else {
         const k = 1 - Math.exp(-11 * dt);
