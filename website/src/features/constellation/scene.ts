@@ -695,10 +695,23 @@ export function startScene(el: SceneElements): (() => void) | null {
     observer.observe(stage);
   }
 
+  let lastResizeW = window.innerWidth || 1;
+  let lastResizeH = window.innerHeight || 1;
+  const onResize = () => {
+    const nw = window.innerWidth || 1;
+    const nh = window.innerHeight || 1;
+    if ((mobile.matches || !finePointer.matches) && Math.abs(nw - lastResizeW) < 2 && Math.abs(nh - lastResizeH) < 160) {
+      return;
+    }
+    lastResizeW = nw;
+    lastResizeH = nh;
+    resize();
+  };
+
   document.addEventListener("visibilitychange", onVisibility);
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("pointermove", onPointerMove, { passive: true });
-  window.addEventListener("resize", resize);
+  window.addEventListener("resize", onResize);
   motion.addEventListener("change", resize);
   mobile.addEventListener("change", resize);
   resize();
@@ -711,7 +724,7 @@ export function startScene(el: SceneElements): (() => void) | null {
     document.removeEventListener("visibilitychange", onVisibility);
     window.removeEventListener("scroll", onScroll);
     window.removeEventListener("pointermove", onPointerMove);
-    window.removeEventListener("resize", resize);
+    window.removeEventListener("resize", onResize);
     motion.removeEventListener("change", resize);
     mobile.removeEventListener("change", resize);
     setRootState(false);

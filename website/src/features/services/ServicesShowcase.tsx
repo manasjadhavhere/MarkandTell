@@ -7,14 +7,14 @@ import { REDUCED_QUERY } from "@/features/constellation/motionState";
 import "./services-showcase.css";
 
 const SERVICE_META = [
-  { image: "/cards/01-brand-strategy.webp", accent: "#7ea8ff", glow: "rgb(68 134 255 / 0.28)", glow2: "rgb(132 92 252 / 0.2)", soft: "rgb(82 134 245 / 0.16)", bgTint: "rgb(44 82 186 / 0.16)", score: "01" },
-  { image: "/cards/02-social-media.webp", accent: "#ff5c8a", glow: "rgb(246 46 108 / 0.28)", glow2: "rgb(168 48 218 / 0.2)", soft: "rgb(235 45 96 / 0.16)", bgTint: "rgb(164 24 72 / 0.17)", score: "02" },
-  { image: "/cards/03-creative-production.webp", accent: "#6aa8ff", glow: "rgb(56 140 255 / 0.28)", glow2: "rgb(246 176 54 / 0.18)", soft: "rgb(66 126 238 / 0.16)", bgTint: "rgb(32 76 176 / 0.16)", score: "03" },
-  { image: "/cards/04-performance-marketing.webp", accent: "#ffd15c", glow: "rgb(246 178 42 / 0.26)", glow2: "rgb(236 86 52 / 0.19)", soft: "rgb(240 176 48 / 0.15)", bgTint: "rgb(156 96 18 / 0.16)", score: "04" },
-  { image: "/cards/05-website-digital.webp", accent: "#67e8f9", glow: "rgb(38 208 242 / 0.26)", glow2: "rgb(118 82 248 / 0.2)", soft: "rgb(42 186 218 / 0.15)", bgTint: "rgb(18 112 148 / 0.16)", score: "05" },
-  { image: "/cards/06-seo.webp", accent: "#6ee7b7", glow: "rgb(36 212 152 / 0.26)", glow2: "rgb(22 148 202 / 0.2)", soft: "rgb(48 188 134 / 0.15)", bgTint: "rgb(16 118 86 / 0.16)", score: "06" },
-  { image: "/cards/07-email-automation.webp", accent: "#f0abfc", glow: "rgb(216 96 248 / 0.26)", glow2: "rgb(88 104 246 / 0.2)", soft: "rgb(198 106 232 / 0.15)", bgTint: "rgb(124 42 164 / 0.16)", score: "07" },
-  { image: "/cards/08-integrated-campaigns.webp", accent: "#fcd34d", glow: "rgb(246 186 52 / 0.26)", glow2: "rgb(234 88 118 / 0.19)", soft: "rgb(228 172 38 / 0.15)", bgTint: "rgb(148 98 20 / 0.16)", score: "08" },
+  { image: "/cards/01-brand-strategy.webp", mobImage: "/cards/mob/01-brand-strategy.webp", accent: "#7ea8ff", glow: "rgb(68 134 255 / 0.28)", glow2: "rgb(132 92 252 / 0.2)", soft: "rgb(82 134 245 / 0.16)", bgTint: "rgb(44 82 186 / 0.16)", score: "01" },
+  { image: "/cards/02-social-media.webp", mobImage: "/cards/mob/02-social-media.webp", accent: "#ff5c8a", glow: "rgb(246 46 108 / 0.28)", glow2: "rgb(168 48 218 / 0.2)", soft: "rgb(235 45 96 / 0.16)", bgTint: "rgb(164 24 72 / 0.17)", score: "02" },
+  { image: "/cards/03-creative-production.webp", mobImage: "/cards/mob/03-creative-production.webp", accent: "#6aa8ff", glow: "rgb(56 140 255 / 0.28)", glow2: "rgb(246 176 54 / 0.18)", soft: "rgb(66 126 238 / 0.16)", bgTint: "rgb(32 76 176 / 0.16)", score: "03" },
+  { image: "/cards/04-performance-marketing.webp", mobImage: "/cards/mob/04-performance-marketing.webp", accent: "#ffd15c", glow: "rgb(246 178 42 / 0.26)", glow2: "rgb(236 86 52 / 0.19)", soft: "rgb(240 176 48 / 0.15)", bgTint: "rgb(156 96 18 / 0.16)", score: "04" },
+  { image: "/cards/05-website-digital.webp", mobImage: "/cards/mob/05-website-digital.webp", accent: "#67e8f9", glow: "rgb(38 208 242 / 0.26)", glow2: "rgb(118 82 248 / 0.2)", soft: "rgb(42 186 218 / 0.15)", bgTint: "rgb(18 112 148 / 0.16)", score: "05" },
+  { image: "/cards/06-seo.webp", mobImage: "/cards/mob/06-seo.webp", accent: "#6ee7b7", glow: "rgb(36 212 152 / 0.26)", glow2: "rgb(22 148 202 / 0.2)", soft: "rgb(48 188 134 / 0.15)", bgTint: "rgb(16 118 86 / 0.16)", score: "06" },
+  { image: "/cards/07-email-automation.webp", mobImage: "/cards/mob/07-email-automation.webp", accent: "#f0abfc", glow: "rgb(216 96 248 / 0.26)", glow2: "rgb(88 104 246 / 0.2)", soft: "rgb(198 106 232 / 0.15)", bgTint: "rgb(124 42 164 / 0.16)", score: "07" },
+  { image: "/cards/08-integrated-campaigns.webp", mobImage: "/cards/mob/08-integrated-campaigns.webp", accent: "#fcd34d", glow: "rgb(246 186 52 / 0.26)", glow2: "rgb(234 88 118 / 0.19)", soft: "rgb(228 172 38 / 0.15)", bgTint: "rgb(148 98 20 / 0.16)", score: "08" },
 ];
 
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
@@ -92,7 +92,7 @@ export function ServicesShowcase() {
       stickyTop = parseFloat(getComputedStyle(sticky).top) || 0;
       maxScroll = Math.max(1, trackH - stickyH);
       stageW = sticky.clientWidth || window.innerWidth;
-      cardW = cardRefs.current[0]?.offsetWidth || 340;
+      cardW = cardRefs.current.find((c) => c && c.offsetWidth > 0)?.offsetWidth || 340;
     }
 
     function applyFrame(sy: number) {
@@ -176,44 +176,51 @@ export function ServicesShowcase() {
         if (!el) continue;
 
         if (isPhone) {
-          // Rotating GPU-cached curved title wheel layers around Let's Create
+          // Rotating GPU-cached curved title wheel layers around Let's Create (visibility + will-change culling = zero layout thrash)
           const wEl = wheelItemRefs.current[i];
           if (wEl) {
             if (absSlot > 1.38 || wEl.dataset.hiddenByFlip === "true") {
-              if (wEl.style.opacity !== "0") {
+              if (wEl.style.visibility !== "hidden") {
                 wEl.style.opacity = "0";
                 wEl.style.visibility = "hidden";
+                wEl.style.willChange = "auto";
               }
             } else {
               const wheelDeg = slot * 88;
               const wOp = absSlot < 0.95 ? 1 - absSlot * 0.14 : clamp((1.38 - absSlot) / 0.43) * 0.86;
-              if (wEl.style.visibility !== "visible") wEl.style.visibility = "visible";
+              if (wEl.style.visibility !== "visible") {
+                wEl.style.visibility = "visible";
+                wEl.style.willChange = "transform, opacity";
+              }
               wEl.style.opacity = wOp.toFixed(3);
               wEl.style.transform = `translateZ(0) rotate(${wheelDeg.toFixed(2)}deg)`;
             }
           }
 
-          // Mobile concave inner-cylinder barrel (cull offscreen cards cleanly)
-          if (absSlot > 1.85) {
-            if (el.style.opacity !== "0") {
+          // Mobile concave barrel (free offscreen GPU layers via visibility:hidden + will-change:auto)
+          if (absSlot > 1.8) {
+            if (el.style.visibility !== "hidden") {
               el.style.opacity = "0";
               el.style.visibility = "hidden";
               el.style.pointerEvents = "none";
+              el.style.willChange = "auto";
             }
             continue;
           }
 
-          if (el.style.visibility !== "visible") el.style.visibility = "visible";
-          const angle = Math.max(-52, Math.min(52, -slot * 40));
+          if (el.style.visibility !== "visible") {
+            el.style.visibility = "visible";
+            el.style.willChange = "transform, opacity";
+          }
+          const angle = Math.max(-40, Math.min(40, -slot * 32));
           const tx = slot * mobStepX;
-          const tz = Math.min(72, absSlot * 48) - 24;
-          const sc = 1 + Math.min(0.06, absSlot * 0.04);
-          const op = absSlot < 1.25 ? 1 - absSlot * 0.28 : clamp((1.85 - absSlot) / 0.6) * 0.65;
+          const sc = 1 - Math.min(0.05, absSlot * 0.03);
+          const op = absSlot < 1.25 ? 1 - absSlot * 0.24 : clamp((1.8 - absSlot) / 0.55) * 0.68;
 
           el.style.transform =
             absSlot <= 0.005
-              ? "translate3d(0, 0, -24px) scale(1)"
-              : `translate3d(${tx.toFixed(1)}px, 0, ${tz.toFixed(1)}px) rotateY(${angle.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+              ? "translate3d(0, 0, 0) scale(1)"
+              : `translate3d(${tx.toFixed(1)}px, 0, 0) rotateY(${angle.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
           el.style.opacity = op.toFixed(3);
           const nextZ = String(Math.round(40 - absSlot * 10));
           if (el.style.zIndex !== nextZ) el.style.zIndex = nextZ;
@@ -224,13 +231,18 @@ export function ServicesShowcase() {
 
         // Desktop non-overlapping 5-card horizontal showcase (constant gap at all scroll fractions, zero overlap glitches!)
         if (absSlot > 2.75) {
-          if (el.style.opacity !== "0") {
+          if (el.style.visibility !== "hidden") {
             el.style.opacity = "0";
+            el.style.visibility = "hidden";
             el.style.pointerEvents = "none";
-            const parkDist = innerStep + 1.8 * outerStep;
-            el.style.transform = `translate3d(${(Math.sign(slot) * parkDist).toFixed(1)}px, 0, 0) scale(0.64)`;
+            el.style.willChange = "auto";
           }
           continue;
+        }
+
+        if (el.style.visibility !== "visible") {
+          el.style.visibility = "visible";
+          el.style.willChange = "transform, opacity";
         }
 
         const dist = absSlot <= 1 ? absSlot * innerStep : innerStep + (absSlot - 1) * outerStep;
@@ -275,7 +287,17 @@ export function ServicesShowcase() {
       }
     };
 
+    let lastResizeW = window.innerWidth || 1;
+    let lastResizeH = window.innerHeight || 1;
     const onResize = () => {
+      const nw = window.innerWidth || 1;
+      const nh = window.innerHeight || 1;
+      // Ignore mobile browser URL-bar height-only resize storms during scroll
+      if ((!finePointer.matches || nw <= 960) && Math.abs(nw - lastResizeW) < 2 && Math.abs(nh - lastResizeH) < 160) {
+        return;
+      }
+      lastResizeW = nw;
+      lastResizeH = nh;
       measure();
       smoothY = window.scrollY || 0;
       applyFrame(smoothY);
@@ -284,11 +306,20 @@ export function ServicesShowcase() {
     measure();
     applyFrame(smoothY);
 
+    // Warm remaining lazy card images after initial paint using native srcSet selection
+    const idleTimer = window.setTimeout(() => {
+      for (let i = 2; i < cardRefs.current.length; i++) {
+        const img = cardRefs.current[i]?.querySelector<HTMLImageElement>("img[loading='lazy']");
+        if (img) img.loading = "eager";
+      }
+    }, 650);
+
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", onResize);
     reduced.addEventListener("change", onResize);
 
     return () => {
+      window.clearTimeout(idleTimer);
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", onResize);
@@ -391,15 +422,18 @@ export function ServicesShowcase() {
                         <div className="srv-flip-inner">
                           {/* Front Face: Coverflow poster */}
                           <div className="srv-face srv-front">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={meta.image}
-                              alt=""
-                              aria-hidden="true"
-                              className="srv-img"
-                              loading={idx < 3 ? "eager" : "lazy"}
-                              decoding="async"
-                            />
+                            <picture>
+                              <source media="(max-width: 680px)" srcSet={meta.mobImage} type="image/webp" />
+                              <img
+                                src={meta.image}
+                                alt=""
+                                aria-hidden="true"
+                                className="srv-img"
+                                loading={idx < 2 ? "eager" : "lazy"}
+                                fetchPriority={idx === 0 ? "high" : undefined}
+                                decoding="async"
+                              />
+                            </picture>
                             <div className="srv-shade" aria-hidden="true" />
 
                             <div className="srv-top-bar">

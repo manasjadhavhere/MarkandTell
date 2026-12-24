@@ -17,16 +17,17 @@ const DISCIPLINE_CARDS: {
   badge: string;
   theme: "periwinkle" | "lime" | "coral" | "amber" | "aqua" | "emerald" | "orchid" | "gold";
   image: string;
+  mobImage: string;
 }[] = [
-  { badge: "01 · Strategy", theme: "periwinkle", image: "/cards/01-brand-strategy.webp" },
-  { badge: "02 · Social", theme: "lime", image: "/cards/02-social-media.webp" },
-  { badge: "03 · Creative", theme: "coral", image: "/cards/03-creative-production.webp" },
-  { badge: "04 · Growth", theme: "amber", image: "/cards/04-performance-marketing.webp" },
-  { badge: "05 · Digital", theme: "aqua", image: "/cards/05-website-digital.webp" },
-  { badge: "06 · Search", theme: "emerald", image: "/cards/06-seo.webp" },
-  { badge: "07 · Automation", theme: "orchid", image: "/cards/07-email-automation.webp" },
-  { badge: "08 · Campaigns", theme: "gold", image: "/cards/08-integrated-campaigns.webp" },
-  ];
+  { badge: "01 · Strategy", theme: "periwinkle", image: "/cards/01-brand-strategy.webp", mobImage: "/cards/mob/01-brand-strategy.webp" },
+  { badge: "02 · Social", theme: "lime", image: "/cards/02-social-media.webp", mobImage: "/cards/mob/02-social-media.webp" },
+  { badge: "03 · Creative", theme: "coral", image: "/cards/03-creative-production.webp", mobImage: "/cards/mob/03-creative-production.webp" },
+  { badge: "04 · Growth", theme: "amber", image: "/cards/04-performance-marketing.webp", mobImage: "/cards/mob/04-performance-marketing.webp" },
+  { badge: "05 · Digital", theme: "aqua", image: "/cards/05-website-digital.webp", mobImage: "/cards/mob/05-website-digital.webp" },
+  { badge: "06 · Search", theme: "emerald", image: "/cards/06-seo.webp", mobImage: "/cards/mob/06-seo.webp" },
+  { badge: "07 · Automation", theme: "orchid", image: "/cards/07-email-automation.webp", mobImage: "/cards/mob/07-email-automation.webp" },
+  { badge: "08 · Campaigns", theme: "gold", image: "/cards/08-integrated-campaigns.webp", mobImage: "/cards/mob/08-integrated-campaigns.webp" },
+];
 
 export function HomeDisciplinesAndPromise() {
   return (
@@ -53,6 +54,7 @@ export function HomeDisciplinesAndPromise() {
                     key={service.slug}
                     className="cn-ring-item"
                     data-discipline-card={index}
+                    data-center={index === 0 ? "true" : "false"}
                     data-theme={meta.theme}
                   >
                     <div className="cn-flip-card" data-flip-card>
@@ -60,15 +62,17 @@ export function HomeDisciplinesAndPromise() {
                         {/* Front face: Collector notch + full-bleed vector-3D art */}
                         <div className="cn-flip-face cn-flip-front">
                           <span className="cn-notch-tab">{meta.badge}</span>
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={meta.image}
-                            alt=""
-                            aria-hidden="true"
-                            className="cn-collector-art"
-                            loading={index < 3 ? "eager" : "lazy"}
-                            decoding="async"
-                          />
+                          <picture>
+                            <source media="(max-width: 680px)" srcSet={meta.mobImage} type="image/webp" />
+                            <img
+                              src={meta.image}
+                              alt=""
+                              aria-hidden="true"
+                              className="cn-collector-art"
+                              loading={index < 2 ? "eager" : "lazy"}
+                              decoding="async"
+                            />
+                          </picture>
                           <div className="cn-collector-shade" aria-hidden="true" />
                           <div className="cn-collector-copy">
                             <h3>{service.name}</h3>

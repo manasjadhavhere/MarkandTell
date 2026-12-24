@@ -412,10 +412,24 @@ export function MotionEngine() {
       applyScrollTargets(smoothY);
     }
 
+    let lastResizeW = window.innerWidth || 1;
+    let lastResizeH = window.innerHeight || 1;
+    const onResize = () => {
+      const nw = window.innerWidth || 1;
+      const nh = window.innerHeight || 1;
+      // Ignore mobile browser URL-bar height-only resize storms during scroll
+      if ((!finePointer.matches || nw <= 960) && Math.abs(nw - lastResizeW) < 2 && Math.abs(nh - lastResizeH) < 160) {
+        return;
+      }
+      lastResizeW = nw;
+      lastResizeH = nh;
+      setup();
+    };
+
     setup();
 
     window.addEventListener("scroll", scheduleScroll, { passive: true });
-    window.addEventListener("resize", setup);
+    window.addEventListener("resize", onResize);
     reduced.addEventListener("change", setup);
     compactViewport.addEventListener("change", setup);
     desktopLayout.addEventListener("change", setup);
@@ -428,7 +442,7 @@ export function MotionEngine() {
       clearTouchCards();
       clearCards3D();
       window.removeEventListener("scroll", scheduleScroll);
-      window.removeEventListener("resize", setup);
+      window.removeEventListener("resize", onResize);
       reduced.removeEventListener("change", setup);
       compactViewport.removeEventListener("change", setup);
       desktopLayout.removeEventListener("change", setup);

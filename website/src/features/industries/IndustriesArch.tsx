@@ -232,7 +232,16 @@ export function IndustriesArch() {
       }
     };
 
+    let lastResizeW = window.innerWidth || 1;
+    let lastResizeH = window.innerHeight || 1;
     const onResize = () => {
+      const nw = window.innerWidth || 1;
+      const nh = window.innerHeight || 1;
+      if ((!finePointer.matches || nw <= 960) && Math.abs(nw - lastResizeW) < 2 && Math.abs(nh - lastResizeH) < 160) {
+        return;
+      }
+      lastResizeW = nw;
+      lastResizeH = nh;
       measure();
       smoothY = window.scrollY || 0;
       applyFrame(smoothY);

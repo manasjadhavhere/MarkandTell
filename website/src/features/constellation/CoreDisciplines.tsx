@@ -42,7 +42,7 @@ export function CoreDisciplines() {
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
   const [activeIdx, setActiveIdx] = useState(1);
   const [isPaused, setIsPaused] = useState(false);
-  const [inView, setInView] = useState(true);
+  const [inView, setInView] = useState(false);
   const [flippedIdx, setFlippedIdx] = useState<number | null>(null);
 
   useEffect(() => {
@@ -52,7 +52,7 @@ export function CoreDisciplines() {
       (entries) => {
         for (const e of entries) setInView(e.isIntersecting);
       },
-      { rootMargin: "150px 0px" },
+      { rootMargin: "220px 0px" },
     );
     io.observe(el);
     return () => io.disconnect();
@@ -139,11 +139,10 @@ export function CoreDisciplines() {
                           }}
                           className="cn-core-video"
                           src={card.video}
-                          autoPlay
                           loop
                           muted
                           playsInline
-                          preload="metadata"
+                          preload="none"
                           aria-hidden="true"
                         />
                         <div className="cn-core-video-scrim" aria-hidden="true" />

@@ -164,8 +164,9 @@ export function SectionMotion() {
         if (discMetrics.isSticky) {
           for (let i = 2; i < disciplineCards.length; i++) {
             disciplineCards[i].style.opacity = "0";
+            disciplineCards[i].style.visibility = "hidden";
             disciplineCards[i].style.pointerEvents = "none";
-            disciplineCards[i].style.transform = "translate3d(0, 0, -400px) scale(0.8)";
+            disciplineCards[i].style.willChange = "auto";
           }
         }
       }
@@ -298,22 +299,24 @@ export function SectionMotion() {
           const sw = discMetrics.gridWidth || window.innerWidth;
           const isPhone = sw <= 640;
           const isTablet = sw > 640 && sw <= 1024;
-          const stepDeg = isPhone ? 32 : isTablet ? 24 : 21;
+          const cullDist = isPhone ? 1.75 : 2.35;
+          const stepDeg = isPhone ? 28 : isTablet ? 24 : 21;
           const radiusX = isPhone ? sw * 0.62 : isTablet ? sw * 0.51 : Math.min(690, sw * 0.49);
-          const spreadX = isPhone ? sw * 0.09 : isTablet ? sw * 0.075 : Math.min(130, sw * 0.092);
-          const depthZ = isPhone ? 380 : isTablet ? 360 : 380;
-          const wingSetbackZ = isPhone ? 56 : 22;
+          const spreadX = isPhone ? sw * 0.085 : isTablet ? sw * 0.075 : Math.min(130, sw * 0.092);
+          const depthZ = isPhone ? 0 : isTablet ? 340 : 380;
+          const wingSetbackZ = isPhone ? 0 : 22;
 
           for (let i = 0; i < count; i++) {
             const item = disciplineCards[i];
             const slot = i - activeFloat;
             const absSlot = Math.abs(slot);
 
-            if (absSlot > 2.4) {
-              if (item.style.opacity !== "0") {
+            if (absSlot > cullDist) {
+              if (item.style.visibility !== "hidden") {
                 item.style.opacity = "0";
+                item.style.visibility = "hidden";
                 item.style.pointerEvents = "none";
-                item.style.transform = "translate3d(0, 0, -400px) scale(0.8)";
+                item.style.willChange = "auto";
               }
               if (flipCards[i]?.classList.contains("is-flipped")) {
                 flipCards[i].classList.remove("is-flipped");
@@ -321,30 +324,50 @@ export function SectionMotion() {
               continue;
             }
 
+            if (item.style.visibility !== "visible") {
+              item.style.visibility = "visible";
+              item.style.willChange = "transform, opacity";
+            }
+
             const angleDeg = Math.max(-52, Math.min(52, slot * stepDeg));
             const rad = (angleDeg * Math.PI) / 180;
             const tx = Math.sin(rad) * radiusX + slot * spreadX;
-            const tz = (Math.cos(rad) - 1) * depthZ - Math.min(1, absSlot) * wingSetbackZ;
-            const ry = Math.max(-32, Math.min(32, slot * (stepDeg * 0.72)));
-            const sc = 1 - Math.min(0.12, absSlot * 0.038);
 
-            const op =
-              absSlot < 1.3
-                ? 1 - absSlot * 0.1
-                : clamp((2.35 - absSlot) / 1.05) * 0.86;
+            if (isPhone) {
+              // Lightweight GPU transform on phones (avoids deep 3D Z-sorting stalls)
+              const sc = 1 - Math.min(0.16, absSlot * 0.11);
+              const op = absSlot < 1.15 ? 1 - absSlot * 0.2 : clamp((cullDist - absSlot) / 0.6) * 0.78;
+              item.style.transform =
+                absSlot <= 0.004
+                  ? "translate3d(0, 0, 0) scale(1)"
+                  : `translate3d(${tx.toFixed(1)}px, 0px, 0px) scale(${sc.toFixed(3)})`;
+              item.style.opacity = op.toFixed(3);
+              const nextZ = String(Math.round(50 - absSlot * 10));
+              if (item.style.zIndex !== nextZ) item.style.zIndex = nextZ;
+              const nextPtr = op > 0.2 ? "auto" : "none";
+              if (item.style.pointerEvents !== nextPtr) item.style.pointerEvents = nextPtr;
+            } else {
+              const tz = (Math.cos(rad) - 1) * depthZ - Math.min(1, absSlot) * wingSetbackZ;
+              const ry = Math.max(-32, Math.min(32, slot * (stepDeg * 0.72)));
+              const sc = 1 - Math.min(0.12, absSlot * 0.038);
+              const op =
+                absSlot < 1.3
+                  ? 1 - absSlot * 0.1
+                  : clamp((2.35 - absSlot) / 1.05) * 0.86;
 
-            item.style.transform =
-              absSlot <= 0.004
-                ? "translate3d(0, 0, 0)"
-                : `translate3d(${tx.toFixed(1)}px, 0px, ${tz.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
-            item.style.opacity = op.toFixed(3);
+              item.style.transform =
+                absSlot <= 0.004
+                  ? "translate3d(0, 0, 0)"
+                  : `translate3d(${tx.toFixed(1)}px, 0px, ${tz.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+              item.style.opacity = op.toFixed(3);
 
-            const nextZ = String(Math.round(50 - absSlot * 10));
-            if (item.style.zIndex !== nextZ) item.style.zIndex = nextZ;
-            const nextPtr = op > 0.18 ? "auto" : "none";
-            if (item.style.pointerEvents !== nextPtr) item.style.pointerEvents = nextPtr;
+              const nextZ = String(Math.round(50 - absSlot * 10));
+              if (item.style.zIndex !== nextZ) item.style.zIndex = nextZ;
+              const nextPtr = op > 0.18 ? "auto" : "none";
+              if (item.style.pointerEvents !== nextPtr) item.style.pointerEvents = nextPtr;
+            }
 
-            if (absSlot > 2.25 && flipCards[i]?.classList.contains("is-flipped")) {
+            if (absSlot > 1.7 && flipCards[i]?.classList.contains("is-flipped")) {
               flipCards[i].classList.remove("is-flipped");
             }
           }
@@ -352,6 +375,9 @@ export function SectionMotion() {
           const activeIdx = Math.max(0, Math.min(count - 1, Math.round(activeFloat)));
           if (activeIdx !== lastActiveRingIdx) {
             lastActiveRingIdx = activeIdx;
+            for (let d = 0; d < count; d++) {
+              disciplineCards[d].setAttribute("data-center", d === activeIdx ? "true" : "false");
+            }
             for (let d = 0; d < ringDots.length; d++) {
               ringDots[d].setAttribute("data-active", d === activeIdx ? "true" : "false");
             }
@@ -456,7 +482,17 @@ export function SectionMotion() {
       }
     };
 
+    let lastResizeW = window.innerWidth || 1;
+    let lastResizeH = window.innerHeight || 1;
     const onResize = () => {
+      const nw = window.innerWidth || 1;
+      const nh = window.innerHeight || 1;
+      // Ignore mobile browser URL-bar height-only resize storms during scroll
+      if ((!finePointer.matches || nw <= 960) && Math.abs(nw - lastResizeW) < 2 && Math.abs(nh - lastResizeH) < 160) {
+        return;
+      }
+      lastResizeW = nw;
+      lastResizeH = nh;
       measure();
       smoothY = window.scrollY || 0;
       applyFrame(smoothY);
@@ -480,6 +516,18 @@ export function SectionMotion() {
     measure();
     applyFrame(smoothY);
 
+    // Warm remaining lazy card images after initial paint so scrolling into Services has zero decode spike
+    const warmTimer = window.setTimeout(() => {
+      for (let i = 2; i < disciplineCards.length; i++) {
+        const img = disciplineCards[i]?.querySelector<HTMLImageElement>("img[loading='lazy']");
+        if (img) img.loading = "eager";
+      }
+      for (let i = 1; i < promiseCards.length; i++) {
+        const img = promiseCards[i]?.querySelector<HTMLImageElement>("img[loading='lazy']");
+        if (img) img.loading = "eager";
+      }
+    }, 900);
+
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", onResize);
     reduced.addEventListener("change", onResize);
@@ -487,6 +535,7 @@ export function SectionMotion() {
     mobileGrid.addEventListener("change", onResize);
 
     return () => {
+      window.clearTimeout(warmTimer);
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", onResize);

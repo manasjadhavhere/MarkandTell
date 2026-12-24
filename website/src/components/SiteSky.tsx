@@ -86,6 +86,7 @@ export function SiteSky() {
     let height = 1;
     let frame = 0;
     let lastFrame = 0;
+    let lastScrollTime = 0;
     let elapsed = 0;
     let smoothScroll = window.scrollY || 0;
     let targetPx = 0;
@@ -187,9 +188,16 @@ export function SiteSky() {
         return;
       }
 
+      // Pause canvas redraws while actively scrolling on phones (retains painted stars with 0ms scroll CPU/GPU cost)
+      if (mobile.matches && lastScrollTime && now - lastScrollTime < 140) {
+        lastFrame = now;
+        frame = requestAnimationFrame(tick);
+        return;
+      }
+
       const scrollDiff = Math.abs((window.scrollY || 0) - smoothScroll);
-      // Keep mobile light (~24fps) instead of competing with 60/120Hz scroll choreography
-      const minInterval = mobile.matches ? 42 : scrollDiff > 1.5 ? 16 : 24;
+      // Keep mobile light (~20fps idle) instead of competing with 60/120Hz scroll choreography
+      const minInterval = mobile.matches ? 48 : scrollDiff > 1.5 ? 16 : 24;
       if (lastFrame && now - lastFrame < minInterval) {
         frame = requestAnimationFrame(tick);
         return;
@@ -208,10 +216,16 @@ export function SiteSky() {
       }
     }
 
-    function resize() {
-      width = window.innerWidth || 1;
-      height = window.innerHeight || 1;
-      const dpr = Math.min(devicePixelRatio || 1, mobile.matches ? 1.15 : 1.35);
+    function resize(force = false) {
+      const nextW = window.innerWidth || 1;
+      const nextH = window.innerHeight || 1;
+      // Ignore mobile browser URL-bar height-only resize storms during scroll
+      if (!force && mobile.matches && Math.abs(nextW - width) < 2 && Math.abs(nextH - height) < 160) {
+        return;
+      }
+      width = nextW;
+      height = nextH;
+      const dpr = Math.min(devicePixelRatio || 1, mobile.matches ? 1 : 1.35);
       canvas!.width = Math.round(width * dpr);
       canvas!.height = Math.round(height * dpr);
       ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -233,7 +247,10 @@ export function SiteSky() {
       wake();
     }
 
+    const onResize = () => resize(false);
+    const onMediaChange = () => resize(true);
     const onScroll = () => {
+      lastScrollTime = performance.now();
       if (reduced.matches) {
         smoothScroll = window.scrollY || 0;
         draw(0.016);
@@ -251,22 +268,22 @@ export function SiteSky() {
       wake();
     };
 
-    resize();
-    window.addEventListener("resize", resize);
+    resize(true);
+    window.addEventListener("resize", onResize);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("pointermove", onPointerMove, { passive: true });
-    reduced.addEventListener("change", resize);
-    mobile.addEventListener("change", resize);
+    reduced.addEventListener("change", onMediaChange);
+    mobile.addEventListener("change", onMediaChange);
     document.addEventListener("visibilitychange", onVisibility);
 
     return () => {
       disposed = true;
       cancelAnimationFrame(frame);
-      window.removeEventListener("resize", resize);
+      window.removeEventListener("resize", onResize);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("pointermove", onPointerMove);
-      reduced.removeEventListener("change", resize);
-      mobile.removeEventListener("change", resize);
+      reduced.removeEventListener("change", onMediaChange);
+      mobile.removeEventListener("change", onMediaChange);
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);

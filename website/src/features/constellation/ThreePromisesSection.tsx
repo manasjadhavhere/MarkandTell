@@ -6,10 +6,11 @@ const PROMISE_CARDS: {
   badge: string;
   theme: "lime" | "coral" | "amber";
   image: string;
+  mobImage: string;
 }[] = [
-  { badge: "01 · Build", theme: "lime", image: "/cards/brand_philosophy/we-build.webp" },
-  { badge: "02 · Grow", theme: "coral", image: "/cards/brand_philosophy/you-grow.webp" },
-  { badge: "03 · Notice", theme: "amber", image: "/cards/brand_philosophy/they-notice.webp" },
+  { badge: "01 · Build", theme: "lime", image: "/cards/brand_philosophy/we-build.webp", mobImage: "/cards/brand_philosophy/mob/we-build.webp" },
+  { badge: "02 · Grow", theme: "coral", image: "/cards/brand_philosophy/you-grow.webp", mobImage: "/cards/brand_philosophy/mob/you-grow.webp" },
+  { badge: "03 · Notice", theme: "amber", image: "/cards/brand_philosophy/they-notice.webp", mobImage: "/cards/brand_philosophy/mob/they-notice.webp" },
 ];
 
 type ThreePromisesProps = {
@@ -88,15 +89,17 @@ export function ThreePromisesSection({ variant = "home" }: ThreePromisesProps) {
                         {/* Front: Full-bleed collector illustration + Promise title */}
                         <div className="cn-flip-face cn-flip-front">
                           <span className="cn-notch-tab">{meta.badge}</span>
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={meta.image}
-                            alt=""
-                            aria-hidden="true"
-                            className="cn-collector-art"
-                            loading="eager"
-                            decoding="async"
-                          />
+                          <picture>
+                            <source media="(max-width: 680px)" srcSet={meta.mobImage} type="image/webp" />
+                            <img
+                              src={meta.image}
+                              alt=""
+                              aria-hidden="true"
+                              className="cn-collector-art"
+                              loading={idx === 0 ? "eager" : "lazy"}
+                              decoding="async"
+                            />
+                          </picture>
                           <div className="cn-collector-shade" aria-hidden="true" />
                           <div className="cn-collector-copy">
                             <h3 className={idx === 1 ? "gradient-cool" : "gradient-warm"}>

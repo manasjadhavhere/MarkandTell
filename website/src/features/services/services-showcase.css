@@ -140,8 +140,13 @@
   width: var(--srv-card-w);
   height: var(--srv-card-h);
   perspective: 1200px;
-  will-change: transform, opacity;
   cursor: pointer;
+}
+
+.srv-card-slot:nth-child(n + 3) {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .srv-flip-inner {
@@ -157,7 +162,8 @@
 }
 
 .srv-card-slot[data-center="false"] .srv-back {
-  display: none;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .srv-card-slot[data-flipped="true"] .srv-flip-inner {
@@ -610,7 +616,11 @@
     height: 100%;
     overflow: visible;
     transform-origin: 50% 50%;
-    will-change: transform, opacity;
+  }
+
+  .srv-mob-wheel-item:nth-child(n + 3) {
+    opacity: 0;
+    visibility: hidden;
   }
 
   .srv-mob-wheel-item text {
