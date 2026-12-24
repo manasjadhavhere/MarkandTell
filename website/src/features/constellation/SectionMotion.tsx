@@ -71,8 +71,10 @@ export function SectionMotion() {
 
     let raf = 0;
     let lastNow = 0;
+    let lastInputAt = 0;
     let smoothY = window.scrollY || 0;
     let vh = window.innerHeight || 900;
+    let ringCardW = 246;
     let stackBoxes: CardBox[] = [];
     let stackStickyTop = 96;
     let discMetrics: TrackMetrics | null = null;
@@ -102,6 +104,7 @@ export function SectionMotion() {
       }
       for (const fc of flipCards) {
         fc.classList.remove("is-flipped");
+        fc.removeAttribute("data-flip-ready");
       }
     }
 
@@ -149,6 +152,7 @@ export function SectionMotion() {
         const trackRect = disciplinesTrack.getBoundingClientRect();
         const gRect = disciplineGrid.getBoundingClientRect();
         const stickyCS = getComputedStyle(disciplinesSticky);
+        ringCardW = disciplineCards.find((c) => c.offsetWidth > 0)?.offsetWidth || 246;
         discMetrics = {
           trackTop: trackRect.top + scrollNow,
           trackHeight: disciplinesTrack.offsetHeight,
@@ -297,14 +301,15 @@ export function SectionMotion() {
           }
 
           const sw = discMetrics.gridWidth || window.innerWidth;
+          const isNonDesktop = sw <= 960;
           const isPhone = sw <= 640;
-          const isTablet = sw > 640 && sw <= 1024;
-          const cullDist = isPhone ? 1.75 : 2.35;
-          const stepDeg = isPhone ? 28 : isTablet ? 24 : 21;
-          const radiusX = isPhone ? sw * 0.62 : isTablet ? sw * 0.51 : Math.min(690, sw * 0.49);
-          const spreadX = isPhone ? sw * 0.085 : isTablet ? sw * 0.075 : Math.min(130, sw * 0.092);
-          const depthZ = isPhone ? 0 : isTablet ? 340 : 380;
-          const wingSetbackZ = isPhone ? 0 : 22;
+          const cullDist = isPhone ? 1.65 : isNonDesktop ? 2.05 : 2.35;
+          const stepDeg = 21;
+          const radiusX = Math.min(690, sw * 0.49);
+          const spreadX = Math.min(130, sw * 0.092);
+          const depthZ = 380;
+          const wingSetbackZ = 22;
+          const flatStep = ringCardW + (isPhone ? 14 : 20);
 
           for (let i = 0; i < count; i++) {
             const item = disciplineCards[i];
@@ -318,8 +323,9 @@ export function SectionMotion() {
                 item.style.pointerEvents = "none";
                 item.style.willChange = "auto";
               }
-              if (flipCards[i]?.classList.contains("is-flipped")) {
+              if (flipCards[i]?.classList.contains("is-flipped") || flipCards[i]?.hasAttribute("data-flip-ready")) {
                 flipCards[i].classList.remove("is-flipped");
+                flipCards[i].removeAttribute("data-flip-ready");
               }
               continue;
             }
@@ -329,14 +335,11 @@ export function SectionMotion() {
               item.style.willChange = "transform, opacity";
             }
 
-            const angleDeg = Math.max(-52, Math.min(52, slot * stepDeg));
-            const rad = (angleDeg * Math.PI) / 180;
-            const tx = Math.sin(rad) * radiusX + slot * spreadX;
-
-            if (isPhone) {
-              // Lightweight GPU transform on phones (avoids deep 3D Z-sorting stalls)
-              const sc = 1 - Math.min(0.16, absSlot * 0.11);
-              const op = absSlot < 1.15 ? 1 - absSlot * 0.2 : clamp((cullDist - absSlot) / 0.6) * 0.78;
+            if (isNonDesktop) {
+              // Non-overlapping pure 2D GPU strip on phones & tablets (zero iOS WebKit 3D tile ghosting!)
+              const tx = slot * flatStep;
+              const sc = 1 - Math.min(0.11, absSlot * 0.075);
+              const op = absSlot <= 1 ? 1 - absSlot * 0.2 : clamp((cullDist - absSlot) / Math.max(0.4, cullDist - 1)) * 0.8;
               item.style.transform =
                 absSlot <= 0.004
                   ? "translate3d(0, 0, 0) scale(1)"
@@ -347,6 +350,9 @@ export function SectionMotion() {
               const nextPtr = op > 0.2 ? "auto" : "none";
               if (item.style.pointerEvents !== nextPtr) item.style.pointerEvents = nextPtr;
             } else {
+              const angleDeg = Math.max(-52, Math.min(52, slot * stepDeg));
+              const rad = (angleDeg * Math.PI) / 180;
+              const tx = Math.sin(rad) * radiusX + slot * spreadX;
               const tz = (Math.cos(rad) - 1) * depthZ - Math.min(1, absSlot) * wingSetbackZ;
               const ry = Math.max(-32, Math.min(32, slot * (stepDeg * 0.72)));
               const sc = 1 - Math.min(0.12, absSlot * 0.038);
@@ -367,8 +373,9 @@ export function SectionMotion() {
               if (item.style.pointerEvents !== nextPtr) item.style.pointerEvents = nextPtr;
             }
 
-            if (absSlot > 1.7 && flipCards[i]?.classList.contains("is-flipped")) {
+            if (absSlot > 1.55 && (flipCards[i]?.classList.contains("is-flipped") || flipCards[i]?.hasAttribute("data-flip-ready"))) {
               flipCards[i].classList.remove("is-flipped");
+              flipCards[i].removeAttribute("data-flip-ready");
             }
           }
 
@@ -422,12 +429,14 @@ export function SectionMotion() {
           const tx1 = (-promMetrics.stepX + peekX) * rem1 + panX;
           const ty1 = peekY * rem1;
           const sc1 = 1 - 0.045 * rem1;
-          const rot1 = 1.15 * rem1;
+          const rot1 = desktop.matches ? 1.15 * rem1 : 0;
           const op1 = 1 - 0.22 * rem1;
           c1.style.transform =
             rem1 <= 0.001 && Math.abs(panX) <= 0.1
               ? "translate3d(0, 0, 0)"
-              : `translate3d(${tx1.toFixed(1)}px, ${ty1.toFixed(1)}px, 0) scale(${sc1.toFixed(3)}) rotate(${rot1.toFixed(2)}deg)`;
+              : rot1 === 0
+                ? `translate3d(${tx1.toFixed(1)}px, ${ty1.toFixed(1)}px, 0) scale(${sc1.toFixed(3)})`
+                : `translate3d(${tx1.toFixed(1)}px, ${ty1.toFixed(1)}px, 0) scale(${sc1.toFixed(3)}) rotate(${rot1.toFixed(2)}deg)`;
           c1.style.opacity = op1.toFixed(3);
           c1.style.setProperty("--line-p", p1.toFixed(3));
 
@@ -435,12 +444,14 @@ export function SectionMotion() {
           const tx2 = (-promMetrics.stepX + peekX) * (rem1 + rem2) + panX;
           const ty2 = peekY * (rem1 + rem2);
           const sc2 = 1 - 0.045 * (rem1 + rem2);
-          const rot2 = 1.15 * (rem1 + rem2);
+          const rot2 = desktop.matches ? 1.15 * (rem1 + rem2) : 0;
           const op2 = 1 - 0.24 * rem1 - 0.22 * rem2;
           c2.style.transform =
             rem1 + rem2 <= 0.001 && Math.abs(panX) <= 0.1
               ? "translate3d(0, 0, 0)"
-              : `translate3d(${tx2.toFixed(1)}px, ${ty2.toFixed(1)}px, 0) scale(${sc2.toFixed(3)}) rotate(${rot2.toFixed(2)}deg)`;
+              : rot2 === 0
+                ? `translate3d(${tx2.toFixed(1)}px, ${ty2.toFixed(1)}px, 0) scale(${sc2.toFixed(3)})`
+                : `translate3d(${tx2.toFixed(1)}px, ${ty2.toFixed(1)}px, 0) scale(${sc2.toFixed(3)}) rotate(${rot2.toFixed(2)}deg)`;
           c2.style.opacity = op2.toFixed(3);
           c2.style.setProperty("--line-p", p2.toFixed(3));
 
@@ -464,11 +475,13 @@ export function SectionMotion() {
       lastNow = now;
 
       const diff = targetY - smoothY;
-      // Track native touch momentum 1:1 on touch/compact screens so JS chase frames never stack lag
-      if (reduced.matches || !finePointer.matches || mobileGrid.matches || Math.abs(diff) < 0.08) {
+      // Smooth 60fps sub-pixel interpolation across iOS Safari's quantized scroll bursts
+      const rate = !finePointer.matches || mobileGrid.matches ? 24 : 11;
+      const stillGesturing = now - lastInputAt < 160;
+      if (reduced.matches || (Math.abs(diff) < 0.08 && !stillGesturing)) {
         smoothY = targetY;
       } else {
-        const k = 1 - Math.exp(-11 * dt);
+        const k = 1 - Math.exp(-rate * dt);
         smoothY += diff * k;
         raf = requestAnimationFrame(step);
       }
@@ -476,8 +489,9 @@ export function SectionMotion() {
     }
 
     const schedule = () => {
+      lastInputAt = performance.now();
       if (!raf && !document.hidden) {
-        lastNow = performance.now();
+        lastNow = lastInputAt;
         raf = requestAnimationFrame(step);
       }
     };
@@ -505,8 +519,13 @@ export function SectionMotion() {
         if ((e.target as HTMLElement | null)?.closest("a")) return;
         const willFlip = !fc.classList.contains("is-flipped");
         for (const other of flipCards) {
-          if (other !== fc) other.classList.remove("is-flipped");
+          if (other !== fc) {
+            other.classList.remove("is-flipped");
+          }
         }
+        fc.setAttribute("data-flip-ready", "true");
+        // Ensure back-face layout commits before starting 180deg rotation
+        void fc.offsetWidth;
         fc.classList.toggle("is-flipped", willFlip);
       };
       fc.addEventListener("click", onClick);
@@ -529,6 +548,7 @@ export function SectionMotion() {
     }, 900);
 
     window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("touchmove", schedule, { passive: true });
     window.addEventListener("resize", onResize);
     reduced.addEventListener("change", onResize);
     desktop.addEventListener("change", onResize);
@@ -538,6 +558,7 @@ export function SectionMotion() {
       window.clearTimeout(warmTimer);
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", schedule);
+      window.removeEventListener("touchmove", schedule);
       window.removeEventListener("resize", onResize);
       reduced.removeEventListener("change", onResize);
       desktop.removeEventListener("change", onResize);

@@ -156,18 +156,23 @@
   transition: transform 0.64s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.srv-card-slot[data-center="true"] .srv-flip-inner {
+.srv-card-slot[data-flip-ready="true"],
+.srv-card-slot[data-flipped="true"] {
+  perspective: 1200px;
+}
+
+.srv-card-slot[data-flip-ready="true"] .srv-flip-inner,
+.srv-card-slot[data-flipped="true"] .srv-flip-inner {
   transform-style: preserve-3d;
   -webkit-transform-style: preserve-3d;
 }
 
-.srv-card-slot[data-center="false"] .srv-back {
-  visibility: hidden;
-  pointer-events: none;
-}
-
 .srv-card-slot[data-flipped="true"] .srv-flip-inner {
   transform: rotateY(180deg);
+}
+
+.srv-card-slot:not([data-flipped="true"]):not([data-flip-ready="true"]) .srv-back {
+  display: none;
 }
 
 .srv-face {
@@ -457,12 +462,10 @@
     height: 220px;
     margin-left: -150px;
     margin-top: -110px;
-    background: radial-gradient(
-      ellipse 50% 48% at 50% 50%,
-      var(--active-glow, rgb(68 134 255 / 0.28)) 0%,
-      var(--active-glow-soft, rgb(82 134 245 / 0.12)) 44%,
-      transparent 80%
-    );
+    background: radial-gradient(ellipse 50% 48% at 50% 50%,
+        var(--active-glow, rgb(68 134 255 / 0.28)) 0%,
+        var(--active-glow-soft, rgb(82 134 245 / 0.12)) 44%,
+        transparent 80%);
     transform: scale(1.75, 1.55) translateZ(0);
     contain: strict;
     pointer-events: none;
@@ -535,38 +538,39 @@
     width: 100%;
     overflow: hidden;
     padding: 6px 0;
-    clip-path: polygon(
-      0% 3.6%,
-      12.5% 5.35%,
-      25% 6.6%,
-      37.5% 7.35%,
-      50% 7.6%,
-      62.5% 7.35%,
-      75% 6.6%,
-      87.5% 5.35%,
-      100% 3.6%,
-      100% 96.4%,
-      87.5% 94.65%,
-      75% 93.4%,
-      62.5% 92.65%,
-      50% 92.4%,
-      37.5% 92.65%,
-      25% 93.4%,
-      12.5% 94.65%,
-      0% 96.4%
-    );
+    clip-path: polygon(0% 3.6%,
+        12.5% 5.35%,
+        25% 6.6%,
+        37.5% 7.35%,
+        50% 7.6%,
+        62.5% 7.35%,
+        75% 6.6%,
+        87.5% 5.35%,
+        100% 3.6%,
+        100% 96.4%,
+        87.5% 94.65%,
+        75% 93.4%,
+        62.5% 92.65%,
+        50% 92.4%,
+        37.5% 92.65%,
+        25% 93.4%,
+        12.5% 94.65%,
+        0% 96.4%);
   }
 
   .srv-stage {
-    --srv-card-w: min(236px, 60.5vw);
+    --srv-card-w: min(230px, 59vw);
     --srv-card-h: min(390px, 50svh);
-    perspective: 420px;
-    perspective-origin: 50% 50%;
+    perspective: none;
   }
 
   .srv-card-slot {
     perspective: none;
-    contain: layout style;
+  }
+
+  .srv-card-slot[data-flip-ready="true"],
+  .srv-card-slot[data-flipped="true"] {
+    perspective: 1100px;
   }
 
   .srv-face {
@@ -626,7 +630,7 @@
   .srv-mob-wheel-item text {
     fill: #ffffff;
     font-family: var(--font-display);
-    font-size: 12.5px;
+    font-size: 11.5px;
     font-weight: 600;
     letter-spacing: 0.01em;
   }

@@ -104,10 +104,11 @@ export function MethodTimeline({ steps }: { steps: MethodStep[] }) {
       lastNow = now;
 
       const diff = targetY - smoothY;
-      if (reduced.matches || !finePointer.matches || Math.abs(diff) < 0.35) {
+      const rate = !finePointer.matches ? 24 : 16;
+      if (reduced.matches || Math.abs(diff) < 0.35) {
         smoothY = targetY;
       } else {
-        const k = 1 - Math.exp(-16 * dt);
+        const k = 1 - Math.exp(-rate * dt);
         smoothY += diff * k;
         raf = requestAnimationFrame(step);
       }

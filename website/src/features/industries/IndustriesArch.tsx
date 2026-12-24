@@ -214,11 +214,11 @@ export function IndustriesArch() {
       lastNow = now;
 
       const diff = targetY - smoothY;
-      if (reduced.matches || !finePointer.matches || stageWRef.current <= 960 || Math.abs(diff) < 0.08) {
+      const rate = !finePointer.matches || stageWRef.current <= 960 ? 24 : 9.5;
+      if (reduced.matches || Math.abs(diff) < 0.08) {
         smoothY = targetY;
       } else {
-        // Silky frame-rate-independent inertia damping on desktop
-        const k = 1 - Math.exp(-9.5 * dt);
+        const k = 1 - Math.exp(-rate * dt);
         smoothY += diff * k;
         raf = requestAnimationFrame(step);
       }

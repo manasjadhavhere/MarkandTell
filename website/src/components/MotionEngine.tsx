@@ -184,19 +184,22 @@ export function MotionEngine() {
     function applyScrollTargets(sy: number) {
       if (reduced.matches || document.hidden) return;
       const vh = window.innerHeight || 1;
-      for (const item of scrollTargets) {
-        const top = item.docTop - sy;
-        const total = vh + item.height;
-        const raw = total > 0 ? (vh - top) / total : 0;
-        item.el.style.setProperty("--p", clamp(raw).toFixed(4));
+      const isCompact = compactViewport.matches || !finePointer.matches;
+      if (!isCompact) {
+        for (const item of scrollTargets) {
+          const top = item.docTop - sy;
+          const total = vh + item.height;
+          const raw = total > 0 ? (vh - top) / total : 0;
+          item.el.style.setProperty("--p", clamp(raw).toFixed(4));
+        }
       }
 
       // Smooth damped line-by-line scrubbed illumination (wider focal window on mobile)
-      const isCompact = compactViewport.matches || !finePointer.matches;
       const startY = vh * (isCompact ? 0.88 : 0.84);
       const endY = vh * (isCompact ? 0.26 : 0.34);
       for (const { docTop, height, lines } of lineGroups) {
         const top = docTop - sy;
+        if (top > vh * 1.2 || top + height < -vh * 0.2) continue;
         const overall = clamp((startY - top) / Math.max(1, startY - endY + height * 0.35));
         const count = lines.length || 1;
         lines.forEach((line, idx) => {
@@ -260,17 +263,8 @@ export function MotionEngine() {
         }
       }
 
-      // Active viewport focal highlight for touch / compact devices (culled to visible viewport)
-      if (isCompact) {
-        for (const { el, docTop, height } of touchCards) {
-          const topView = docTop - sy;
-          if (topView > vh * 1.25 || topView + height < -vh * 0.25) continue;
-          const centerView = topView + height * 0.5;
-          const dist = Math.abs(centerView - vh * 0.52) / Math.max(180, vh * 0.44);
-          const focus = smooth(1 - dist);
-          el.style.setProperty("--touch-focus", focus.toFixed(3));
-        }
-      } else {
+      // Skip per-frame --touch-focus DOM mutations on touch devices to keep mobile scroll 100% compositor-smooth
+      if (!isCompact) {
         clearTouchCards();
       }
     }
@@ -293,6 +287,8 @@ export function MotionEngine() {
     }
 
     function scheduleScroll() {
+      const isCompact = compactViewport.matches || !finePointer.matches;
+      if (isCompact && lineGroups.length === 0 && unshownAnims.size === 0) return;
       if (!raf && !reduced.matches && !document.hidden) {
         lastNow = performance.now();
         raf = requestAnimationFrame(stepScroll);

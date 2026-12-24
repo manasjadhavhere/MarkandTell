@@ -70,6 +70,7 @@ export function ServicesShowcase() {
     const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
     let raf = 0;
     let lastNow = 0;
+    let lastInputAt = 0;
     let smoothY = window.scrollY || 0;
     let trackTop = 0;
     let trackH = 1;
@@ -133,8 +134,9 @@ export function ServicesShowcase() {
           const cardEl = cardRefs.current[c];
           if (!cardEl) continue;
           cardEl.setAttribute("data-center", c === nearest ? "true" : "false");
-          if (cardEl.getAttribute("data-flipped") === "true") {
+          if (cardEl.getAttribute("data-flipped") === "true" || cardEl.hasAttribute("data-flip-ready")) {
             cardEl.setAttribute("data-flipped", "false");
+            cardEl.removeAttribute("data-flip-ready");
           }
           const wEl = wheelItemRefs.current[c];
           if (wEl) wEl.dataset.hiddenByFlip = "false";
@@ -152,7 +154,7 @@ export function ServicesShowcase() {
       }
 
       const isPhone = stageW <= 680;
-      const mobStepX = Math.min(226, stageW * 0.58);
+      const mobStepX = cardW + 16;
       const deskGap = Math.max(18, Math.min(28, stageW * 0.018));
       const innerStep = cardW * 0.92 + deskGap;
       const outerStep = cardW * 0.76 + deskGap;
@@ -176,18 +178,18 @@ export function ServicesShowcase() {
         if (!el) continue;
 
         if (isPhone) {
-          // Rotating GPU-cached curved title wheel layers around Let's Create (visibility + will-change culling = zero layout thrash)
+          // Rotating GPU-cached curved title wheel layers around Let's Create (wide 98deg separation = zero collision!)
           const wEl = wheelItemRefs.current[i];
           if (wEl) {
-            if (absSlot > 1.38 || wEl.dataset.hiddenByFlip === "true") {
+            if (absSlot > 1.22 || wEl.dataset.hiddenByFlip === "true") {
               if (wEl.style.visibility !== "hidden") {
                 wEl.style.opacity = "0";
                 wEl.style.visibility = "hidden";
                 wEl.style.willChange = "auto";
               }
             } else {
-              const wheelDeg = slot * 88;
-              const wOp = absSlot < 0.95 ? 1 - absSlot * 0.14 : clamp((1.38 - absSlot) / 0.43) * 0.86;
+              const wheelDeg = slot * 98;
+              const wOp = absSlot < 0.88 ? 1 - absSlot * 0.14 : clamp((1.22 - absSlot) / 0.34) * 0.85;
               if (wEl.style.visibility !== "visible") {
                 wEl.style.visibility = "visible";
                 wEl.style.willChange = "transform, opacity";
@@ -197,8 +199,8 @@ export function ServicesShowcase() {
             }
           }
 
-          // Mobile concave barrel (free offscreen GPU layers via visibility:hidden + will-change:auto)
-          if (absSlot > 1.8) {
+          // Pure 2D non-overlapping horizontal strip inside concave lens (matches Ajju.studio reference with crisp 16px gaps & 0 3D WebKit stalls!)
+          if (absSlot > 1.75) {
             if (el.style.visibility !== "hidden") {
               el.style.opacity = "0";
               el.style.visibility = "hidden";
@@ -212,15 +214,13 @@ export function ServicesShowcase() {
             el.style.visibility = "visible";
             el.style.willChange = "transform, opacity";
           }
-          const angle = Math.max(-40, Math.min(40, -slot * 32));
           const tx = slot * mobStepX;
-          const sc = 1 - Math.min(0.05, absSlot * 0.03);
-          const op = absSlot < 1.25 ? 1 - absSlot * 0.24 : clamp((1.8 - absSlot) / 0.55) * 0.68;
+          const op = absSlot < 1.15 ? 1 - absSlot * 0.18 : clamp((1.75 - absSlot) / 0.6) * 0.78;
 
           el.style.transform =
-            absSlot <= 0.005
-              ? "translate3d(0, 0, 0) scale(1)"
-              : `translate3d(${tx.toFixed(1)}px, 0, 0) rotateY(${angle.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+            absSlot <= 0.004
+              ? "translate3d(0, 0, 0)"
+              : `translate3d(${tx.toFixed(1)}px, 0, 0)`;
           el.style.opacity = op.toFixed(3);
           const nextZ = String(Math.round(40 - absSlot * 10));
           if (el.style.zIndex !== nextZ) el.style.zIndex = nextZ;
@@ -269,11 +269,13 @@ export function ServicesShowcase() {
       const dt = lastNow ? Math.min((now - lastNow) / 1000, 0.05) : 0.016;
       lastNow = now;
       const diff = targetY - smoothY;
-      // Track native touch momentum 1:1 on coarse/non-desktop devices to avoid rubbery lag
-      if (reduced.matches || !finePointer.matches || stageW <= 960 || Math.abs(diff) < 0.08) {
+      // Smooth 60fps sub-pixel interpolation across iOS Safari's quantized scroll bursts
+      const rate = !finePointer.matches || stageW <= 960 ? 24 : 17;
+      const stillGesturing = now - lastInputAt < 160;
+      if (reduced.matches || (Math.abs(diff) < 0.08 && !stillGesturing)) {
         smoothY = targetY;
       } else {
-        const k = 1 - Math.exp(-17 * dt);
+        const k = 1 - Math.exp(-rate * dt);
         smoothY += diff * k;
         raf = requestAnimationFrame(step);
       }
@@ -281,8 +283,9 @@ export function ServicesShowcase() {
     }
 
     const schedule = () => {
+      lastInputAt = performance.now();
       if (!raf && !document.hidden) {
-        lastNow = performance.now();
+        lastNow = lastInputAt;
         raf = requestAnimationFrame(step);
       }
     };
@@ -315,6 +318,7 @@ export function ServicesShowcase() {
     }, 650);
 
     window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("touchmove", schedule, { passive: true });
     window.addEventListener("resize", onResize);
     reduced.addEventListener("change", onResize);
 
@@ -322,6 +326,7 @@ export function ServicesShowcase() {
       window.clearTimeout(idleTimer);
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", schedule);
+      window.removeEventListener("touchmove", schedule);
       window.removeEventListener("resize", onResize);
       reduced.removeEventListener("change", onResize);
       delete document.documentElement.dataset.skyPaused;
@@ -414,6 +419,8 @@ export function ServicesShowcase() {
                             if (!el) return;
                             const next = el.getAttribute("data-flipped") !== "true";
                             clearFlips();
+                            el.setAttribute("data-flip-ready", "true");
+                            void el.offsetWidth;
                             el.setAttribute("data-flipped", next ? "true" : "false");
                             syncWheelFlipVisibility();
                           }
@@ -517,7 +524,7 @@ export function ServicesShowcase() {
                     <defs>
                       <path id={`srv-wheel-arc-${idx}`} d="M 32,180 A 148,148 0 0,1 328,180" />
                     </defs>
-                    <text fontSize={service.name.length > 24 ? 11.2 : undefined}>
+                    <text fontSize={service.name.length > 24 ? 10.2 : undefined}>
                       <textPath href={`#srv-wheel-arc-${idx}`} startOffset="50%" textAnchor="middle">
                         {service.name}
                       </textPath>
