@@ -206,6 +206,13 @@ export function SectionMotion() {
         return;
       }
 
+      // Read live track viewport rects BEFORE any DOM writes (zero forced reflow, 100% immune to dynamic hero/svh height shifts!)
+      const actualScrollY = window.scrollY || 0;
+      const scrollLag = actualScrollY - sy;
+      const liveDiscRect = disciplinesTrack ? disciplinesTrack.getBoundingClientRect() : null;
+      const liveDiscStickyH = disciplinesSticky ? disciplinesSticky.getBoundingClientRect().height : 0;
+      const livePromRect = promisesTrack ? promisesTrack.getBoundingClientRect() : null;
+
       // 1. Capabilities cards: Desktop sticky 3D stack OR non-desktop 3D depth unfold + art parallax
       if (cards.length < 2 || stackBoxes.length < cards.length) {
         resetStackCards();
@@ -277,32 +284,40 @@ export function SectionMotion() {
       }
 
       // 2. Pinned 3D circular right-to-left cylindrical carousel for the 8 collector flip cards
-      if (discMetrics && disciplineCards.length > 0 && discMetrics.isSticky) {
-        const trackTopView = discMetrics.trackTop - sy;
-        if (trackTopView <= vh * 1.45 && trackTopView + discMetrics.trackHeight >= -vh * 0.45) {
-          const count = disciplineCards.length;
-          const preEnter = clamp((discMetrics.stickyTop + vh * 0.45 - trackTopView) / Math.max(1, vh * 0.45));
-          const pPinned = clamp((discMetrics.stickyTop - trackTopView) / discMetrics.maxScroll);
+      if (discMetrics && liveDiscRect && disciplineCards.length > 0 && discMetrics.isSticky) {
+        const vwNow = window.innerWidth || discMetrics.gridWidth;
+        const sw = discMetrics.gridWidth || vwNow;
+        const isNonDesktop = !finePointer.matches || vwNow <= 1024;
+        const isPhone = vwNow <= 640;
+        const trackH = liveDiscRect.height || discMetrics.trackHeight;
+        const stickyH = liveDiscStickyH || discMetrics.stickyHeight;
+        const maxScroll = Math.max(1, trackH - stickyH);
+        // On non-desktop, read liveDiscRect.top directly so fast flicks across the 4000px Hero above NEVER build lag debt or hang!
+        const trackTopView = isNonDesktop ? liveDiscRect.top : liveDiscRect.top + scrollLag;
 
-          // Before sticky lock: Card 01 waits on the right arc (+1.15..+1.75).
-          // Right after sticky lock (0..0.13): Card 01 sweeps from right into dead center (0.0).
-          // Scrolling further (0.13..0.94): Cards revolve right-to-left around the inward 3D circle (0.0 -> 7.0).
+        if (trackTopView <= vh * 1.45 && trackTopView + trackH >= -vh * 0.45) {
+          const count = disciplineCards.length;
+          const pPinned = clamp((discMetrics.stickyTop - trackTopView) / maxScroll);
+
           let activeFloat: number;
-          if (trackTopView > discMetrics.stickyTop) {
-            activeFloat = -1.75 + 0.6 * smooth(preEnter);
-          } else if (pPinned < 0.12) {
-            activeFloat = -1.15 + 1.15 * smooth(pPinned / 0.12);
-          } else if (pPinned < 0.16) {
-            activeFloat = 0;
-          } else if (pPinned < 0.94) {
-            activeFloat = ((pPinned - 0.16) / 0.78) * (count - 1);
+          if (isNonDesktop) {
+            // Direct 1:1 sub-pixel mapping from liveDiscRect.top — zero lag debt, zero entry/exit hang!
+            activeFloat = pPinned * (count - 1);
           } else {
-            activeFloat = count - 1;
+            const preEnter = clamp((discMetrics.stickyTop + vh * 0.45 - trackTopView) / Math.max(1, vh * 0.45));
+            if (trackTopView > discMetrics.stickyTop) {
+              activeFloat = -1.75 + 0.6 * smooth(preEnter);
+            } else if (pPinned < 0.12) {
+              activeFloat = -1.15 + 1.15 * smooth(pPinned / 0.12);
+            } else if (pPinned < 0.16) {
+              activeFloat = 0;
+            } else if (pPinned < 0.94) {
+              activeFloat = ((pPinned - 0.16) / 0.78) * (count - 1);
+            } else {
+              activeFloat = count - 1;
+            }
           }
 
-          const sw = discMetrics.gridWidth || window.innerWidth;
-          const isNonDesktop = sw <= 960;
-          const isPhone = sw <= 640;
           const cullDist = isPhone ? 1.65 : isNonDesktop ? 2.05 : 2.35;
           const stepDeg = 21;
           const radiusX = Math.min(690, sw * 0.49);
@@ -398,14 +413,16 @@ export function SectionMotion() {
       }
 
       // 3. Scroll-driven stacked left-to-right progress deal for Three Promises across all viewports
-      if (promMetrics && promiseCards.length === 3) {
-        const trackTopView = promMetrics.trackTop - sy;
-        if (trackTopView > vh * 1.45 || trackTopView + promMetrics.trackHeight < -vh * 0.45) {
+      if (promMetrics && livePromRect && promiseCards.length === 3) {
+        const trackTopView = livePromRect.top + scrollLag;
+        const trackH = livePromRect.height || promMetrics.trackHeight;
+        if (trackTopView > vh * 1.45 || trackTopView + trackH < -vh * 0.45) {
           return;
         }
 
         if (promMetrics.isSticky) {
-          const p = clamp((promMetrics.stickyTop - trackTopView) / promMetrics.maxScroll);
+          const maxScroll = Math.max(1, trackH - promMetrics.stickyHeight);
+          const p = clamp((promMetrics.stickyTop - trackTopView) / maxScroll);
           const isMobileStrip = promMetrics.maxPan > 1;
           const peekX = isMobileStrip ? 22 : 16;
           const peekY = 7;
@@ -474,18 +491,26 @@ export function SectionMotion() {
       const dt = lastNow ? Math.min((now - lastNow) / 1000, 0.05) : 0.016;
       lastNow = now;
 
-      const diff = targetY - smoothY;
-      // Smooth 60fps sub-pixel interpolation across iOS Safari's quantized scroll bursts
-      const rate = !finePointer.matches || mobileGrid.matches ? 24 : 11;
-      const stillGesturing = now - lastInputAt < 160;
+      let diff = targetY - smoothY;
+      // Cap maximum scroll-lag debt so fast momentum flicks across tall sections never delay downstream sticky stages
+      const maxLag = !finePointer.matches || (window.innerWidth || 1200) <= 1024 ? 110 : 320;
+      if (Math.abs(diff) > maxLag) {
+        smoothY = targetY - Math.sign(diff) * maxLag;
+        diff = targetY - smoothY;
+      }
+
+      const rate = !finePointer.matches || (window.innerWidth || 1200) <= 1024 ? 30 : 11;
+      const stillGesturing = now - lastInputAt < 180;
+
       if (reduced.matches || (Math.abs(diff) < 0.08 && !stillGesturing)) {
         smoothY = targetY;
+        applyFrame(smoothY);
       } else {
         const k = 1 - Math.exp(-rate * dt);
         smoothY += diff * k;
+        applyFrame(smoothY);
         raf = requestAnimationFrame(step);
       }
-      applyFrame(smoothY);
     }
 
     const schedule = () => {

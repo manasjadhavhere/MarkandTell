@@ -648,6 +648,20 @@ html.cn-intro-move .cn-actions {
   pointer-events: none;
 }
 
+.cn-core-tone--coral .cn-core-video-scrim {
+  background: radial-gradient(circle at 50% 50%,
+      rgb(34 10 15 / 0.34) 0%,
+      rgb(28 8 13 / 0.44) 65%,
+      rgb(18 5 9 / 0.58) 100%);
+}
+
+.cn-core-tone--lime .cn-core-video-scrim {
+  background: radial-gradient(circle at 50% 50%,
+      rgb(14 26 9 / 0.34) 0%,
+      rgb(12 22 8 / 0.45) 65%,
+      rgb(8 15 5 / 0.58) 100%);
+}
+
 .cn-core-art {
   position: absolute;
   inset: 0;
@@ -753,7 +767,9 @@ html.cn-intro-move .cn-actions {
   letter-spacing: -0.02em;
   text-transform: uppercase;
   color: #ffffff;
-  text-shadow: 0 4px 20px rgb(0 0 0 / 0.65);
+  text-shadow:
+    0 2px 10px rgb(0 0 0 / 0.8),
+    0 6px 24px rgb(0 0 0 / 0.68);
 }
 
 .cn-core-back {
@@ -1062,7 +1078,12 @@ html.cn-intro-move .cn-actions {
   position: relative;
   padding: clamp(44px, 6vw, 88px) 0 clamp(32px, 4vw, 64px);
   background: transparent;
-  overflow-x: clip;
+}
+
+@media (max-height: 519px) {
+  .cn-disciplines {
+    overflow-x: clip;
+  }
 }
 
 @media (min-height: 520px) {
@@ -1074,13 +1095,14 @@ html.cn-intro-move .cn-actions {
   .cn-disciplines__sticky {
     position: sticky;
     top: var(--header-h);
-    min-height: calc(100svh - var(--header-h));
-    padding: clamp(14px, 2.5vh, 36px) 0 clamp(16px, 2.8vh, 36px);
+    height: calc(100svh - var(--header-h));
+    min-height: 480px;
+    padding: clamp(12px, 2vh, 28px) 0 clamp(12px, 2vh, 28px);
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: clamp(14px, 2.6vh, 34px);
-    overflow-x: clip;
+    gap: clamp(12px, 2.2vh, 28px);
+    overflow: hidden;
   }
 }
 
@@ -1222,6 +1244,7 @@ html.cn-intro-move .cn-actions {
 }
 
 @media (hover: hover) and (pointer: fine) {
+
   .cn-ring-item:hover .cn-flip-card,
   .cn-promise-collector:hover .cn-flip-card,
   .cn-flip-card:focus-within {
@@ -1242,7 +1265,9 @@ html.cn-intro-move .cn-actions {
   }
 }
 
-@media (max-width: 960px), (hover: none) {
+@media (max-width: 960px),
+(hover: none) {
+
   .cn-ring-stage,
   .cn-figures__grid {
     perspective: none !important;
@@ -2077,14 +2102,30 @@ html.cn-intro-move .cn-actions {
   }
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1024px),
+(hover: none) {
   .cn-disciplines {
-    --ring-card-w: clamp(210px, 34vw, 260px);
-    --ring-card-h: clamp(320px, min(50vw, 48vh), 400px);
+    --ring-card-w: clamp(218px, 32vw, 268px);
+    --ring-card-h: clamp(320px, min(48vw, 48svh), 396px);
+    touch-action: pan-y;
+  }
+
+  .cn-disciplines .cn-ring-stage {
+    perspective: none !important;
+  }
+
+  .cn-disciplines .cn-flip-card {
+    touch-action: pan-y;
+  }
+
+  .cn-disciplines .cn-flip-face {
+    border-width: 1.5px;
+    box-shadow: 0 10px 24px rgb(0 0 0 / 0.52);
   }
 
   .cn-disciplines[data-disciplines-track] {
-    min-height: 390svh;
+    height: 285svh;
+    min-height: 1850px;
   }
 }
 

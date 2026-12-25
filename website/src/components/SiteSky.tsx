@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 
 const REDUCED_QUERY = "(prefers-reduced-motion: reduce)";
-const MOBILE_QUERY = "(max-width: 760px)";
+const MOBILE_QUERY = "(max-width: 1024px), (hover: none)";
 const FINE_POINTER_QUERY = "(hover: hover) and (pointer: fine)";
 const TAU = Math.PI * 2;
 
